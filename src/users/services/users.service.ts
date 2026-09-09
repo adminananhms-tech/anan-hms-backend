@@ -11,8 +11,13 @@ import {
   InviteUserDto,
   UpdateDoctorProfileDto,
   UpdateStaffProfileDto,
+  UpdateProfileDto,
 } from '@clinic-management/validation';
-import { UserContext, UserRole } from '@clinic-management/types';
+import {
+  UserContext,
+  UserRole,
+  UserProfileDetails,
+} from '@clinic-management/types';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
@@ -477,6 +482,156 @@ export class UsersService {
     });
 
     return { success: true, profile };
+  }
+
+  /**
+   * Get detailed profile of the authenticated user
+   */
+  async getMyProfile(userContext: UserContext): Promise<UserProfileDetails> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userContext.id },
+      include: {
+        clinics: {
+          include: { clinic: true },
+        },
+        doctorProfile: true,
+        staffProfile: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User profile not found.');
+    }
+
+    const primaryClinicUser =
+      user.clinics.find((c) => c.clinicId === userContext.clinicId) ||
+      user.clinics[0];
+
+    const activeRole = (primaryClinicUser?.role || userContext.role || UserRole.PATIENT) as UserRole;
+
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      phone: user.phone,
+      avatarUrl: user.avatarUrl,
+      dateOfBirth: user.dateOfBirth ? user.dateOfBirth.toISOString() : null,
+      gender: user.gender,
+      address: user.address,
+      isActive: user.isActive,
+      createdAt: user.createdAt.toISOString(),
+      updatedAt: user.updatedAt.toISOString(),
+      role: activeRole,
+      clinic: primaryClinicUser?.clinic
+        ? {
+            id: primaryClinicUser.clinic.id,
+            name: primaryClinicUser.clinic.name,
+            phone: primaryClinicUser.clinic.phone,
+            email: primaryClinicUser.clinic.email,
+            address: primaryClinicUser.clinic.address,
+          }
+        : null,
+      doctorProfile: user.doctorProfile
+        ? {
+            id: user.doctorProfile.id,
+            specialization: user.doctorProfile.specialization,
+            qualification: user.doctorProfile.qualification,
+            registrationNumber: user.doctorProfile.registrationNumber,
+            consultationFee: user.doctorProfile.consultationFee,
+            duration: user.doctorProfile.duration,
+            availability: user.doctorProfile.availability,
+          }
+        : null,
+      staffProfile: user.staffProfile
+        ? {
+            id: user.staffProfile.id,
+            department: user.staffProfile.department,
+            jobTitle: user.staffProfile.jobTitle,
+          }
+        : null,
+    };
+  }
+
+  /**
+   * Update personal profile information of the authenticated user
+   */
+  async updateMyProfile(
+    userContext: UserContext,
+    dto: UpdateProfileDto,
+  ): Promise<UserProfileDetails> {
+    const existing = await this.prisma.user.findUnique({
+      where: { id: userContext.id },
+      include: {
+        clinics: { include: { clinic: true } },
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('User not found.');
+    }
+
+    const updateData: any = {};
+    if (dto.firstName !== undefined) updateData.firstName = dto.firstName.trim();
+    if (dto.lastName !== undefined) updateData.lastName = dto.lastName.trim();
+    if (dto.phone !== undefined) updateData.phone = dto.phone.trim();
+    if (dto.avatarUrl !== undefined) updateData.avatarUrl = dto.avatarUrl;
+    if (dto.gender !== undefined) updateData.gender = dto.gender;
+    if (dto.address !== undefined) updateData.address = dto.address.trim();
+    if (dto.dateOfBirth !== undefined) {
+      updateData.dateOfBirth = dto.dateOfBirth ? new Date(dto.dateOfBirth) : null;
+    }
+
+    const updatedUser = await this.prisma.user.update({
+      where: { id: userContext.id },
+      data: updateData,
+    });
+
+    // Record immutable audit log
+    const clinicId = userContext.clinicId || existing.clinics[0]?.clinicId;
+    if (clinicId) {
+      await this.prisma.auditLog.create({
+        data: {
+          clinicId,
+          userId: userContext.id,
+          action: 'PROFILE_UPDATED',
+          entity: 'USER_PROFILE',
+          entityId: userContext.id,
+          ipAddress: '127.0.0.1',
+          userAgent: 'System/UserProfileManager',
+          oldValue: {
+            firstName: existing.firstName,
+            lastName: existing.lastName,
+            phone: existing.phone,
+            avatarUrl: existing.avatarUrl,
+            gender: existing.gender,
+            address: existing.address,
+            dateOfBirth: existing.dateOfBirth,
+          },
+          newValue: {
+            firstName: updatedUser.firstName,
+            lastName: updatedUser.lastName,
+            phone: updatedUser.phone,
+            avatarUrl: updatedUser.avatarUrl,
+            gender: updatedUser.gender,
+            address: updatedUser.address,
+            dateOfBirth: updatedUser.dateOfBirth,
+          },
+        },
+      });
+    }
+
+    return this.getMyProfile(userContext);
+  }
+
+  /**
+   * Update or remove profile avatar photo
+   */
+  async updateMyAvatar(
+    userContext: UserContext,
+    avatarUrl: string | null,
+  ): Promise<UserProfileDetails> {
+    return this.updateMyProfile(userContext, { avatarUrl: avatarUrl || '' });
   }
 }
 

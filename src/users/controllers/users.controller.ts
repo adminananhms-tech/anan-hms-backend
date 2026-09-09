@@ -12,6 +12,7 @@ import { UserContext, UserRole } from '@clinic-management/types';
 import {
   CreateUserDto,
   InviteUserDto,
+  UpdateProfileDto,
   UpdateDoctorProfileDto,
   UpdateStaffProfileDto,
 } from '@clinic-management/validation';
@@ -21,6 +22,33 @@ import {
 @Controller('users')
 export class UsersController {
   constructor(private usersService: UsersService) {}
+
+  @Get('profile/me')
+  @ApiOperation({ summary: 'Get current logged-in user profile details' })
+  @ApiResponse({ status: 200, description: 'User profile retrieved successfully.' })
+  getMyProfile(@CurrentUser() user: UserContext) {
+    return this.usersService.getMyProfile(user);
+  }
+
+  @Put('profile/me')
+  @ApiOperation({ summary: 'Update personal profile information for logged-in user' })
+  @ApiResponse({ status: 200, description: 'User profile updated successfully.' })
+  updateMyProfile(
+    @CurrentUser() user: UserContext,
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return this.usersService.updateMyProfile(user, dto);
+  }
+
+  @Post('profile/photo')
+  @ApiOperation({ summary: 'Update or remove profile avatar for logged-in user' })
+  @ApiResponse({ status: 200, description: 'Profile avatar updated successfully.' })
+  updateMyAvatar(
+    @CurrentUser() user: UserContext,
+    @Body() body: { avatarUrl?: string },
+  ) {
+    return this.usersService.updateMyAvatar(user, body.avatarUrl);
+  }
 
   @Get()
   @ApiOperation({ summary: 'List all users associated with this clinic' })

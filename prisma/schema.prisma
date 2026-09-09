@@ -80,6 +80,11 @@ model User {
   passwordHash        String               @map("password_hash")
   firstName           String               @map("first_name")
   lastName            String               @map("last_name")
+  phone               String?              @map("phone")
+  avatarUrl           String?              @map("avatar_url")
+  dateOfBirth         DateTime?            @map("date_of_birth")
+  gender              String?              @map("gender")
+  address             String?              @map("address")
   isActive            Boolean              @default(true) @map("is_active")
   createdAt           DateTime             @default(now()) @map("created_at")
   updatedAt           DateTime             @updatedAt @map("updated_at")
@@ -206,6 +211,7 @@ model DoctorProfile {
   userId             String   @unique @map("user_id")
   clinicId           String   @map("clinic_id")
   specialization     String
+  qualification      String?  @map("qualification")
   registrationNumber String   @map("registration_number")
   consultationFee    Float    @map("consultation_fee")
   availability       Json     // e.g. [{ dayOfWeek: 1, startTime: '09:00', endTime: '13:00' }]

@@ -263,6 +263,25 @@ export class AuthService {
       data: { passwordHash },
     });
 
+    // Create audit log for security event if clinic is associated
+    const userClinics = await this.prisma.clinicUser.findMany({
+      where: { userId },
+      take: 1,
+    });
+    if (userClinics.length > 0) {
+      await this.prisma.auditLog.create({
+        data: {
+          clinicId: userClinics[0].clinicId,
+          userId,
+          action: 'PASSWORD_CHANGED',
+          entity: 'User',
+          entityId: userId,
+          newValue: { event: 'PASSWORD_CHANGED_SELF', timestamp: new Date() },
+          status: 'SUCCESS',
+        },
+      }).catch((e) => console.error('[AuditLog Error]', e.message));
+    }
+
     return { success: true, message: 'Password changed successfully' };
   }
 
