@@ -1,0 +1,91 @@
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { DatabaseModule } from './database/database.module';
+import { AuthModule } from './auth/auth.module';
+import { ClinicsModule } from './clinics/clinics.module';
+import { HealthModule } from './health/health.module';
+import { UsersModule } from './users/users.module';
+import { PatientsModule } from './patients/patients.module';
+import { AppointmentsModule } from './appointments/appointments.module';
+import { ConsultationsModule } from './consultations/consultations.module';
+import { FollowUpsModule } from './follow-ups/follow-ups.module';
+import { InvoicesModule } from './invoices/invoices.module';
+import { PaymentsModule } from './payments/payments.module';
+import { LabsModule } from './labs/labs.module';
+import { IpdModule } from './ipd/ipd.module';
+import { RevenueControlModule } from './revenue-control/revenue-control.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { ReportsModule } from './reports/reports.module';
+import { AuditLogsModule } from './audit-logs/audit-logs.module';
+import { PermissionsModule } from './permissions/permissions.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './auth/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
+import { PermissionsGuard } from './common/guards/permissions.guard';
+import { TenantGuard } from './common/guards/tenant.guard';
+import { validate } from './config/env.validation';
+import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
+import { LoggingMiddleware } from './common/middleware/logging.middleware';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      validate,
+    }),
+    ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 150,
+      },
+    ]),
+    DatabaseModule,
+    AuthModule,
+    ClinicsModule,
+    HealthModule,
+    UsersModule,
+    PatientsModule,
+    AppointmentsModule,
+    ConsultationsModule,
+    FollowUpsModule,
+    InvoicesModule,
+    PaymentsModule,
+    LabsModule,
+    IpdModule,
+    RevenueControlModule,
+    NotificationsModule,
+    ReportsModule,
+    AuditLogsModule,
+    PermissionsModule,
+  ],
+  controllers: [AppController],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: PermissionsGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: TenantGuard,
+    },
+  ],
+})
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(RequestIdMiddleware, LoggingMiddleware).forRoutes('*');
+  }
+}

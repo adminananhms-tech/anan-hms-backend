@@ -1,0 +1,16 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  },
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/../src/$1",
+    "^@clinic-management/types$": "<rootDir>/../src/types/index.ts",
+    "^@clinic-management/config$": "<rootDir>/../src/config/messages.ts",
+    "^@clinic-management/validation$": "<rootDir>/../src/validation/index.ts"
+  },
+  "testTimeout": 30000
+}

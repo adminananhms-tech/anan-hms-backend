@@ -1,0 +1,624 @@
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../../database/prisma.service';
+import {
+  LoginDto,
+  RegisterClinicDto,
+  ChangePasswordDto,
+  ForgotPasswordDto,
+  ResetPasswordDto,
+  UpdateUserStatusDto,
+  AcceptInviteDto,
+} from '@clinic-management/validation';
+import {
+  AuthResponse,
+  UserRole,
+  JwtPayload,
+  UserContext,
+  ROLE_PERMISSIONS,
+} from '@clinic-management/types';
+import * as bcrypt from 'bcrypt';
+import * as crypto from 'crypto';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private prisma: PrismaService,
+    private jwtService: JwtService,
+  ) {}
+
+  async registerClinic(dto: RegisterClinicDto): Promise<AuthResponse> {
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: dto.adminEmail },
+    });
+
+    if (existingUser) {
+      throw new ConflictException('A user with this email already exists.');
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(dto.adminPassword, salt);
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const clinic = await tx.clinic.create({
+        data: { name: dto.clinicName },
+      });
+
+      const user = await tx.user.create({
+        data: {
+          email: dto.adminEmail,
+          passwordHash,
+          firstName: dto.firstName,
+          lastName: dto.lastName,
+          isActive: true,
+        },
+      });
+
+      const clinicUser = await tx.clinicUser.create({
+        data: {
+          clinicId: clinic.id,
+          userId: user.id,
+          role: RoleMapper(UserRole.CLINIC_ADMIN),
+        },
+      });
+
+      return { clinic, user, role: clinicUser.role };
+    }, { timeout: 25000, maxWait: 10000 });
+
+    const tokens = await this.generateAndStoreTokens({
+      sub: result.user.id,
+      email: result.user.email,
+      clinicId: result.clinic.id,
+      role: result.role as unknown as UserRole,
+    });
+
+    return {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      user: {
+        id: result.user.id,
+        email: result.user.email,
+        firstName: result.user.firstName,
+        lastName: result.user.lastName,
+      },
+      clinic: {
+        id: result.clinic.id,
+        name: result.clinic.name,
+      },
+      role: result.role as unknown as UserRole,
+    };
+  }
+
+  async login(dto: LoginDto): Promise<AuthResponse> {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+      include: {
+        clinics: {
+          include: {
+            clinic: true,
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid email or password.');
+    }
+
+    if (!user.isActive) {
+      throw new UnauthorizedException(
+        'Your account has been deactivated. Please contact your administrator.',
+      );
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
+    if (!passwordMatches) {
+      throw new UnauthorizedException('Invalid email or password.');
+    }
+
+    const defaultClinicAssociation = user.clinics[0];
+    if (!defaultClinicAssociation) {
+      throw new UnauthorizedException(
+        'User is not associated with any active clinic.',
+      );
+    }
+
+    const role = defaultClinicAssociation.role as unknown as UserRole;
+    const clinicId = defaultClinicAssociation.clinicId;
+
+    const tokens = await this.generateAndStoreTokens({
+      sub: user.id,
+      email: user.email,
+      clinicId,
+      role,
+    });
+
+    // Load active dynamic permissions for this role & clinic
+    const customPerms = await this.prisma.clinicRolePermission.findMany({
+      where: {
+        clinicId,
+        role: defaultClinicAssociation.role,
+      },
+    });
+
+    let permissions: string[] = [];
+    const scopes: Record<string, string> = {};
+
+    if (customPerms.length > 0) {
+      permissions = customPerms.map((cp) => cp.permission);
+      customPerms.forEach((cp) => {
+        scopes[cp.permission] = cp.scope || 'ALL';
+      });
+    } else {
+      permissions = (ROLE_PERMISSIONS[role] || []) as string[];
+      permissions.forEach((p) => {
+        scopes[p] = 'ALL';
+      });
+    }
+
+    return {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+      },
+      clinic: {
+        id: defaultClinicAssociation.clinic.id,
+        name: defaultClinicAssociation.clinic.name,
+      },
+      role,
+      permissions,
+      scopes,
+    };
+  }
+
+  async refreshTokens(
+    refreshToken: string,
+  ): Promise<{ accessToken: string; refreshToken: string }> {
+    try {
+      const payload = this.jwtService.verify<JwtPayload>(refreshToken);
+      if (!payload.sub || !payload.email) {
+        throw new UnauthorizedException('Invalid refresh token.');
+      }
+
+      // Check if refresh token is in the database and not revoked
+      const storedToken = await this.prisma.refreshToken.findUnique({
+        where: { token: refreshToken },
+      });
+
+      if (
+        !storedToken ||
+        storedToken.isRevoked ||
+        storedToken.expiresAt < new Date()
+      ) {
+        // Potential token reuse/theft detected. Revoke all tokens for this user!
+        await this.prisma.refreshToken.updateMany({
+          where: { userId: payload.sub },
+          data: { isRevoked: true },
+        });
+        throw new UnauthorizedException(
+          'Refresh token is invalid or has been reused.',
+        );
+      }
+
+      // Revoke the old token (Token Rotation)
+      await this.prisma.refreshToken.update({
+        where: { id: storedToken.id },
+        data: { isRevoked: true },
+      });
+
+      // Generate and store new pair
+      const tokens = await this.generateAndStoreTokens({
+        sub: payload.sub,
+        email: payload.email,
+        clinicId: payload.clinicId,
+        role: payload.role,
+      });
+
+      return tokens;
+    } catch (e: any) {
+      if (e instanceof UnauthorizedException) {
+        throw e;
+      }
+      throw new UnauthorizedException(
+        'Refresh token has expired or is invalid.',
+      );
+    }
+  }
+
+  async changePassword(userId: string, dto: ChangePasswordDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      dto.oldPassword,
+      user.passwordHash,
+    );
+    if (!passwordMatches) {
+      throw new ForbiddenException('Invalid current password.');
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(dto.newPassword, salt);
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    });
+
+    return { success: true, message: 'Password changed successfully' };
+  }
+
+  async forgotPassword(dto: ForgotPasswordDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
+
+    // To prevent user enumeration, we don't throw if user is not found, we just return success
+    if (!user) {
+      return {
+        success: true,
+        message:
+          'If the email matches an active account, a recovery token has been generated.',
+      };
+    }
+
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 3600000); // 1 hour expiry
+
+    await this.prisma.passwordResetToken.create({
+      data: {
+        token,
+        userId: user.id,
+        expiresAt,
+      },
+    });
+
+    console.log(`[PASSWORD RESET MOCK EMAIL] Token for ${dto.email}: ${token}`);
+
+    return {
+      success: true,
+      message: 'Password reset token generated.',
+      token, // Return token directly for validation & testing ease
+    };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    const resetToken = await this.prisma.passwordResetToken.findUnique({
+      where: { token: dto.token },
+      include: { user: true },
+    });
+
+    if (!resetToken || resetToken.expiresAt < new Date()) {
+      throw new UnauthorizedException('Reset token is invalid or has expired.');
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(dto.password, salt);
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: resetToken.userId },
+        data: { passwordHash },
+      }),
+      this.prisma.passwordResetToken.delete({
+        where: { id: resetToken.id },
+      }),
+    ]);
+
+    return { success: true, message: 'Password reset successfully' };
+  }
+
+  async updateUserStatus(
+    targetUserId: string,
+    userContext: UserContext,
+    dto: UpdateUserStatusDto,
+  ) {
+    const userToUpdate = await this.prisma.user.findUnique({
+      where: { id: targetUserId },
+      include: { clinics: true },
+    });
+
+    if (!userToUpdate) {
+      throw new NotFoundException('User to update not found.');
+    }
+
+    // Role verification
+    if (userContext.role !== UserRole.SUPER_ADMIN) {
+      if (userContext.role !== UserRole.CLINIC_ADMIN) {
+        throw new ForbiddenException(
+          'Only Clinic Admins can manage user accounts.',
+        );
+      }
+
+      const belongsToSameClinic = userToUpdate.clinics.some(
+        (c) => c.clinicId === userContext.clinicId,
+      );
+      if (!belongsToSameClinic) {
+        throw new ForbiddenException(
+          'You can only update status for users in your clinic.',
+        );
+      }
+    }
+
+    await this.prisma.user.update({
+      where: { id: targetUserId },
+      data: { isActive: dto.isActive },
+    });
+
+    // Revoke all refresh tokens if deactivated to force logout
+    if (!dto.isActive) {
+      await this.prisma.refreshToken.updateMany({
+        where: { userId: targetUserId },
+        data: { isRevoked: true },
+      });
+    }
+
+    return {
+      success: true,
+      message: `User account status updated to ${dto.isActive ? 'Active' : 'Inactive'}`,
+    };
+  }
+
+  async getMe(userId: string, clinicId?: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        isActive: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found.');
+    }
+
+    let clinicDetails = null;
+    let activeRole = null;
+
+    if (clinicId) {
+      const clinicUser = await this.prisma.clinicUser.findUnique({
+        where: {
+          clinicId_userId: {
+            clinicId,
+            userId,
+          },
+        },
+        include: {
+          clinic: true,
+        },
+      });
+
+      if (clinicUser) {
+        clinicDetails = {
+          id: clinicUser.clinic.id,
+          name: clinicUser.clinic.name,
+        };
+        activeRole = clinicUser.role;
+      }
+    }
+
+    let permissions: string[] = [];
+    const scopes: Record<string, string> = {};
+
+    if (clinicId && activeRole) {
+      const customPerms = await this.prisma.clinicRolePermission.findMany({
+        where: {
+          clinicId,
+          role: activeRole,
+        },
+      });
+
+      if (customPerms.length > 0) {
+        permissions = customPerms.map((cp) => cp.permission);
+        customPerms.forEach((cp) => {
+          scopes[cp.permission] = cp.scope || 'ALL';
+        });
+      } else {
+        permissions = (ROLE_PERMISSIONS[activeRole as unknown as UserRole] || []) as string[];
+        permissions.forEach((p) => {
+          scopes[p] = 'ALL';
+        });
+      }
+    }
+
+    return {
+      user,
+      clinic: clinicDetails,
+      role: activeRole,
+      permissions,
+      scopes,
+    };
+  }
+
+  async revokeUserTokens(userId: string) {
+    await this.prisma.refreshToken.updateMany({
+      where: { userId },
+      data: { isRevoked: true },
+    });
+  }
+
+  async acceptInvite(dto: AcceptInviteDto): Promise<AuthResponse> {
+    const invite = await this.prisma.userInvitation.findUnique({
+      where: { token: dto.token },
+    });
+
+    if (!invite || invite.isUsed || invite.expiresAt < new Date()) {
+      throw new UnauthorizedException(
+        'Invitation token is invalid or has expired.',
+      );
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(dto.password, salt);
+
+    // Run in transaction
+    const result = await this.prisma.$transaction(async (tx) => {
+      // 1. Find or create user
+      let user = await tx.user.findUnique({
+        where: { email: invite.email },
+      });
+
+      if (!user) {
+        user = await tx.user.create({
+          data: {
+            email: invite.email,
+            passwordHash,
+            firstName: dto.firstName,
+            lastName: dto.lastName,
+            isActive: true,
+          },
+        });
+      } else {
+        // Link password if user is newly linking credentials
+        await tx.user.update({
+          where: { id: user.id },
+          data: {
+            passwordHash,
+            firstName: dto.firstName,
+            lastName: dto.lastName,
+            isActive: true,
+          },
+        });
+      }
+
+      // 2. Check if already linked
+      const existingLink = await tx.clinicUser.findUnique({
+        where: {
+          clinicId_userId: {
+            clinicId: invite.clinicId,
+            userId: user.id,
+          },
+        },
+      });
+
+      if (existingLink) {
+        throw new ConflictException('You are already a member of this clinic.');
+      }
+
+      // 3. Link user to clinic
+      const clinicUser = await tx.clinicUser.create({
+        data: {
+          clinicId: invite.clinicId,
+          userId: user.id,
+          role: invite.role,
+        },
+        include: {
+          clinic: true,
+        },
+      });
+
+      // 4. Create blank DoctorProfile if role is DOCTOR
+      if (invite.role === 'DOCTOR') {
+        await tx.doctorProfile.create({
+          data: {
+            userId: user.id,
+            clinicId: invite.clinicId,
+            specialization: 'General Practice',
+            registrationNumber: 'PENDING',
+            consultationFee: 0,
+            availability: [],
+          },
+        });
+      }
+
+      // 5. Mark invitation as used
+      await tx.userInvitation.update({
+        where: { id: invite.id },
+        data: { isUsed: true },
+      });
+
+      return {
+        user,
+        clinic: clinicUser.clinic,
+        role: invite.role as unknown as UserRole,
+      };
+    });
+
+    const tokens = await this.generateAndStoreTokens({
+      sub: result.user.id,
+      email: result.user.email,
+      clinicId: result.clinic.id,
+      role: result.role,
+    });
+
+    return {
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      user: {
+        id: result.user.id,
+        email: result.user.email,
+        firstName: result.user.firstName,
+        lastName: result.user.lastName,
+      },
+      clinic: {
+        id: result.clinic.id,
+        name: result.clinic.name,
+      },
+      role: result.role,
+    };
+  }
+
+  private async generateAndStoreTokens(payload: JwtPayload): Promise<{
+    accessToken: string;
+    refreshToken: string;
+  }> {
+    const accessToken = this.jwtService.sign(payload, {
+      expiresIn: '15m',
+    });
+
+    const refreshToken = this.jwtService.sign(payload, {
+      expiresIn: '7d',
+    });
+
+    // Store in DB
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 7);
+
+    await this.prisma.refreshToken.create({
+      data: {
+        token: refreshToken,
+        userId: payload.sub,
+        expiresAt,
+      },
+    });
+
+    return {
+      accessToken,
+      refreshToken,
+    };
+  }
+}
+
+// Map UserRole back to Prisma Role enum securely
+function RoleMapper(role: UserRole) {
+  const mapping: Record<UserRole, any> = {
+    [UserRole.SUPER_ADMIN]: 'SUPER_ADMIN',
+    [UserRole.CLINIC_ADMIN]: 'CLINIC_ADMIN',
+    [UserRole.DOCTOR]: 'DOCTOR',
+    [UserRole.RECEPTIONIST]: 'RECEPTIONIST',
+    [UserRole.LAB_STAFF]: 'LAB_STAFF',
+    [UserRole.PATIENT]: 'PATIENT',
+  };
+  return mapping[role];
+}
