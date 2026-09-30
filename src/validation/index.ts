@@ -3,6 +3,7 @@ import {
   IsNotEmpty,
   IsString,
   MinLength,
+  MaxLength,
   IsOptional,
   IsBoolean,
   IsNumber,
@@ -88,14 +89,17 @@ export class UpdateUserStatusDto {
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()
+  @MaxLength(100, { message: "First name cannot exceed 100 characters" })
   firstName?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(100, { message: "Last name cannot exceed 100 characters" })
   lastName?: string;
 
   @IsOptional()
   @IsString()
+  @MaxLength(30, { message: "Phone number cannot exceed 30 characters" })
   phone?: string;
 
   @IsOptional()
@@ -112,6 +116,7 @@ export class UpdateProfileDto {
 
   @IsOptional()
   @IsString()
+  @MaxLength(500, { message: "Address cannot exceed 500 characters" })
   address?: string;
 }
 

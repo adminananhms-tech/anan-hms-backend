@@ -238,6 +238,22 @@ export class AuthService {
     }
   }
 
+  /**
+   * Function: changePassword
+   *
+   * Why:
+   * Enables self-service password update for any authenticated user.
+   *
+   * Business rule:
+   * Current password must match existing hash. New password is salted and hashed with bcrypt.
+   * Passwords are never stored or logged in plain text.
+   *
+   * Important / Constraints:
+   * Throws `ForbiddenException` on current password mismatch to prevent unauthorized takeovers.
+   *
+   * Side effects / Dependencies:
+   * Updates `passwordHash` on `User` table and logs security event in `AuditLog`.
+   */
   async changePassword(userId: string, dto: ChangePasswordDto) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

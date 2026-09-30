@@ -1,3 +1,23 @@
+/**
+ * File: users.controller.ts
+ *
+ * Purpose:
+ * Exposes REST endpoints for User Management and Self-Service Profile operations.
+ *
+ * Why this file exists:
+ * Provides a secure API boundary for users across all roles (Super Admin, Clinic Admin,
+ * Doctor, Receptionist, Lab Staff, Patient) to view/update their personal profile,
+ * as well as administrative endpoints for team member provisioning and role management.
+ *
+ * Important:
+ * - Profile endpoints (`/profile/me`, `/profile/photo`) are open to any authenticated user
+ *   and strictly scoped to the caller's JWT user context.
+ * - Administrative endpoints (`createUser`, `inviteUser`, `updateUserRole`, `forceResetPassword`)
+ *   are protected by `@Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)` guards.
+ *
+ * Related features:
+ * Profile Management, Staff & User Management, Roles & Permissions.
+ */
 import { Controller, Get, Post, Patch, Put, Body, Param } from '@nestjs/common';
 import {
   ApiTags,
@@ -23,6 +43,18 @@ import {
 export class UsersController {
   constructor(private usersService: UsersService) {}
 
+  /**
+   * Function: getMyProfile
+   *
+   * Why:
+   * Enables every authenticated user to retrieve their own profile details.
+   *
+   * Business rule:
+   * Accessible to all logged-in roles; returns caller's personal and read-only account data.
+   *
+   * Important / Constraints:
+   * Reads only from the verified JWT context (`user.id`).
+   */
   @Get('profile/me')
   @ApiOperation({ summary: 'Get current logged-in user profile details' })
   @ApiResponse({ status: 200, description: 'User profile retrieved successfully.' })
@@ -30,6 +62,18 @@ export class UsersController {
     return this.usersService.getMyProfile(user);
   }
 
+  /**
+   * Function: updateMyProfile
+   *
+   * Why:
+   * Allows logged-in users to update their own personal information (Name, Phone, Address).
+   *
+   * Business rule:
+   * Users can only edit their own personal data. Account governance fields remain read-only.
+   *
+   * Important / Constraints:
+   * Must never allow modifying role, clinicId, or isActive status.
+   */
   @Put('profile/me')
   @ApiOperation({ summary: 'Update personal profile information for logged-in user' })
   @ApiResponse({ status: 200, description: 'User profile updated successfully.' })
@@ -40,12 +84,21 @@ export class UsersController {
     return this.usersService.updateMyProfile(user, dto);
   }
 
+  /**
+   * Function: updateMyAvatar
+   *
+   * Why:
+   * Allows logged-in users to set or remove their profile photo.
+   *
+   * Business rule:
+   * Changes take effect immediately on the caller's user record.
+   */
   @Post('profile/photo')
   @ApiOperation({ summary: 'Update or remove profile avatar for logged-in user' })
   @ApiResponse({ status: 200, description: 'Profile avatar updated successfully.' })
   updateMyAvatar(
     @CurrentUser() user: UserContext,
-    @Body() body: { avatarUrl?: string },
+    @Body() body: { avatarUrl?: string | null },
   ) {
     return this.usersService.updateMyAvatar(user, body.avatarUrl);
   }

@@ -1,3 +1,22 @@
+/**
+ * File: users.service.ts
+ *
+ * Purpose:
+ * Core business service for User Management, Profile Management, Invitations, and Role Modifications.
+ *
+ * Why this file exists:
+ * Encapsulates all transactional logic for user creation, credential lifecycle, role assignments,
+ * self-service profile querying and updating, avatar synchronization, and tamper-evident audit trails.
+ *
+ * Important:
+ * - Self-service profile editing is strictly locked to the authenticated caller's User ID.
+ * - Sensitive security parameters (Role, Clinic association, Account Active status, Email) are read-only
+ *   in the self-service profile flow to prevent privilege escalation.
+ * - Destructive operations (force password resets, role changes) invalidate active refresh tokens.
+ *
+ * Related features:
+ * Profile Management, Authentication, Staff Directory, Audit Logs.
+ */
 import {
   Injectable,
   NotFoundException,
@@ -485,7 +504,20 @@ export class UsersService {
   }
 
   /**
-   * Get detailed profile of the authenticated user
+   * Function: getMyProfile
+   *
+   * Why:
+   * Provides current authenticated user with their own unified personal and account profile.
+   *
+   * Business rule:
+   * Every logged-in user can access their own profile regardless of role.
+   * Email, clinic association, system role, and isActive state are read-only.
+   *
+   * Important / Constraints:
+   * Resolves solely against `userContext.id`. Users cannot view another user's profile through this method.
+   *
+   * Side effects / Dependencies:
+   * Queries Prisma User, ClinicUser, Clinic, DoctorProfile, and StaffProfile.
    */
   async getMyProfile(userContext: UserContext): Promise<UserProfileDetails> {
     const user = await this.prisma.user.findUnique({
@@ -554,7 +586,20 @@ export class UsersService {
   }
 
   /**
-   * Update personal profile information of the authenticated user
+   * Function: updateMyProfile
+   *
+   * Why:
+   * Enables logged-in users to update their personal contact & profile metadata (Name, Phone, Address).
+   *
+   * Business rule:
+   * Users can only edit their own personal information. Account governance fields (Email, Role, Clinic, Status)
+   * cannot be modified through this method.
+   *
+   * Important / Constraints:
+   * Strings are trimmed before updating. Changes are audited in immutable audit logs.
+   *
+   * Side effects / Dependencies:
+   * Mutates `User` table, creates an `AuditLog` entry with before/after state diff.
    */
   async updateMyProfile(
     userContext: UserContext,
@@ -625,11 +670,17 @@ export class UsersService {
   }
 
   /**
-   * Update or remove profile avatar photo
+   * Function: updateMyAvatar
+   *
+   * Why:
+   * Allows logged-in users to update or remove their profile photo with immediate effect.
+   *
+   * Business rule:
+   * Sets new photo URL or clears to default avatar if null/empty.
    */
   async updateMyAvatar(
     userContext: UserContext,
-    avatarUrl: string | null,
+    avatarUrl?: string | null,
   ): Promise<UserProfileDetails> {
     return this.updateMyProfile(userContext, { avatarUrl: avatarUrl || '' });
   }
