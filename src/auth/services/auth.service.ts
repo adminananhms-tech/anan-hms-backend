@@ -563,18 +563,37 @@ export class AuthService {
         },
       });
 
-      // 4. Create blank DoctorProfile if role is DOCTOR
+      // 4. Provision Doctor or Staff profile idempotently
       if (invite.role === 'DOCTOR') {
-        await tx.doctorProfile.create({
-          data: {
-            userId: user.id,
-            clinicId: invite.clinicId,
-            specialization: 'General Practice',
-            registrationNumber: 'PENDING',
-            consultationFee: 0,
-            availability: [],
-          },
+        const existingProfile = await tx.doctorProfile.findUnique({
+          where: { userId: user.id },
         });
+        if (!existingProfile) {
+          await tx.doctorProfile.create({
+            data: {
+              userId: user.id,
+              clinicId: invite.clinicId,
+              specialization: 'General Practice',
+              registrationNumber: 'PENDING',
+              consultationFee: 0,
+              availability: [],
+            },
+          });
+        }
+      } else if (invite.role === 'RECEPTIONIST' || invite.role === 'LAB_STAFF') {
+        const existingStaff = await tx.staffProfile.findUnique({
+          where: { userId: user.id },
+        });
+        if (!existingStaff) {
+          await tx.staffProfile.create({
+            data: {
+              userId: user.id,
+              clinicId: invite.clinicId,
+              department: invite.role === 'LAB_STAFF' ? 'Laboratory' : 'Front Desk',
+              jobTitle: invite.role === 'LAB_STAFF' ? 'Lab Technician' : 'Receptionist',
+            },
+          });
+        }
       }
 
       // 5. Mark invitation as used

@@ -217,6 +217,10 @@ export class InviteUserDto {
   @IsEnum(UserRole, { message: "Invalid user role" })
   @IsNotEmpty({ message: "Role is required" })
   role!: UserRole;
+
+  @IsOptional()
+  @IsString()
+  clinicId?: string;
 }
 
 export class AcceptInviteDto {

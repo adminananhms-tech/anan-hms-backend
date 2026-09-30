@@ -228,6 +228,20 @@ export class UsersService {
     });
   }
 
+  /**
+   * Function: inviteUser
+   *
+   * Why:
+   * Generates a secure invitation token allowing a new or existing user to join a clinic.
+   *
+   * Business rule:
+   * - Super admins can invite to any clinic by specifying clinicId, or default to their active clinic context.
+   * - Clinic admins can only invite users to their own clinic.
+   * - Users cannot be re-invited if they are already active members of that specific clinic.
+   *
+   * Important / Constraints:
+   * Clinic context is strictly required to prevent orphan invitations.
+   */
   async inviteUser(user: UserContext, dto: InviteUserDto) {
     if (
       user.role !== UserRole.SUPER_ADMIN &&
@@ -238,7 +252,11 @@ export class UsersService {
       );
     }
 
-    const clinicId = user.clinicId;
+    const clinicId =
+      user.role === UserRole.SUPER_ADMIN && dto.clinicId
+        ? dto.clinicId
+        : user.clinicId;
+
     if (!clinicId) {
       throw new BadRequestException(
         'Clinic context is required to invite users.',
