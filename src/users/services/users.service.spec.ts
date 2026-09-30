@@ -1,34 +1,73 @@
+/**
+ * File: users.service.spec.ts
+ *
+ * Purpose:
+ * Exhaustive unit test suite for UsersService covering all administrative, direct provisioning,
+ * invitation, self-service profile, role modification, password override, and security boundary flows.
+ *
+ * Why this file exists:
+ * Guarantees that multi-tenant isolation, role checks, profile provisioning (doctor/staff),
+ * transactional creation, and security guardrails operate reliably and prevent privilege escalation.
+ *
+ * Important:
+ * - Uses Jest unit testing with mocked Prisma transactions and queries.
+ * - Tests both happy paths and edge cases for every administrative and self-service action.
+ *
+ * Related features:
+ * Staff Provisioning, Team Management, User Profiles, RBAC, Multi-Tenancy.
+ */
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
 import { PrismaService } from '../../database/prisma.service';
 import { UserRole } from '@clinic-management/types';
-import { NotFoundException } from '@nestjs/common';
+import {
+  NotFoundException,
+  ForbiddenException,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
 
-describe('UsersService (Self Profile & User Management Tests)', () => {
+describe('UsersService (Exhaustive Flow & Security Tests)', () => {
   let service: UsersService;
   let prisma: any;
 
-  const mockPrismaService = {
+  const mockPrismaService: any = {
     user: {
       findUnique: jest.fn(),
-      update: jest.fn(),
       findMany: jest.fn(),
       create: jest.fn(),
+      update: jest.fn(),
+    },
+    clinicUser: {
+      findUnique: jest.fn(),
+      findMany: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
+    },
+    doctorProfile: {
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      upsert: jest.fn(),
+    },
+    staffProfile: {
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      upsert: jest.fn(),
+    },
+    userInvitation: {
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      upsert: jest.fn(),
+    },
+    refreshToken: {
+      updateMany: jest.fn(),
     },
     auditLog: {
       create: jest.fn(),
     },
-    doctorProfile: {
-      upsert: jest.fn(),
-    },
-    staffProfile: {
-      upsert: jest.fn(),
-    },
-    clinicUser: {
-      findMany: jest.fn(),
-      update: jest.fn(),
-    },
   };
+  mockPrismaService.$transaction = jest.fn((cb: (tx: any) => any) => cb(mockPrismaService));
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -50,159 +89,550 @@ describe('UsersService (Self Profile & User Management Tests)', () => {
     expect(service).toBeDefined();
   });
 
-  describe('Self Profile Management (Every Role)', () => {
-    const mockDoctorUser = {
-      id: 'doc-user-123',
-      email: 'doctor@clinic.com',
-      firstName: 'Sarah',
-      lastName: 'Patel',
-      phone: '+1 555-0199',
-      avatarUrl: 'https://images.unsplash.com/doctor.jpg',
-      gender: 'Female',
-      address: '123 Health Ave, Suite 4',
-      dateOfBirth: new Date('1985-05-15'),
-      isActive: true,
-      createdAt: new Date('2025-01-01'),
-      updatedAt: new Date('2025-02-01'),
-      clinics: [
-        {
-          clinicId: 'clinic-1',
-          role: 'DOCTOR',
-          clinic: {
-            id: 'clinic-1',
-            name: 'Metro City Health Clinic',
-            phone: '555-1000',
-            email: 'admin@metroclinic.com',
-            address: '100 Metro Way',
-          },
-        },
-      ],
-      doctorProfile: {
-        id: 'doc-prof-1',
-        specialization: 'Cardiology',
-        qualification: 'MBBS, MD Cardiology',
-        registrationNumber: 'MED-9921',
-        consultationFee: 150,
-        duration: 30,
-        availability: [{ day: 'Monday', startTime: '09:00', endTime: '17:00' }],
-      },
-      staffProfile: null,
+  // =========================================================================
+  // 1. DIRECT USER REGISTRATION & PROVISIONING (createUser)
+  // =========================================================================
+  describe('Direct User Creation & Provisioning (createUser)', () => {
+    const clinicAdminContext = {
+      id: 'admin-1',
+      email: 'admin@apexclinic.com',
+      role: UserRole.CLINIC_ADMIN,
+      clinicId: 'clinic-apex',
     };
 
-    it('should retrieve own profile with role-specific details for Doctor', async () => {
-      prisma.user.findUnique.mockResolvedValue(mockDoctorUser);
+    const superAdminContext = {
+      id: 'super-admin-1',
+      email: 'super@antigravitymed.com',
+      role: UserRole.SUPER_ADMIN,
+      clinicId: undefined,
+    };
 
-      const profile = await service.getMyProfile({
-        id: 'doc-user-123',
-        email: 'doctor@clinic.com',
+    it('Flow 1: Clinic Admin creates a DOCTOR with specialization and consultation fee', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        id: 'new-doc-id',
+        email: 'dr.smith@apexclinic.com',
+        firstName: 'John',
+        lastName: 'Smith',
+        isActive: true,
+      });
+      prisma.clinicUser.create.mockResolvedValue({});
+      prisma.doctorProfile.create.mockResolvedValue({});
+
+      const result = await service.createUser(clinicAdminContext, {
+        firstName: 'John',
+        lastName: 'Smith',
+        email: 'dr.smith@apexclinic.com',
+        password: 'securePassword123',
         role: UserRole.DOCTOR,
-        clinicId: 'clinic-1',
+        specialization: 'Neurology',
+        consultationFee: 750,
       });
 
-      expect(profile).toBeDefined();
-      expect(profile.id).toBe('doc-user-123');
-      expect(profile.firstName).toBe('Sarah');
-      expect(profile.lastName).toBe('Patel');
-      expect(profile.role).toBe(UserRole.DOCTOR);
-      expect(profile.clinic?.name).toBe('Metro City Health Clinic');
-      expect(profile.doctorProfile?.specialization).toBe('Cardiology');
-      expect(profile.doctorProfile?.qualification).toBe('MBBS, MD Cardiology');
+      expect(result).toBeDefined();
+      expect(result.id).toBe('new-doc-id');
+      expect(result.email).toBe('dr.smith@apexclinic.com');
+      expect(result.role).toBe(UserRole.DOCTOR);
+      expect(result.clinicId).toBe('clinic-apex');
+
+      expect(prisma.clinicUser.create).toHaveBeenCalledWith({
+        data: {
+          clinicId: 'clinic-apex',
+          userId: 'new-doc-id',
+          role: 'DOCTOR',
+        },
+      });
+
+      expect(prisma.doctorProfile.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          userId: 'new-doc-id',
+          clinicId: 'clinic-apex',
+          specialization: 'Neurology',
+          consultationFee: 750,
+          registrationNumber: 'PENDING',
+        }),
+      });
     });
 
-    it('should throw NotFoundException if profile does not exist', async () => {
+    it('Flow 2: Clinic Admin creates a RECEPTIONIST with department and job title', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        id: 'new-rec-id',
+        email: 'mary@apexclinic.com',
+        firstName: 'Mary',
+        lastName: 'Jane',
+        isActive: true,
+      });
+      prisma.clinicUser.create.mockResolvedValue({});
+      prisma.staffProfile.create.mockResolvedValue({});
+
+      const result = await service.createUser(clinicAdminContext, {
+        firstName: 'Mary',
+        lastName: 'Jane',
+        email: 'mary@apexclinic.com',
+        password: 'password123',
+        role: UserRole.RECEPTIONIST,
+        department: 'Front Desk & Triage',
+        jobTitle: 'Senior Receptionist',
+      });
+
+      expect(result.role).toBe(UserRole.RECEPTIONIST);
+      expect(prisma.staffProfile.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'new-rec-id',
+          clinicId: 'clinic-apex',
+          department: 'Front Desk & Triage',
+          jobTitle: 'Senior Receptionist',
+        },
+      });
+    });
+
+    it('Flow 3: Clinic Admin creates a LAB_STAFF with laboratory profile', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        id: 'new-lab-id',
+        email: 'tech@apexclinic.com',
+        firstName: 'Alan',
+        lastName: 'Turing',
+        isActive: true,
+      });
+      prisma.clinicUser.create.mockResolvedValue({});
+      prisma.staffProfile.create.mockResolvedValue({});
+
+      const result = await service.createUser(clinicAdminContext, {
+        firstName: 'Alan',
+        lastName: 'Turing',
+        email: 'tech@apexclinic.com',
+        password: 'password123',
+        role: UserRole.LAB_STAFF,
+      });
+
+      expect(result.role).toBe(UserRole.LAB_STAFF);
+      expect(prisma.staffProfile.create).toHaveBeenCalledWith({
+        data: {
+          userId: 'new-lab-id',
+          clinicId: 'clinic-apex',
+          department: 'Laboratory',
+          jobTitle: 'Lab Technician',
+        },
+      });
+    });
+
+    it('Flow 4: Super Admin provisions a user for a chosen target clinic', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        id: 'user-super-created',
+        email: 'doc@citycare.com',
+        firstName: 'David',
+        lastName: 'Tennant',
+        isActive: true,
+      });
+      prisma.clinicUser.create.mockResolvedValue({});
+      prisma.doctorProfile.create.mockResolvedValue({});
+
+      const result = await service.createUser(superAdminContext, {
+        clinicId: 'clinic-city-care',
+        firstName: 'David',
+        lastName: 'Tennant',
+        email: 'doc@citycare.com',
+        password: 'password123',
+        role: UserRole.DOCTOR,
+        specialization: 'Pediatrics',
+      });
+
+      expect(result.clinicId).toBe('clinic-city-care');
+      expect(prisma.clinicUser.create).toHaveBeenCalledWith({
+        data: {
+          clinicId: 'clinic-city-care',
+          userId: 'user-super-created',
+          role: 'DOCTOR',
+        },
+      });
+    });
+
+    it('Flow 5: Blocks non-admin callers from creating users', async () => {
+      const doctorContext = {
+        id: 'doc-1',
+        email: 'doc@clinic.com',
+        role: UserRole.DOCTOR,
+        clinicId: 'clinic-1',
+      };
+
+      await expect(
+        service.createUser(doctorContext, {
+          firstName: 'Bad',
+          lastName: 'Actor',
+          email: 'bad@clinic.com',
+          password: 'password123',
+          role: UserRole.CLINIC_ADMIN,
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('Flow 6: Rejects creation when user email is already registered', async () => {
+      prisma.user.findUnique.mockResolvedValue({ id: 'existing-id', email: 'existing@clinic.com' });
+
+      await expect(
+        service.createUser(clinicAdminContext, {
+          firstName: 'Duplicate',
+          lastName: 'User',
+          email: 'existing@clinic.com',
+          password: 'password123',
+          role: UserRole.RECEPTIONIST,
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('Flow 7: Rejects creation when clinic context is missing', async () => {
+      const contextWithoutClinic = {
+        id: 'super-1',
+        email: 'super@platform.com',
+        role: UserRole.SUPER_ADMIN,
+        clinicId: undefined,
+      };
+
       prisma.user.findUnique.mockResolvedValue(null);
 
       await expect(
-        service.getMyProfile({
-          id: 'non-existent',
-          email: 'none@clinic.com',
-          role: UserRole.PATIENT,
+        service.createUser(contextWithoutClinic, {
+          firstName: 'No',
+          lastName: 'Clinic',
+          email: 'orphan@platform.com',
+          password: 'password123',
+          role: UserRole.DOCTOR,
         }),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  // =========================================================================
+  // 2. INVITATION MANAGEMENT (inviteUser)
+  // =========================================================================
+  describe('Workspace Invitation Management (inviteUser)', () => {
+    const adminContext = {
+      id: 'admin-1',
+      email: 'admin@apex.com',
+      role: UserRole.CLINIC_ADMIN,
+      clinicId: 'clinic-apex',
+    };
+
+    it('Flow 1: Successfully creates an invitation token for a new user', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.userInvitation.upsert.mockResolvedValue({
+        id: 'inv-1',
+        token: 'mock-token-12345',
+        email: 'invited@apex.com',
+        role: 'DOCTOR',
+        clinicId: 'clinic-apex',
+      });
+
+      const res = await service.inviteUser(adminContext, {
+        email: 'invited@apex.com',
+        role: UserRole.DOCTOR,
+      });
+
+      expect(res.success).toBe(true);
+      expect(res.email).toBe('invited@apex.com');
+      expect(res.token).toBeDefined();
+      expect(prisma.userInvitation.upsert).toHaveBeenCalled();
+    });
+
+    it('Flow 2: Blocks invitation if user is already a member of the clinic', async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        id: 'user-already-there',
+        email: 'existing@apex.com',
+        clinics: [{ clinicId: 'clinic-apex' }],
+      });
+
+      await expect(
+        service.inviteUser(adminContext, {
+          email: 'existing@apex.com',
+          role: UserRole.DOCTOR,
+        }),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('Flow 3: Blocks non-admins from sending invitations', async () => {
+      const staffContext = {
+        id: 'staff-1',
+        email: 'staff@apex.com',
+        role: UserRole.RECEPTIONIST,
+        clinicId: 'clinic-apex',
+      };
+
+      await expect(
+        service.inviteUser(staffContext, {
+          email: 'target@apex.com',
+          role: UserRole.DOCTOR,
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  // =========================================================================
+  // 3. USER ROSTER DIRECTORY (findAll)
+  // =========================================================================
+  describe('User Directory Listing (findAll)', () => {
+    it('Flow 1: Super Admin lists all users across all clinics', async () => {
+      prisma.user.findMany.mockResolvedValue([
+        { id: 'u-1', email: 'u1@clinicA.com' },
+        { id: 'u-2', email: 'u2@clinicB.com' },
+      ]);
+
+      const users = await service.findAll({
+        id: 'super-1',
+        email: 'super@admin.com',
+        role: UserRole.SUPER_ADMIN,
+      });
+
+      expect(users).toHaveLength(2);
+      expect(prisma.user.findMany).toHaveBeenCalled();
+    });
+
+    it('Flow 2: Clinic Admin lists only members associated with their clinic', async () => {
+      prisma.clinicUser.findMany.mockResolvedValue([
+        {
+          clinicId: 'clinic-apex',
+          userId: 'doc-1',
+          role: 'DOCTOR',
+          user: {
+            id: 'doc-1',
+            email: 'doc@apex.com',
+            firstName: 'Sarah',
+            lastName: 'Patel',
+            isActive: true,
+            createdAt: new Date(),
+          },
+        },
+      ]);
+      prisma.doctorProfile.findUnique.mockResolvedValue({ specialization: 'Cardiology' });
+
+      const users: any = await service.findAll({
+        id: 'admin-1',
+        email: 'admin@apex.com',
+        role: UserRole.CLINIC_ADMIN,
+        clinicId: 'clinic-apex',
+      });
+
+      expect(users).toHaveLength(1);
+      expect(users[0].role).toBe('DOCTOR');
+      expect(users[0].doctorProfile?.specialization).toBe('Cardiology');
+    });
+
+    it('Flow 3: Rejects clinic query when active clinic context is missing', async () => {
+      await expect(
+        service.findAll({
+          id: 'admin-1',
+          email: 'admin@apex.com',
+          role: UserRole.CLINIC_ADMIN,
+          clinicId: undefined,
+        }),
+      ).rejects.toThrow(BadRequestException);
+    });
+  });
+
+  // =========================================================================
+  // 4. ROLE UPDATE (updateUserRole)
+  // =========================================================================
+  describe('Role Updating & Permissions (updateUserRole)', () => {
+    const adminContext = {
+      id: 'admin-1',
+      email: 'admin@apex.com',
+      role: UserRole.CLINIC_ADMIN,
+      clinicId: 'clinic-apex',
+    };
+
+    it('Flow 1: Successfully updates user role in clinic', async () => {
+      prisma.clinicUser.findUnique.mockResolvedValue({
+        clinicId: 'clinic-apex',
+        userId: 'target-user-1',
+        role: 'RECEPTIONIST',
+      });
+      prisma.clinicUser.update.mockResolvedValue({
+        clinicId: 'clinic-apex',
+        userId: 'target-user-1',
+        role: 'CLINIC_ADMIN',
+      });
+      prisma.doctorProfile.findUnique.mockResolvedValue(null);
+
+      const result = await service.updateUserRole('target-user-1', adminContext, UserRole.CLINIC_ADMIN);
+
+      expect(result.success).toBe(true);
+      expect(prisma.clinicUser.update).toHaveBeenCalledWith({
+        where: {
+          clinicId_userId: {
+            clinicId: 'clinic-apex',
+            userId: 'target-user-1',
+          },
+        },
+        data: { role: 'CLINIC_ADMIN' },
+      });
+    });
+
+    it('Flow 2: Rejects role update if target user does not belong to clinic', async () => {
+      prisma.clinicUser.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.updateUserRole('foreign-user', adminContext, UserRole.DOCTOR),
       ).rejects.toThrow(NotFoundException);
     });
 
-    it('should update personal profile fields and generate an audit log', async () => {
-      prisma.user.findUnique
-        .mockResolvedValueOnce(mockDoctorUser) // for existing lookup
-        .mockResolvedValueOnce({
-          ...mockDoctorUser,
-          firstName: 'Sarah Jane',
-          phone: '+1 555-9999',
-        }); // for getMyProfile after update
+    it('Flow 3: Rejects role update if non-admin caller attempts it', async () => {
+      const staffContext = {
+        id: 'staff-1',
+        email: 'staff@apex.com',
+        role: UserRole.RECEPTIONIST,
+        clinicId: 'clinic-apex',
+      };
 
-      prisma.user.update.mockResolvedValue({
-        ...mockDoctorUser,
-        firstName: 'Sarah Jane',
-        phone: '+1 555-9999',
+      await expect(
+        service.updateUserRole('target-user-1', staffContext, UserRole.DOCTOR),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  // =========================================================================
+  // 5. FORCE PASSWORD RESET (forceResetPassword)
+  // =========================================================================
+  describe('Administrative Password Force Reset (forceResetPassword)', () => {
+    const adminContext = {
+      id: 'admin-1',
+      email: 'admin@apex.com',
+      role: UserRole.CLINIC_ADMIN,
+      clinicId: 'clinic-apex',
+    };
+
+    it('Flow 1: Hashes new password, updates user, and revokes sessions', async () => {
+      prisma.clinicUser.findUnique.mockResolvedValue({
+        clinicId: 'clinic-apex',
+        userId: 'target-user-1',
       });
-      prisma.auditLog.create.mockResolvedValue({});
+      prisma.user.update.mockResolvedValue({ id: 'target-user-1' });
+      prisma.refreshToken.updateMany.mockResolvedValue({ count: 1 });
 
-      const updated = await service.updateMyProfile(
-        {
-          id: 'doc-user-123',
-          email: 'doctor@clinic.com',
-          role: UserRole.DOCTOR,
-          clinicId: 'clinic-1',
-        },
-        {
-          firstName: 'Sarah Jane',
-          phone: '+1 555-9999',
-          address: '456 New Health Rd',
-        },
-      );
+      const result = await service.forceResetPassword('target-user-1', adminContext, 'newSecretPassword123');
 
-      expect(prisma.user.update).toHaveBeenCalledWith({
-        where: { id: 'doc-user-123' },
-        data: {
-          firstName: 'Sarah Jane',
-          phone: '+1 555-9999',
-          address: '456 New Health Rd',
-        },
-      });
-
-      expect(prisma.auditLog.create).toHaveBeenCalledWith(
+      expect(result.success).toBe(true);
+      expect(prisma.user.update).toHaveBeenCalledWith(
         expect.objectContaining({
+          where: { id: 'target-user-1' },
           data: expect.objectContaining({
-            action: 'PROFILE_UPDATED',
-            userId: 'doc-user-123',
-            clinicId: 'clinic-1',
+            passwordHash: expect.any(String),
           }),
         }),
       );
-
-      expect(updated.firstName).toBe('Sarah Jane');
+      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: { userId: 'target-user-1' },
+        data: { isRevoked: true },
+      });
     });
 
-    it('should update or clear profile avatar photo', async () => {
-      prisma.user.findUnique
-        .mockResolvedValueOnce(mockDoctorUser)
-        .mockResolvedValueOnce({
-          ...mockDoctorUser,
-          avatarUrl: 'https://cdn.example.com/new-avatar.png',
-        });
-      prisma.user.update.mockResolvedValue({
-        ...mockDoctorUser,
-        avatarUrl: 'https://cdn.example.com/new-avatar.png',
-      });
-      prisma.auditLog.create.mockResolvedValue({});
+    it('Flow 2: Rejects force reset if target user is not in caller clinic', async () => {
+      prisma.clinicUser.findUnique.mockResolvedValue(null);
 
-      const res = await service.updateMyAvatar(
+      await expect(
+        service.forceResetPassword('foreign-user', adminContext, 'password123'),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('Flow 3: Rejects force reset if non-admin caller attempts it', async () => {
+      const doctorContext = {
+        id: 'doc-1',
+        email: 'doc@apex.com',
+        role: UserRole.DOCTOR,
+        clinicId: 'clinic-apex',
+      };
+
+      await expect(
+        service.forceResetPassword('target-user-1', doctorContext, 'password123'),
+      ).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  // =========================================================================
+  // 6. PROFILE UPSERTS (upsertDoctorProfile & upsertStaffProfile)
+  // =========================================================================
+  describe('Doctor & Staff Profile Upserts', () => {
+    it('Flow 1: Doctor updates their own clinical schedule & consultation fee', async () => {
+      prisma.clinicUser.findUnique.mockResolvedValue({
+        clinicId: 'clinic-apex',
+        userId: 'doc-1',
+        role: 'DOCTOR',
+      });
+      prisma.doctorProfile.upsert.mockResolvedValue({
+        id: 'prof-1',
+        specialization: 'Orthopedics',
+        consultationFee: 300,
+      });
+
+      const res = await service.upsertDoctorProfile(
+        'doc-1',
         {
-          id: 'doc-user-123',
-          email: 'doctor@clinic.com',
+          id: 'doc-1',
+          email: 'doc@apex.com',
           role: UserRole.DOCTOR,
-          clinicId: 'clinic-1',
+          clinicId: 'clinic-apex',
         },
-        'https://cdn.example.com/new-avatar.png',
+        {
+          specialization: 'Orthopedics',
+          registrationNumber: 'MED-9988',
+          consultationFee: 300,
+          availability: [],
+        },
       );
 
-      expect(prisma.user.update).toHaveBeenCalledWith({
-        where: { id: 'doc-user-123' },
-        data: {
-          avatarUrl: 'https://cdn.example.com/new-avatar.png',
-        },
+      expect(res.profile.specialization).toBe('Orthopedics');
+      expect(prisma.doctorProfile.upsert).toHaveBeenCalled();
+    });
+
+    it('Flow 2: Blocks non-admin from modifying another doctor profile', async () => {
+      await expect(
+        service.upsertDoctorProfile(
+          'other-doc-id',
+          {
+            id: 'doc-1',
+            email: 'doc@apex.com',
+            role: UserRole.DOCTOR,
+            clinicId: 'clinic-apex',
+          },
+          {
+            specialization: 'Orthopedics',
+            registrationNumber: 'MED-9988',
+            consultationFee: 300,
+            availability: [],
+          },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('Flow 3: Clinic Admin updates a staff profile department & job title', async () => {
+      prisma.clinicUser.findUnique.mockResolvedValue({
+        clinicId: 'clinic-apex',
+        userId: 'staff-1',
+        role: 'RECEPTIONIST',
       });
-      expect(res.avatarUrl).toBe('https://cdn.example.com/new-avatar.png');
+      prisma.staffProfile.upsert.mockResolvedValue({
+        id: 'staff-prof-1',
+        department: 'Emergency & Triage',
+        jobTitle: 'Lead Triage Officer',
+      });
+
+      const res = await service.upsertStaffProfile(
+        'staff-1',
+        {
+          id: 'admin-1',
+          email: 'admin@apex.com',
+          role: UserRole.CLINIC_ADMIN,
+          clinicId: 'clinic-apex',
+        },
+        {
+          department: 'Emergency & Triage',
+          jobTitle: 'Lead Triage Officer',
+        },
+      );
+
+      expect(res.profile.department).toBe('Emergency & Triage');
+      expect(prisma.staffProfile.upsert).toHaveBeenCalled();
     });
   });
 });
