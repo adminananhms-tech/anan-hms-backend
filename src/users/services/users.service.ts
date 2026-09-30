@@ -108,6 +108,26 @@ export class UsersService {
     );
   }
 
+  /**
+   * Function: createUser
+   *
+   * Why:
+   * Enables Super Admins and Clinic Admins to directly register and provision user accounts
+   * (Doctors, Clinic Admins, Receptionists, Lab Staff) with pre-configured roles and profiles.
+   *
+   * Business rule:
+   * - Clinic Admin can only create users within their own clinic (`user.clinicId`).
+   * - Super Admin can create users in any clinic by passing `dto.clinicId` (or their active context).
+   * - Automatically initializes DoctorProfile or StaffProfile based on the assigned role.
+   *
+   * Important / Constraints:
+   * - Emails must be globally unique across the user base.
+   * - Password must be securely hashed via bcrypt.
+   * - Runs inside a database transaction to prevent orphaned user records.
+   *
+   * Side effects / Dependencies:
+   * Creates records in `users`, `clinic_users`, and optionally `doctor_profiles` or `staff_profiles`.
+   */
   async createUser(user: UserContext, dto: CreateUserDto) {
     if (
       user.role !== UserRole.SUPER_ADMIN &&
@@ -131,9 +151,13 @@ export class UsersService {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.password, salt);
 
-    const clinicId =
-      user.role === UserRole.SUPER_ADMIN ? user.clinicId : user.clinicId;
-    if (!clinicId) {
+    // WHY: Allow Super Admins to provision staff across any tenant while keeping Clinic Admins scoped
+    const targetClinicId =
+      user.role === UserRole.SUPER_ADMIN && dto.clinicId
+        ? dto.clinicId
+        : user.clinicId;
+
+    if (!targetClinicId) {
       throw new BadRequestException(
         'Cannot associate user without an active clinic context.',
       );
@@ -152,21 +176,43 @@ export class UsersService {
 
       await tx.clinicUser.create({
         data: {
-          clinicId,
+          clinicId: targetClinicId,
           userId: newUser.id,
           role: RoleMapper(dto.role),
         },
       });
 
+      // Provision Doctor profile if role is DOCTOR
       if (dto.role === UserRole.DOCTOR) {
         await tx.doctorProfile.create({
           data: {
             userId: newUser.id,
-            clinicId,
-            specialization: 'General Practice',
-            registrationNumber: 'PENDING',
-            consultationFee: 0,
+            clinicId: targetClinicId,
+            specialization: dto.specialization || 'General Practice',
+            registrationNumber: dto.registrationNumber || 'PENDING',
+            consultationFee: dto.consultationFee !== undefined ? Number(dto.consultationFee) : 0,
             availability: [],
+          },
+        });
+      }
+
+      // Provision Staff profile if role is RECEPTIONIST or LAB_STAFF
+      if (
+        dto.role === UserRole.RECEPTIONIST ||
+        dto.role === UserRole.LAB_STAFF
+      ) {
+        await tx.staffProfile.create({
+          data: {
+            userId: newUser.id,
+            clinicId: targetClinicId,
+            department:
+              dto.department ||
+              (dto.role === UserRole.LAB_STAFF ? 'Laboratory' : 'Front Desk'),
+            jobTitle:
+              dto.jobTitle ||
+              (dto.role === UserRole.LAB_STAFF
+                ? 'Lab Technician'
+                : 'Receptionist'),
           },
         });
       }
@@ -177,6 +223,7 @@ export class UsersService {
         firstName: newUser.firstName,
         lastName: newUser.lastName,
         role: dto.role,
+        clinicId: targetClinicId,
       };
     });
   }

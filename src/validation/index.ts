@@ -183,6 +183,30 @@ export class CreateUserDto {
   @IsEnum(UserRole, { message: "Invalid user role" })
   @IsNotEmpty({ message: "Role is required" })
   role!: UserRole;
+
+  @IsOptional()
+  @IsString()
+  clinicId?: string;
+
+  @IsOptional()
+  @IsString()
+  department?: string;
+
+  @IsOptional()
+  @IsString()
+  jobTitle?: string;
+
+  @IsOptional()
+  @IsString()
+  specialization?: string;
+
+  @IsOptional()
+  @IsString()
+  registrationNumber?: string;
+
+  @IsOptional()
+  @IsNumber()
+  consultationFee?: number;
 }
 
 export class InviteUserDto {
