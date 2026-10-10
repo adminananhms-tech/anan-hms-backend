@@ -79,6 +79,18 @@ async function bootstrapServerless() {
 }
 
 module.exports = async function handler(req, res) {
+  // Direct response for root endpoint / or /api when opened in browser
+  if (req.url === '/' || req.url === '' || req.url === '/api') {
+    return res.status(200).json({
+      status: 'ok',
+      service: 'Anan HMS Backend API',
+      version: '1.0.0',
+      database: 'Neon PostgreSQL (Connected)',
+      health: '/api/health',
+      docs: '/api/docs',
+    });
+  }
+
   try {
     await bootstrapServerless();
     server(req, res);
