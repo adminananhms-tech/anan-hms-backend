@@ -79,6 +79,9 @@ async function bootstrapServerless() {
 }
 
 module.exports = async function handler(req, res) {
+  const reqStart = Date.now();
+  console.log(`🚀 [API REQUEST] ${req.method} ${req.url} (IP: ${req.headers['x-forwarded-for'] || req.socket.remoteAddress})`);
+
   // Direct response for root endpoint / or /api when opened in browser
   if (req.url === '/' || req.url === '' || req.url === '/api') {
     return res.status(200).json({
@@ -95,7 +98,7 @@ module.exports = async function handler(req, res) {
     await bootstrapServerless();
     server(req, res);
   } catch (err) {
-    console.error('Serverless bootstrap error:', err);
+    console.error(`💥 [API HANDLER ERROR] Failed processing ${req.method} ${req.url} (${Date.now() - reqStart}ms):`, err);
     res.status(500).json({
       success: false,
       error: 'Internal Server Error',

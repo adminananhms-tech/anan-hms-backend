@@ -79,33 +79,60 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       message = resolvedInfo.message;
     }
 
-    // Log the error
-    const isProduction = process.env.NODE_ENV === 'production';
-    if (status >= 500) {
-      this.logger.error(
-        `${request.method} ${request.url} - Status ${status} [${errorCode}] - Error: ${exception.message}`,
-        exception.stack,
-      );
-    } else {
-      this.logger.warn(
-        `${request.method} ${request.url} - Status ${status} [${errorCode}] - Warning: ${message}`,
-      );
+    // Structured logging with full error trace for Vercel/Cloud log monitors
+    try {
+      const isProduction = process.env.NODE_ENV === 'production';
+      const logPayload = {
+        timestamp: new Date().toISOString(),
+        method: request.method,
+        url: request.url,
+        ip: request.ip,
+        statusCode: status,
+        errorCode,
+        errorMessage: message,
+        errors: errors.length > 0 ? errors : undefined,
+      };
+
+      if (status >= 500) {
+        this.logger.error(
+          `💥 [API ERROR 500] ${request.method} ${request.url} | Code: ${errorCode} | Message: ${exception?.message || message} | Details: ${JSON.stringify(logPayload)}`,
+          exception?.stack || (exception instanceof Error ? exception.stack : undefined),
+        );
+      } else {
+        this.logger.warn(
+          `⚠️ [API CLIENT WARN ${status}] ${request.method} ${request.url} | Code: ${errorCode} | Message: ${message}`,
+        );
+      }
+    } catch (logErr: any) {
+      console.error('Failed to format exception log:', logErr);
     }
 
     // Output unified structured error response
-    response.status(status).json({
-      success: false,
-      statusCode: status,
-      errorCode,
-      message:
-        status === HttpStatus.BAD_REQUEST && errors.length > 0
-          ? 'Request validation failed'
-          : message,
-      details,
-      errors: errors.length > 0 ? errors : undefined,
-      timestamp: new Date().toISOString(),
-      path: request.url,
-      stack: !isProduction && status >= 500 ? exception.stack : undefined,
-    });
+    try {
+      const isProduction = process.env.NODE_ENV === 'production';
+      response.status(status).json({
+        success: false,
+        statusCode: status,
+        errorCode,
+        message:
+          status === HttpStatus.BAD_REQUEST && errors.length > 0
+            ? 'Request validation failed'
+            : message,
+        details,
+        errors: errors.length > 0 ? errors : undefined,
+        timestamp: new Date().toISOString(),
+        path: request.url,
+        stack: !isProduction && status >= 500 ? exception?.stack : undefined,
+      });
+    } catch (sendErr: any) {
+      this.logger.error(`Critical: Failed to send error response: ${sendErr.message}`);
+      response.status(500).json({
+        success: false,
+        statusCode: 500,
+        errorCode: ERROR_CODES.INTERNAL_SERVER_ERROR,
+        message: 'A fatal server error occurred while processing the request',
+        timestamp: new Date().toISOString(),
+      });
+    }
   }
 }
