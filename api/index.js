@@ -10,12 +10,14 @@
  *
  * Important:
  * - Bootstraps the cached Express instance across warm serverless lambdas.
+ * - Requires tsconfig-paths/register to resolve @clinic-management/* module path aliases.
  * - Requires includeFiles: "dist/**" in vercel.json so Vercel bundles the build output.
  *
  * Related features:
  * Vercel Hosting, REST API Endpoints.
  */
 require('reflect-metadata');
+require('tsconfig-paths/register');
 const { NestFactory } = require('@nestjs/core');
 const { AppModule } = require('../dist/src/app.module');
 const { ExpressAdapter } = require('@nestjs/platform-express');
