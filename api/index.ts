@@ -15,6 +15,7 @@
  * Related features:
  * Vercel Serverless Hosting, All API endpoints.
  */
+import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../src/app.module';
 import { ExpressAdapter } from '@nestjs/platform-express';
