@@ -1,4 +1,4 @@
-import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -86,6 +86,8 @@ import { LoggingMiddleware } from './common/middleware/logging.middleware';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(RequestIdMiddleware, LoggingMiddleware).forRoutes('*');
+    consumer
+      .apply(RequestIdMiddleware, LoggingMiddleware)
+      .forRoutes({ path: '(.*)', method: RequestMethod.ALL });
   }
 }
