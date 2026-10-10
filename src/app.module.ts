@@ -86,8 +86,6 @@ import { LoggingMiddleware } from './common/middleware/logging.middleware';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(RequestIdMiddleware, LoggingMiddleware)
-      .forRoutes({ path: '(.*)', method: RequestMethod.ALL });
+    consumer.apply(RequestIdMiddleware, LoggingMiddleware).forRoutes('*');
   }
 }
