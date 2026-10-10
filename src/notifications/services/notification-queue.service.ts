@@ -26,18 +26,31 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   async onModuleInit() {
-    const redisHost = this.configService.get<string>('REDIS_HOST') || '127.0.0.1';
+    const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+    const redisHost = this.configService.get<string>('REDIS_HOST');
     const redisPort = Number(this.configService.get<number>('REDIS_PORT')) || 6379;
+
+    // Skip BullMQ worker initialization in serverless environments or if Redis is not explicitly configured
+    if (isServerless || !redisHost || redisHost === 'localhost' || redisHost === '127.0.0.1') {
+      this.logger.log('Serverless / direct mode: BullMQ queue initialized in synchronous fallback mode.');
+      this.isRedisConnected = false;
+      return;
+    }
 
     const connection = {
       host: redisHost,
       port: redisPort,
       maxRetriesPerRequest: null,
       enableReadyCheck: false,
+      retryStrategy: () => null,
     };
 
     try {
       this.notificationQueue = new Queue('clinic-notifications', { connection });
+      this.notificationQueue.on('error', (err) => {
+        this.logger.warn(`Queue error (fallback enabled): ${err.message}`);
+      });
+
       this.notificationWorker = new Worker(
         'clinic-notifications',
         async (job: Job) => {
@@ -45,6 +58,10 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
         },
         { connection, concurrency: 5 },
       );
+
+      this.notificationWorker.on('error', (err) => {
+        this.logger.warn(`Worker error (fallback enabled): ${err.message}`);
+      });
 
       this.notificationWorker.on('completed', (job) => {
         this.completedCount++;

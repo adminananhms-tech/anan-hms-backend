@@ -27,6 +27,15 @@ import helmet from 'helmet';
 const server: Express = express();
 let isAppInitialized = false;
 
+server.get('/', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'Anan HMS API',
+    message: 'Backend is active and running',
+    health: '/api/health',
+  });
+});
+
 async function bootstrapServerless() {
   if (!isAppInitialized) {
     const app = await NestFactory.create(AppModule, new ExpressAdapter(server));
