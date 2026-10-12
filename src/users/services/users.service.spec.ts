@@ -250,6 +250,18 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       });
     });
 
+    it('Flow 4b: Blocks Clinic Admin from creating a CLINIC_ADMIN', async () => {
+      await expect(
+        service.createUser(clinicAdminContext, {
+          firstName: 'Another',
+          lastName: 'Admin',
+          email: 'admin2@apexclinic.com',
+          password: 'password123',
+          role: UserRole.CLINIC_ADMIN,
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
     it('Flow 5: Blocks non-admin callers from creating users', async () => {
       const doctorContext = {
         id: 'doc-1',
@@ -352,6 +364,15 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       ).rejects.toThrow(ConflictException);
     });
 
+    it('Flow 2b: Blocks Clinic Admin from inviting a CLINIC_ADMIN', async () => {
+      await expect(
+        service.inviteUser(adminContext, {
+          email: 'admin-invite@apex.com',
+          role: UserRole.CLINIC_ADMIN,
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
     it('Flow 3: Blocks non-admins from sending invitations', async () => {
       const staffContext = {
         id: 'staff-1',
@@ -442,7 +463,7 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       clinicId: 'clinic-apex',
     };
 
-    it('Flow 1: Successfully updates user role in clinic', async () => {
+    it('Flow 1: Super Admin successfully updates user role to CLINIC_ADMIN in clinic', async () => {
       prisma.clinicUser.findUnique.mockResolvedValue({
         clinicId: 'clinic-apex',
         userId: 'target-user-1',
@@ -455,7 +476,14 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       });
       prisma.doctorProfile.findUnique.mockResolvedValue(null);
 
-      const result = await service.updateUserRole('target-user-1', adminContext, UserRole.CLINIC_ADMIN);
+      const superContext = {
+        id: 'super-1',
+        email: 'super@apex.com',
+        role: UserRole.SUPER_ADMIN,
+        clinicId: 'clinic-apex',
+      };
+
+      const result = await service.updateUserRole('target-user-1', superContext, UserRole.CLINIC_ADMIN);
 
       expect(result.success).toBe(true);
       expect(prisma.clinicUser.update).toHaveBeenCalledWith({
@@ -467,6 +495,36 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
         },
         data: { role: 'CLINIC_ADMIN' },
       });
+    });
+
+    it('Flow 1b: Clinic Admin is prohibited from elevating user to CLINIC_ADMIN', async () => {
+      prisma.clinicUser.findUnique.mockResolvedValue({
+        clinicId: 'clinic-apex',
+        userId: 'target-user-1',
+        role: 'RECEPTIONIST',
+      });
+
+      await expect(
+        service.updateUserRole('target-user-1', adminContext, UserRole.CLINIC_ADMIN),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('Flow 1c: Clinic Admin successfully updates operational user role to DOCTOR', async () => {
+      prisma.clinicUser.findUnique.mockResolvedValue({
+        clinicId: 'clinic-apex',
+        userId: 'target-user-1',
+        role: 'RECEPTIONIST',
+      });
+      prisma.clinicUser.update.mockResolvedValue({
+        clinicId: 'clinic-apex',
+        userId: 'target-user-1',
+        role: 'DOCTOR',
+      });
+      prisma.doctorProfile.findUnique.mockResolvedValue(null);
+      prisma.doctorProfile.create.mockResolvedValue({});
+
+      const result = await service.updateUserRole('target-user-1', adminContext, UserRole.DOCTOR);
+      expect(result.success).toBe(true);
     });
 
     it('Flow 2: Rejects role update if target user does not belong to clinic', async () => {

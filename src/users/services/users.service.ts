@@ -138,6 +138,19 @@ export class UsersService {
       );
     }
 
+    // Business rule: Only Super Administrators can provision Clinic Administrators or Super Administrators.
+    // Clinic Administrators are authorized to provision everything else (Doctor, Receptionist, Lab Staff, Patient).
+    if (
+      dto.role === UserRole.CLINIC_ADMIN ||
+      dto.role === UserRole.SUPER_ADMIN
+    ) {
+      if (user.role !== UserRole.SUPER_ADMIN) {
+        throw new ForbiddenException(
+          'Security Policy: Only Super Administrators have authorization to provision Clinic Administrators.',
+        );
+      }
+    }
+
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
@@ -252,6 +265,18 @@ export class UsersService {
       );
     }
 
+    // Business rule: Only Super Administrators can invite Clinic Administrators or Super Administrators.
+    if (
+      dto.role === UserRole.CLINIC_ADMIN ||
+      dto.role === UserRole.SUPER_ADMIN
+    ) {
+      if (user.role !== UserRole.SUPER_ADMIN) {
+        throw new ForbiddenException(
+          'Security Policy: Only Super Administrators have authorization to invite Clinic Administrators.',
+        );
+      }
+    }
+
     const clinicId =
       user.role === UserRole.SUPER_ADMIN && dto.clinicId
         ? dto.clinicId
@@ -350,6 +375,21 @@ export class UsersService {
       throw new NotFoundException('User not found in this clinic.');
     }
 
+    // Business rule: Only Super Admin can promote someone to CLINIC_ADMIN / SUPER_ADMIN,
+    // or modify/demote an existing CLINIC_ADMIN / SUPER_ADMIN.
+    if (
+      newRole === UserRole.CLINIC_ADMIN ||
+      newRole === UserRole.SUPER_ADMIN ||
+      targetClinicUser.role === 'CLINIC_ADMIN' ||
+      targetClinicUser.role === 'SUPER_ADMIN'
+    ) {
+      if (userContext.role !== UserRole.SUPER_ADMIN) {
+        throw new ForbiddenException(
+          'Security Policy: Only Super Administrators have authorization to assign or modify Clinic Administrator roles.',
+        );
+      }
+    }
+
     return this.prisma.$transaction(async (tx) => {
       // Update role in association
       await tx.clinicUser.update({
@@ -418,6 +458,16 @@ export class UsersService {
 
     if (!isMember) {
       throw new NotFoundException('User not found in your clinic.');
+    }
+
+    // Security check: Clinic Admins cannot force password resets on other Clinic Admins or Super Admins.
+    if (
+      isMember.role === 'SUPER_ADMIN' ||
+      (isMember.role === 'CLINIC_ADMIN' && userContext.role !== UserRole.SUPER_ADMIN)
+    ) {
+      throw new ForbiddenException(
+        'Security Policy: Clinic Administrators cannot override passwords of other Clinic Administrators or Super Administrators.',
+      );
     }
 
     const salt = await bcrypt.genSalt(10);

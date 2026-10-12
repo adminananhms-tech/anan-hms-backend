@@ -1,3 +1,20 @@
+/**
+ * File: clinics.controller.ts
+ *
+ * Purpose:
+ * Exposes REST endpoints for Clinic Management, Tenant Governance, and Platform Analytics.
+ *
+ * Why this file exists:
+ * Guarantees that only Super Administrators can query platform-wide multi-tenant registries
+ * and provision new clinic instances with initial Clinic Administrators.
+ *
+ * Important:
+ * - Provisioning clinics is strictly guarded by @Roles(UserRole.SUPER_ADMIN).
+ * - Tenant isolation is enforced: non-super-admins cannot read or modify clinics outside their active clinic context.
+ *
+ * Related features:
+ * Multi-Tenancy, Super Admin Platform Console, Clinic Onboarding, System Settings.
+ */
 import {
   Controller,
   Get,
@@ -41,13 +58,36 @@ export class ClinicsController {
     return this.clinicsService.getPlatformSummary(user);
   }
 
+  /**
+   * Function: create
+   *
+   * Why:
+   * Provides Super Administrators a secure API to deploy new clinic workspaces and provision initial Clinic Admins.
+   *
+   * Business rule:
+   * Only Super Administrators have permission to provision clinics and Clinic Administrators.
+   *
+   * Important / Constraints:
+   * Guarded by Roles(UserRole.SUPER_ADMIN).
+   */
   @Post()
   @Roles(UserRole.SUPER_ADMIN)
-  @ApiOperation({ summary: 'Super Admin: Create a new clinic instance' })
+  @ApiOperation({ summary: 'Super Admin: Create a new clinic instance and provision initial Clinic Admin' })
   @ApiResponse({ status: 201, description: 'Clinic created.' })
   create(
     @CurrentUser() user: UserContext,
-    @Body() dto: { name: string; address?: string; phone?: string; email?: string; timezone?: string },
+    @Body()
+    dto: {
+      name: string;
+      address?: string;
+      phone?: string;
+      email?: string;
+      timezone?: string;
+      adminFirstName?: string;
+      adminLastName?: string;
+      adminEmail?: string;
+      adminPassword?: string;
+    },
   ) {
     return this.clinicsService.createClinic(user, dto);
   }

@@ -1,16 +1,51 @@
+/**
+ * File: clinics.service.ts
+ *
+ * Purpose:
+ * Core business service for managing tenant clinics, platform overview metrics,
+ * and provisioning new clinic instances alongside their initial Clinic Administrator.
+ *
+ * Why this file exists:
+ * Enforces multi-tenant clinic lifecycle management and guarantees strict privilege boundaries:
+ * only Super Administrators can create clinics and provision Clinic Administrators.
+ *
+ * Important:
+ * - Super Admin privileges are strictly validated on all provisioning endpoints.
+ * - Transactions are used when provisioning clinics and initial clinic admins to prevent orphans.
+ *
+ * Related features:
+ * Multi-Tenancy, Super Admin Platform Console, Role Hierarchy, Onboarding.
+ */
 import {
   Injectable,
   NotFoundException,
   ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { UpdateClinicDto } from '@clinic-management/validation';
 import { UserContext, UserRole } from '@clinic-management/types';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class ClinicsService {
   constructor(private prisma: PrismaService) {}
 
+  /**
+   * Function: findAll
+   *
+   * Why:
+   * Provides Super Administrators with a platform-wide overview of all registered tenant clinics and operational metrics.
+   *
+   * Business rule:
+   * Only Super Administrators can view the cross-tenant clinic registry.
+   *
+   * Important / Constraints:
+   * Never expose without SUPER_ADMIN authorization.
+   *
+   * Side effects / Dependencies:
+   * Queries `clinics` table with aggregated counts for patients, appointments, invoices, and users.
+   */
   async findAll(user: UserContext) {
     if (user.role !== UserRole.SUPER_ADMIN) {
       throw new ForbiddenException('Super Admin privilege required.');
@@ -41,6 +76,15 @@ export class ClinicsService {
     }));
   }
 
+  /**
+   * Function: getPlatformSummary
+   *
+   * Why:
+   * Computes aggregate platform health, tenant counts, active doctors, and gross revenue for the Super Admin overview.
+   *
+   * Business rule:
+   * Restricted exclusively to Super Administrators.
+   */
   async getPlatformSummary(user: UserContext) {
     if (user.role !== UserRole.SUPER_ADMIN) {
       throw new ForbiddenException('Super Admin privilege required.');
@@ -77,22 +121,106 @@ export class ClinicsService {
     };
   }
 
-  async createClinic(user: UserContext, data: { name: string; address?: string; phone?: string; email?: string; timezone?: string }) {
+  /**
+   * Function: createClinic
+   *
+   * Why:
+   * Allows Super Administrators to provision a new tenant clinic workspace, optionally
+   * creating and linking the primary Clinic Administrator account in one atomic transaction.
+   *
+   * Business rule:
+   * - Strict Role Hierarchy: ONLY Super Administrators can create clinics and Clinic Administrators.
+   * - Clinic Administrators cannot create new clinics or elevate users to Clinic Administrator.
+   * - If admin credentials (adminEmail, adminPassword) are provided, provisions the CLINIC_ADMIN user atomically.
+   *
+   * Important / Constraints:
+   * - Admin email must be globally unique across all users.
+   * - Password must be securely hashed with bcrypt salt rounds = 10.
+   * - Atomicity guaranteed via Prisma transaction.
+   *
+   * Side effects / Dependencies:
+   * Writes to `clinics`, `users`, and `clinic_users`.
+   */
+  async createClinic(
+    user: UserContext,
+    data: {
+      name: string;
+      address?: string;
+      phone?: string;
+      email?: string;
+      timezone?: string;
+      adminFirstName?: string;
+      adminLastName?: string;
+      adminEmail?: string;
+      adminPassword?: string;
+    },
+  ) {
     if (user.role !== UserRole.SUPER_ADMIN) {
-      throw new ForbiddenException('Super Admin privilege required.');
+      throw new ForbiddenException(
+        'Access Denied: Only Super Administrators have authorization to provision Clinics and Clinic Administrators.',
+      );
     }
 
-    return this.prisma.clinic.create({
-      data: {
-        name: data.name,
-        address: data.address,
-        phone: data.phone,
-        email: data.email,
-        timezone: data.timezone || 'UTC',
-        consultationSettings: { defaultDurationMinutes: 15 },
-        invoiceSettings: { taxRate: 5, currency: 'USD' },
-        prescriptionSettings: { printHeader: true },
-      },
+    if (data.adminEmail) {
+      const existingUser = await this.prisma.user.findUnique({
+        where: { email: data.adminEmail },
+      });
+      if (existingUser) {
+        throw new ConflictException(
+          'A user with the specified administrator email already exists in the system.',
+        );
+      }
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      const clinic = await tx.clinic.create({
+        data: {
+          name: data.name,
+          address: data.address,
+          phone: data.phone,
+          email: data.email,
+          timezone: data.timezone || 'UTC',
+          consultationSettings: { defaultDurationMinutes: 15 },
+          invoiceSettings: { taxRate: 5, currency: 'INR' },
+          prescriptionSettings: { printHeader: true },
+        },
+      });
+
+      let adminUser = null;
+      if (data.adminEmail && data.adminPassword) {
+        const salt = await bcrypt.genSalt(10);
+        const passwordHash = await bcrypt.hash(data.adminPassword, salt);
+        adminUser = await tx.user.create({
+          data: {
+            email: data.adminEmail,
+            passwordHash,
+            firstName: data.adminFirstName || 'Clinic',
+            lastName: data.adminLastName || 'Admin',
+            isActive: true,
+          },
+        });
+
+        await tx.clinicUser.create({
+          data: {
+            clinicId: clinic.id,
+            userId: adminUser.id,
+            role: 'CLINIC_ADMIN',
+          },
+        });
+      }
+
+      return {
+        ...clinic,
+        admin: adminUser
+          ? {
+              id: adminUser.id,
+              email: adminUser.email,
+              firstName: adminUser.firstName,
+              lastName: adminUser.lastName,
+              role: 'CLINIC_ADMIN',
+            }
+          : null,
+      };
     });
   }
 
