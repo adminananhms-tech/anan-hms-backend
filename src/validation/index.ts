@@ -13,8 +13,8 @@ import {
 import { UserRole } from "../types";
 
 export class LoginDto {
-  @IsEmail({}, { message: "Invalid email address" })
-  @IsNotEmpty({ message: "Email is required" })
+  @IsString({ message: "Email or ID is required" })
+  @IsNotEmpty({ message: "Email or ID is required" })
   email!: string;
 
   @IsString()
@@ -22,6 +22,7 @@ export class LoginDto {
   @MinLength(6, { message: "Password must be at least 6 characters" })
   password!: string;
 }
+
 
 export class RegisterClinicDto {
   @IsString()

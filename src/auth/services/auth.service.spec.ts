@@ -37,6 +37,7 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
     prisma = {
       user: {
         findUnique: jest.fn(),
+        findFirst: jest.fn(),
         update: jest.fn(),
       },
       clinicUser: {
@@ -80,6 +81,7 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
   describe('login - Dynamic Permission Resolution', () => {
     it('should login successfully and return default permissions when uncustomized', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
+      prisma.user.findFirst.mockResolvedValue(mockUser);
       jest.spyOn(bcrypt, 'compare').mockImplementation(async () => true);
       prisma.clinicRolePermission.findMany.mockResolvedValue([]);
       prisma.refreshToken.create.mockResolvedValue({ id: 'rt-1' });
@@ -97,6 +99,7 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
 
     it('should login and return customized permissions and scopes from database', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
+      prisma.user.findFirst.mockResolvedValue(mockUser);
       jest.spyOn(bcrypt, 'compare').mockImplementation(async () => true);
       prisma.clinicRolePermission.findMany.mockResolvedValue([
         { permission: 'PATIENT_VIEW', scope: 'OWN' },
@@ -117,6 +120,7 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
 
     it('should throw UnauthorizedException if password does not match', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
+      prisma.user.findFirst.mockResolvedValue(mockUser);
       jest.spyOn(bcrypt, 'compare').mockImplementation(async () => false);
 
       await expect(

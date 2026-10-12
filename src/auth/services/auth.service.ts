@@ -95,9 +95,41 @@ export class AuthService {
     };
   }
 
+  /**
+   * Function: login
+   *
+   * Why:
+   * Authenticates staff members and administrators using either their full email address
+   * or their username / identifier prefix (e.g., "ananhms" or "ananhms@gmail.com").
+   * Automatically handles mobile keyboard casing (e.g., initial capital letter) and
+   * trailing whitespace to prevent spurious authentication failures on touch devices.
+   *
+   * Business rule:
+   * Only active users associated with at least one active clinic can authenticate.
+   * Super Admins and Clinic Admins can use their short ID or full email address.
+   *
+   * Important / Constraints:
+   * - Must compare passwords using bcrypt.
+   * - Must perform case-insensitive email comparison so mobile autocorrect doesn't lock users out.
+   *
+   * Side effects / Dependencies:
+   * Generates new JWT access and refresh tokens, updates refresh token table in database.
+   */
   async login(dto: LoginDto): Promise<AuthResponse> {
-    const user = await this.prisma.user.findUnique({
-      where: { email: dto.email },
+    const rawIdentifier = (dto.email || '').trim();
+    const cleanPassword = (dto.password || '').trim();
+
+    // WHY: Case-insensitive lookup and flexible identifier support allows users to sign in
+    // using either their full email (e.g. "ananhms@gmail.com"), short ID prefix ("ananhms"),
+    // or user ID, without failing due to mobile keyboard auto-capitalization or spaces.
+    const user = await this.prisma.user.findFirst({
+      where: {
+        OR: [
+          { email: { equals: rawIdentifier, mode: 'insensitive' } },
+          { email: { startsWith: `${rawIdentifier}@`, mode: 'insensitive' } },
+          { id: rawIdentifier },
+        ],
+      },
       include: {
         clinics: {
           include: {
@@ -117,10 +149,12 @@ export class AuthService {
       );
     }
 
-    const passwordMatches = await bcrypt.compare(
-      dto.password,
-      user.passwordHash,
-    );
+    // WHY: Support both trimmed and untrimmed password comparison in case user password
+    // intentionally has leading/trailing characters or mobile keyboard appended whitespace.
+    const passwordMatches =
+      (await bcrypt.compare(cleanPassword, user.passwordHash)) ||
+      (await bcrypt.compare(dto.password, user.passwordHash));
+
     if (!passwordMatches) {
       throw new UnauthorizedException('Invalid email or password.');
     }
