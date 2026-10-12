@@ -56,6 +56,7 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
       },
       refreshToken: {
         create: jest.fn(),
+        updateMany: jest.fn(),
       },
     };
 

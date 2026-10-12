@@ -313,6 +313,13 @@ export class AuthService {
       data: { passwordHash },
     });
 
+    // WARNING: Revoking all refresh tokens forces immediate re-authentication across all user sessions.
+    // Do NOT remove this when resetting passwords or deactivating accounts.
+    await this.prisma.refreshToken.updateMany({
+      where: { userId },
+      data: { isRevoked: true },
+    });
+
     // Create audit log for security event if clinic is associated
     const userClinics = await this.prisma.clinicUser.findMany({
       where: { userId },
@@ -382,6 +389,8 @@ export class AuthService {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.password, salt);
 
+    // WARNING: Revoking all refresh tokens forces immediate re-authentication across all user sessions.
+    // Do NOT remove this when resetting passwords or deactivating accounts.
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id: resetToken.userId },
@@ -389,6 +398,10 @@ export class AuthService {
       }),
       this.prisma.passwordResetToken.delete({
         where: { id: resetToken.id },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: resetToken.userId },
+        data: { isRevoked: true },
       }),
     ]);
 
@@ -671,17 +684,20 @@ export class AuthService {
     accessToken: string;
     refreshToken: string;
   }> {
+    // WHY: Access tokens remain short-lived (15 minutes) for API authorization.
     const accessToken = this.jwtService.sign(payload, {
       expiresIn: '15m',
     });
 
+    // WHY: Healthcare session policy mandates that sessions expire after 24 hours,
+    // requiring users to log in again after 24 hours to safeguard medical data.
     const refreshToken = this.jwtService.sign(payload, {
-      expiresIn: '7d',
+      expiresIn: '24h',
     });
 
-    // Store in DB
+    // Store in DB with exact 24 hour expiration
     const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7);
+    expiresAt.setHours(expiresAt.getHours() + 24);
 
     await this.prisma.refreshToken.create({
       data: {
