@@ -2,10 +2,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
 import { AppModule } from './../src/app.module';
+import { JwtService } from '@nestjs/jwt';
 
 describe('Security Access & Hardening Testing (e2e)', () => {
   let app: INestApplication;
+  let jwtService: JwtService;
   let clinicAdminToken: string;
+  let adminUserId: string;
+  let testClinicId: string;
   let doctorToken: string;
 
   beforeAll(async () => {
@@ -16,24 +20,45 @@ describe('Security Access & Hardening Testing (e2e)', () => {
     app = moduleFixture.createNestApplication();
     app.setGlobalPrefix('api');
     await app.init();
+    jwtService = app.get(JwtService);
 
-    // Login Clinic Admin
-    const adminLogin = await request(app.getHttpServer())
-      .post('/api/auth/login')
+    // 1. Dynamically register a test clinic & admin
+    const timestamp = Date.now();
+    const adminEmail = `sec-admin-${timestamp}@testclinic.com`;
+    const regRes = await request(app.getHttpServer())
+      .post('/api/auth/register')
       .send({
-        email: 'clinicadmin@apexcare.org',
-        password: 'password123',
+        clinicName: `Security Test Clinic ${timestamp}`,
+        adminEmail,
+        adminPassword: 'Password123!',
+        firstName: 'Security',
+        lastName: 'Admin',
       });
-    clinicAdminToken = adminLogin.body.accessToken;
+    clinicAdminToken = regRes.body.accessToken;
+    adminUserId = regRes.body.user.id;
+    testClinicId = regRes.body.clinic.id;
 
-    // Login Doctor
-    const doctorLogin = await request(app.getHttpServer())
-      .post('/api/auth/login')
+    // 2. Invite & register doctor
+    const docEmail = `sec-doc-${timestamp}@testclinic.com`;
+    const inviteRes = await request(app.getHttpServer())
+      .post('/api/users/invite')
+      .set('Authorization', `Bearer ${clinicAdminToken}`)
       .send({
-        email: 'dr.robert.chen@apexcare.org',
-        password: 'password123',
+        email: docEmail,
+        role: 'DOCTOR',
+        clinicId: testClinicId,
       });
-    doctorToken = doctorLogin.body.accessToken;
+
+    const inviteToken = inviteRes.body.token;
+    const acceptRes = await request(app.getHttpServer())
+      .post('/api/auth/accept-invite')
+      .send({
+        token: inviteToken,
+        password: 'Password123!',
+        firstName: 'Sec',
+        lastName: 'Doctor',
+      });
+    doctorToken = acceptRes.body.accessToken;
   });
 
   afterAll(async () => {
@@ -52,6 +77,59 @@ describe('Security Access & Hardening Testing (e2e)', () => {
         .get('/api/patients')
         .set('Authorization', 'Bearer forged.token.signature123')
         .expect(401);
+    });
+
+    it('should reject request with expired JWT token with 403 Forbidden', async () => {
+      // Generate a token that expired 10 seconds ago
+      const expiredToken = jwtService.sign(
+        {
+          sub: adminUserId,
+          email: 'test@example.com',
+          clinicId: testClinicId,
+          role: 'CLINIC_ADMIN',
+        },
+        { expiresIn: '-10s' },
+      );
+
+      const res = await request(app.getHttpServer())
+        .get('/api/patients')
+        .set('Authorization', `Bearer ${expiredToken}`)
+        .expect(403);
+
+      expect(res.body.message).toContain('expired');
+    });
+
+    it('should reject request with 403 Forbidden when password has changed', async () => {
+      // 1. Create a user specifically for password change verification
+      const testEmail = `pwchange-${Date.now()}@testclinic.com`;
+      const userRes = await request(app.getHttpServer())
+        .post('/api/auth/register')
+        .send({
+          clinicName: `PwChange Clinic ${Date.now()}`,
+          adminEmail: testEmail,
+          adminPassword: 'OldPassword123!',
+          firstName: 'Pw',
+          lastName: 'Tester',
+        });
+      const oldToken = userRes.body.accessToken;
+
+      // 2. Change password using active session
+      await request(app.getHttpServer())
+        .post('/api/auth/change-password')
+        .set('Authorization', `Bearer ${oldToken}`)
+        .send({
+          oldPassword: 'OldPassword123!',
+          newPassword: 'NewPassword123!',
+        })
+        .expect(200);
+
+      // 3. Attempting to use old token must fail with 403 Forbidden
+      const res = await request(app.getHttpServer())
+        .get('/api/patients')
+        .set('Authorization', `Bearer ${oldToken}`)
+        .expect(403);
+
+      expect(res.body.message).toContain('Password has expired or was changed');
     });
   });
 
@@ -82,3 +160,4 @@ describe('Security Access & Hardening Testing (e2e)', () => {
     });
   });
 });
+

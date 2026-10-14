@@ -71,12 +71,15 @@ export class AuthService {
       return { clinic, user, role: clinicUser.role };
     }, { timeout: 25000, maxWait: 10000 });
 
-    const tokens = await this.generateAndStoreTokens({
-      sub: result.user.id,
-      email: result.user.email,
-      clinicId: result.clinic.id,
-      role: result.role as unknown as UserRole,
-    });
+    const tokens = await this.generateAndStoreTokens(
+      {
+        sub: result.user.id,
+        email: result.user.email,
+        clinicId: result.clinic.id,
+        role: result.role as unknown as UserRole,
+      },
+      result.user.passwordHash,
+    );
 
     return {
       accessToken: tokens.accessToken,
@@ -169,12 +172,15 @@ export class AuthService {
     const role = defaultClinicAssociation.role as unknown as UserRole;
     const clinicId = defaultClinicAssociation.clinicId;
 
-    const tokens = await this.generateAndStoreTokens({
-      sub: user.id,
-      email: user.email,
-      clinicId,
-      role,
-    });
+    const tokens = await this.generateAndStoreTokens(
+      {
+        sub: user.id,
+        email: user.email,
+        clinicId,
+        role,
+      },
+      user.passwordHash,
+    );
 
     // Load active dynamic permissions for this role & clinic
     const customPerms = await this.prisma.clinicRolePermission.findMany({
@@ -253,13 +259,24 @@ export class AuthService {
         data: { isRevoked: true },
       });
 
-      // Generate and store new pair
-      const tokens = await this.generateAndStoreTokens({
-        sub: payload.sub,
-        email: payload.email,
-        clinicId: payload.clinicId,
-        role: payload.role,
+      // Verify active user state and password freshness
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.sub },
       });
+      if (!user || !user.isActive) {
+        throw new ForbiddenException('User account is inactive or disabled.');
+      }
+
+      // Generate and store new pair with current password hash prefix
+      const tokens = await this.generateAndStoreTokens(
+        {
+          sub: payload.sub,
+          email: payload.email,
+          clinicId: payload.clinicId,
+          role: payload.role,
+        },
+        user.passwordHash,
+      );
 
       return tokens;
     } catch (e: any) {
@@ -656,12 +673,15 @@ export class AuthService {
       };
     });
 
-    const tokens = await this.generateAndStoreTokens({
-      sub: result.user.id,
-      email: result.user.email,
-      clinicId: result.clinic.id,
-      role: result.role,
-    });
+    const tokens = await this.generateAndStoreTokens(
+      {
+        sub: result.user.id,
+        email: result.user.email,
+        clinicId: result.clinic.id,
+        role: result.role,
+      },
+      result.user.passwordHash,
+    );
 
     return {
       accessToken: tokens.accessToken,
@@ -680,18 +700,39 @@ export class AuthService {
     };
   }
 
-  private async generateAndStoreTokens(payload: JwtPayload): Promise<{
+  /**
+   * Function: generateAndStoreTokens
+   *
+   * Why:
+   * Generates cryptographically signed access and refresh JWT pairs and stores refresh tokens in database.
+   *
+   * Business rule:
+   * Sessions expire after 24 hours. Tokens embed the password hash prefix (`pvh`) to immediately invalidate
+   * active sessions if the user's password changes, forcing HTTP 403 on subsequent requests.
+   *
+   * Important / Constraints:
+   * - Access and refresh tokens are configured with 24h validity.
+   * - Must persist refresh token in database for auditability and revocation support.
+   */
+  private async generateAndStoreTokens(
+    payload: JwtPayload,
+    passwordHash?: string,
+  ): Promise<{
     accessToken: string;
     refreshToken: string;
   }> {
-    // WHY: Access tokens remain short-lived (15 minutes) for API authorization.
-    const accessToken = this.jwtService.sign(payload, {
-      expiresIn: '15m',
+    const tokenPayload = {
+      ...payload,
+      ...(passwordHash ? { pvh: passwordHash.substring(0, 10) } : {}),
+    };
+
+    // WHY: Session policy mandates that sessions expire after 24 hours,
+    // requiring users to log in again after 24 hours to safeguard medical data.
+    const accessToken = this.jwtService.sign(tokenPayload, {
+      expiresIn: '24h',
     });
 
-    // WHY: Healthcare session policy mandates that sessions expire after 24 hours,
-    // requiring users to log in again after 24 hours to safeguard medical data.
-    const refreshToken = this.jwtService.sign(payload, {
+    const refreshToken = this.jwtService.sign(tokenPayload, {
       expiresIn: '24h',
     });
 
@@ -713,6 +754,7 @@ export class AuthService {
     };
   }
 }
+
 
 // Map UserRole back to Prisma Role enum securely
 function RoleMapper(role: UserRole) {
