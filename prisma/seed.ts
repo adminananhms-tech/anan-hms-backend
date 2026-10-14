@@ -3,7 +3,7 @@
  *
  * Purpose:
  * Canonical database seed script for Anan HMS. Purges existing data and
- * provisions the sole administrative account: ananhms@gmail.com.
+ * provisions the sole administrative account: admin.anan.hms@gmail.com.
  *
  * Why this file exists:
  * Ensures idempotent and reproducible deployment database state containing only
@@ -12,8 +12,8 @@
  * Important:
  * - WARNING: Destructive operation. Wipes all data across all tables.
  * - Single admin credentials:
- *   - Email: ananhms@gmail.com
- *   - Password: ananhms
+ *   - Email: admin.anan.hms@gmail.com
+ *   - Password: R@msita123
  *   - Role: SUPER_ADMIN
  *
  * Related features:
@@ -76,7 +76,7 @@ async function main() {
       name: 'Anan Health Medical Center',
       address: '108 Healthcare Blvd, Medical District',
       phone: '+1-555-0100',
-      email: 'ananhms@gmail.com',
+      email: 'admin.anan.hms@gmail.com',
       timezone: 'UTC',
       consultationSettings: { defaultDurationMinutes: 15 },
       invoiceSettings: { taxRate: 5, currency: 'USD' },
@@ -84,15 +84,15 @@ async function main() {
     },
   });
 
-  // 2. Hash Password ('ananhms')
+  // 2. Hash Password ('R@msita123')
   const salt = await bcrypt.genSalt(10);
-  const passwordHash = await bcrypt.hash('ananhms', salt);
+  const passwordHash = await bcrypt.hash('R@msita123', salt);
 
   // 3. Create Admin User
-  console.log('Creating single admin user: ananhms@gmail.com...');
+  console.log('Creating single admin user: admin.anan.hms@gmail.com...');
   const user = await prisma.user.create({
     data: {
-      email: 'ananhms@gmail.com',
+      email: 'admin.anan.hms@gmail.com',
       passwordHash: passwordHash,
       firstName: 'Anan',
       lastName: 'Admin',

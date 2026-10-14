@@ -8,7 +8,7 @@
  *
  * Why this file exists:
  * The user explicitly requested to wipe all data clean and maintain exactly one super administrator
- * account with email: ananhms@gmail.com and password: ananhms.
+ * account with email: admin.anan.hms@gmail.com and password: R@msita123.
  *
  * Important:
  * - WARNING: Destructive operation. All patient files, admissions, invoices, audits, and
@@ -35,7 +35,7 @@ const prisma = new PrismaClient();
  *
  * Important / Constraints:
  * - Must delete child tables before parents to satisfy foreign key constraints.
- * - Password for ananhms@gmail.com must match 'ananhms' with valid bcrypt hash.
+ * - Password for admin.anan.hms@gmail.com must match 'R@msita123' with valid bcrypt hash.
  */
 async function truncateAndSeedSingleAdmin() {
   console.log('🚀 Initiating database purge and single administrator provisioning...');
@@ -78,7 +78,7 @@ async function truncateAndSeedSingleAdmin() {
       name: 'Anan Health Medical Center',
       address: '108 Healthcare Blvd, Medical District',
       phone: '+1-555-0100',
-      email: 'ananhms@gmail.com',
+      email: 'admin.anan.hms@gmail.com',
       timezone: 'UTC',
       consultationSettings: { defaultDurationMinutes: 15 },
       invoiceSettings: { taxRate: 5, currency: 'USD' },
@@ -88,13 +88,13 @@ async function truncateAndSeedSingleAdmin() {
 
   // 2. Hash Password for Administrator
   const salt = await bcrypt.genSalt(10);
-  const passwordHash = await bcrypt.hash('ananhms', salt);
+  const passwordHash = await bcrypt.hash('R@msita123', salt);
 
   // 3. Create Sole Admin User
-  console.log('👤 Creating administrator account: ananhms@gmail.com...');
+  console.log('👤 Creating administrator account: admin.anan.hms@gmail.com...');
   const user = await prisma.user.create({
     data: {
-      email: 'ananhms@gmail.com',
+      email: 'admin.anan.hms@gmail.com',
       passwordHash: passwordHash,
       firstName: 'Anan',
       lastName: 'Admin',

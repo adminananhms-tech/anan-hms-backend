@@ -100,7 +100,7 @@ export class AuthService {
    *
    * Why:
    * Authenticates staff members and administrators using either their full email address
-   * or their username / identifier prefix (e.g., "ananhms" or "ananhms@gmail.com").
+   * or their username / identifier prefix (e.g., "admin.anan.hms" or "admin.anan.hms@gmail.com").
    * Automatically handles mobile keyboard casing (e.g., initial capital letter) and
    * trailing whitespace to prevent spurious authentication failures on touch devices.
    *
@@ -120,7 +120,7 @@ export class AuthService {
     const cleanPassword = (dto.password || '').trim();
 
     // WHY: Case-insensitive lookup and flexible identifier support allows users to sign in
-    // using either their full email (e.g. "ananhms@gmail.com"), short ID prefix ("ananhms"),
+    // using either their full email (e.g. "admin.anan.hms@gmail.com"), short ID prefix ("admin.anan.hms"),
     // or user ID, without failing due to mobile keyboard auto-capitalization or spaces.
     const user = await this.prisma.user.findFirst({
       where: {
