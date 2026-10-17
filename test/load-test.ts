@@ -165,11 +165,11 @@ async function main() {
   const allResults: MetricResult[] = [];
 
   // ============================================================================
-  // Scenario 1: Waiting Room TV Screen Live Broadcast Polling
-  // High-frequency read load simulating 50 concurrent kiosk screens polling
+  // Scenario 1: Clinic Live Queue Broadcast Polling
+  // High-frequency read load simulating concurrent queue workstations polling
   // ============================================================================
   const scenario1 = await runBenchmark(
-    'TV Waiting Room Live Queue Polling (GET /appointments/queue/live)',
+    'Clinic Live Queue Polling (GET /appointments/queue/live)',
     150,
     30,
     async () => {
