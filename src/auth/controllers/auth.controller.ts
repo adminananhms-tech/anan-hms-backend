@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ForbiddenException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -34,15 +35,31 @@ import { Roles } from '../../common/decorators/roles.decorator';
 export class AuthController {
   constructor(private authService: AuthService) {}
 
+  /**
+   * Function: register
+   *
+   * Why:
+   * Public self-registration is disabled to prevent unverified tenants and unauthorized user creation.
+   *
+   * Business rule:
+   * Users cannot register themselves. Only authorized administrators or Clinic Heads may provision accounts.
+   *
+   * Important / Constraints:
+   * Must reject all public self-registration attempts with 403 Forbidden.
+   */
   @Public()
   @Post('register')
-  @ApiOperation({ summary: 'Register a new clinic and its admin user' })
+  @ApiOperation({ summary: 'Register a new clinic and its admin user (Disabled)' })
   @ApiResponse({
-    status: 201,
-    description: 'Clinic and user successfully registered.',
+    status: 403,
+    description: 'Public self-registration is permanently disabled.',
   })
-  register(@Body() dto: RegisterClinicDto) {
-    return this.authService.registerClinic(dto);
+  register(@Body() _dto: RegisterClinicDto) {
+    // WARNING: Public self-registration is strictly disallowed.
+    // Super Admins provision clinics and Clinic Admins provision clinic users.
+    throw new ForbiddenException(
+      'Public self-registration is disabled. Clinical instances and user accounts must be provisioned by an authorized administrator.',
+    );
   }
 
   @Public()

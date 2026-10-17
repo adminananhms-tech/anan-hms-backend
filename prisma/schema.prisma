@@ -55,6 +55,7 @@ model Clinic {
   notifications        Notification[]
   auditLogs            AuditLog[]
   rolePermissions      ClinicRolePermission[]
+  tags                 Tag[]
 
   @@map("clinics")
 }
@@ -103,6 +104,7 @@ model User {
   resolvedRevenueIssues RevenueIssue[]      @relation("ResolvedByIssues")
   notifications       Notification[]
   auditLogs           AuditLog[]
+  tags                UserTag[]
 
   @@map("users")
 }
@@ -602,6 +604,40 @@ model AuditLog {
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@map("audit_logs")
+}
+
+// WHY: Normalized Tag entity allows clinics to categorize staff members
+// (e.g. "Clinic Head", "Doctor", "Nurse", "Billing Staff", and custom tags)
+// without coupling classifications to actual RBAC permissions.
+model Tag {
+  id           String    @id @default(uuid())
+  clinicId     String?   @map("clinic_id")
+  name         String
+  color        String?   @default("#0EA5E9")
+  isPredefined Boolean   @default(false) @map("is_predefined")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  clinic       Clinic?   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  userTags     UserTag[]
+
+  @@unique([clinicId, name])
+  @@map("tags")
+}
+
+// WHY: Join table between User and Tag supporting multiple tags per user
+// with cascading cleanup when a user or tag is deleted.
+model UserTag {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  tagId     String   @map("tag_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tagId])
+  @@map("user_tags")
 }
 
 

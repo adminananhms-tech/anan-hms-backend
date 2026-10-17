@@ -191,6 +191,19 @@ export class CreateUserDto {
 
   @IsOptional()
   @IsString()
+  phone?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @IsString()
   department?: string;
 
   @IsOptional()
@@ -208,6 +221,66 @@ export class CreateUserDto {
   @IsOptional()
   @IsNumber()
   consultationFee?: number;
+}
+
+// WHY: Structured payload for administrative user modification.
+// Enforces that only permitted fields can be modified.
+export class UpdateUserDto {
+  @IsOptional()
+  @IsString()
+  firstName?: string;
+
+  @IsOptional()
+  @IsString()
+  lastName?: string;
+
+  @IsOptional()
+  @IsString()
+  phone?: string;
+
+  @IsOptional()
+  @IsEnum(UserRole, { message: "Invalid user role" })
+  role?: UserRole;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @IsString()
+  department?: string;
+
+  @IsOptional()
+  @IsString()
+  jobTitle?: string;
+
+  @IsOptional()
+  @IsString()
+  specialization?: string;
+
+  @IsOptional()
+  @IsString()
+  registrationNumber?: string;
+
+  @IsOptional()
+  @IsNumber()
+  consultationFee?: number;
+}
+
+// WHY: Allows clinic administrators to define custom classification tags.
+export class CreateTagDto {
+  @IsString()
+  @IsNotEmpty({ message: "Tag name is required" })
+  name!: string;
+
+  @IsOptional()
+  @IsString()
+  color?: string;
 }
 
 export class InviteUserDto {

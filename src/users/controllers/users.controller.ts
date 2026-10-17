@@ -18,7 +18,7 @@
  * Related features:
  * Profile Management, Staff & User Management, Roles & Permissions.
  */
-import { Controller, Get, Post, Patch, Put, Body, Param } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Put, Body, Param, Query } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -31,6 +31,9 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { UserContext, UserRole } from '@clinic-management/types';
 import {
   CreateUserDto,
+  UpdateUserDto,
+  CreateTagDto,
+  UpdateUserStatusDto,
   InviteUserDto,
   UpdateProfileDto,
   UpdateDoctorProfileDto,
@@ -106,8 +109,49 @@ export class UsersController {
   @Get()
   @ApiOperation({ summary: 'List all users associated with this clinic' })
   @ApiResponse({ status: 200, description: 'List of clinic team members.' })
-  findAll(@CurrentUser() user: UserContext) {
-    return this.usersService.findAll(user);
+  findAll(
+    @CurrentUser() user: UserContext,
+    @Query('search') search?: string,
+    @Query('role') role?: string,
+    @Query('tag') tag?: string,
+    @Query('status') status?: string,
+    @Query('clinicId') clinicId?: string,
+  ) {
+    return this.usersService.findAll(user, {
+      search,
+      role,
+      tag,
+      status,
+      clinicId,
+    });
+  }
+
+  @Get('tags')
+  @ApiOperation({ summary: 'List predefined and clinic-scoped classification tags' })
+  @ApiResponse({ status: 200, description: 'List of classification tags.' })
+  getTags(@CurrentUser() user: UserContext) {
+    return this.usersService.getAvailableTags(user.clinicId || undefined);
+  }
+
+  @Post('tags')
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Create a custom classification tag for this clinic' })
+  @ApiResponse({ status: 201, description: 'Tag created.' })
+  createCustomTag(
+    @CurrentUser() user: UserContext,
+    @Body() dto: CreateTagDto,
+  ) {
+    return this.usersService.createCustomTag(user, dto);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get specific user details by ID' })
+  @ApiResponse({ status: 200, description: 'User details.' })
+  findOne(
+    @Param('id') targetUserId: string,
+    @CurrentUser() user: UserContext,
+  ) {
+    return this.usersService.findOne(user, targetUserId);
   }
 
   @Post()
@@ -123,6 +167,57 @@ export class UsersController {
     @Body() dto: CreateUserDto,
   ) {
     return this.usersService.createUser(adminUser, dto);
+  }
+
+  @Post('register-staff')
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Register staff member (compatibility endpoint)' })
+  @ApiResponse({ status: 201, description: 'Staff registered.' })
+  registerStaff(
+    @CurrentUser() adminUser: UserContext,
+    @Body() dto: CreateUserDto,
+  ) {
+    return this.usersService.createUser(adminUser, dto);
+  }
+
+  @Patch(':id')
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Update user details, tags, and status' })
+  @ApiResponse({ status: 200, description: 'User updated.' })
+  updateUser(
+    @Param('id') targetUserId: string,
+    @CurrentUser() adminUser: UserContext,
+    @Body() dto: UpdateUserDto,
+  ) {
+    return this.usersService.updateUser(adminUser, targetUserId, dto);
+  }
+
+  @Put(':id')
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Update user details (PUT alias)' })
+  @ApiResponse({ status: 200, description: 'User updated.' })
+  updateUserPut(
+    @Param('id') targetUserId: string,
+    @CurrentUser() adminUser: UserContext,
+    @Body() dto: UpdateUserDto,
+  ) {
+    return this.usersService.updateUser(adminUser, targetUserId, dto);
+  }
+
+  @Patch(':id/status')
+  @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
+  @ApiOperation({ summary: 'Activate or deactivate a user account' })
+  @ApiResponse({ status: 200, description: 'User status updated.' })
+  updateStatus(
+    @Param('id') targetUserId: string,
+    @CurrentUser() adminUser: UserContext,
+    @Body() dto: UpdateUserStatusDto,
+  ) {
+    return this.usersService.toggleUserStatus(
+      adminUser,
+      targetUserId,
+      dto.isActive,
+    );
   }
 
   @Post('invite')

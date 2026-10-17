@@ -66,6 +66,17 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
     auditLog: {
       create: jest.fn(),
     },
+    tag: {
+      findFirst: jest.fn(),
+      findMany: jest.fn(),
+      create: jest.fn(),
+    },
+    userTag: {
+      findUnique: jest.fn(),
+      findMany: jest.fn(),
+      create: jest.fn(),
+      deleteMany: jest.fn(),
+    },
   };
   mockPrismaService.$transaction = jest.fn((cb: (tx: any) => any) => cb(mockPrismaService));
 
@@ -691,6 +702,185 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
 
       expect(res.profile.department).toBe('Emergency & Triage');
       expect(prisma.staffProfile.upsert).toHaveBeenCalled();
+    });
+  });
+
+  // =========================================================================
+  // 7. USER MANAGEMENT, TAGS & CLINIC HEAD PROVISIONING
+  // =========================================================================
+  describe('User Management, Tags & Access Governance', () => {
+    const superAdminContext = {
+      id: 'super-1',
+      email: 'super@anan.com',
+      role: UserRole.SUPER_ADMIN,
+    };
+
+    const clinicAdminContext = {
+      id: 'head-1',
+      email: 'head@apex.com',
+      role: UserRole.CLINIC_ADMIN,
+      clinicId: 'clinic-apex',
+    };
+
+    it('Super Admin creates a Clinic Head and auto-assigns Clinic Head tag', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        id: 'new-head-id',
+        email: 'newhead@apex.com',
+        firstName: 'Elena',
+        lastName: 'Rostova',
+        isActive: true,
+      });
+      prisma.clinicUser.create.mockResolvedValue({});
+      prisma.tag.findFirst.mockResolvedValue({
+        id: 'tag-head-id',
+        name: 'Clinic Head',
+        isPredefined: true,
+      });
+      prisma.userTag.findUnique.mockResolvedValue(null);
+      prisma.userTag.create.mockResolvedValue({});
+
+      const result = await service.createUser(superAdminContext, {
+        email: 'newhead@apex.com',
+        password: 'Password123!',
+        firstName: 'Elena',
+        lastName: 'Rostova',
+        role: UserRole.CLINIC_ADMIN,
+        clinicId: 'clinic-apex',
+      });
+
+      expect(result.id).toBe('new-head-id');
+      expect(result.role).toBe(UserRole.CLINIC_ADMIN);
+      expect(prisma.clinicUser.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          clinicId: 'clinic-apex',
+          userId: 'new-head-id',
+          role: 'CLINIC_ADMIN',
+        }),
+      });
+    });
+
+    it('Clinic Head is prohibited from creating another Clinic Head or Super Admin', async () => {
+      await expect(
+        service.createUser(clinicAdminContext, {
+          email: 'subhead@apex.com',
+          password: 'Password123!',
+          firstName: 'Sub',
+          lastName: 'Head',
+          role: UserRole.CLINIC_ADMIN,
+        }),
+      ).rejects.toThrow(ForbiddenException);
+
+      await expect(
+        service.createUser(clinicAdminContext, {
+          email: 'super2@apex.com',
+          password: 'Password123!',
+          firstName: 'Super',
+          lastName: 'Admin2',
+          role: UserRole.SUPER_ADMIN,
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('Clinic Head creates subordinate user with multiple predefined and custom tags', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        id: 'nurse-id',
+        email: 'nurse@apex.com',
+        firstName: 'Florence',
+        lastName: 'Nightingale',
+        isActive: true,
+      });
+      prisma.clinicUser.create.mockResolvedValue({});
+      prisma.staffProfile.create.mockResolvedValue({});
+
+      // Mock tags
+      prisma.tag.findFirst
+        .mockResolvedValueOnce({ id: 'tag-nurse', name: 'Nurse', isPredefined: true })
+        .mockResolvedValueOnce({ id: 'tag-icu', name: 'ICU Specialist', isPredefined: false });
+      prisma.userTag.findUnique.mockResolvedValue(null);
+      prisma.userTag.create.mockResolvedValue({});
+
+      const result = await service.createUser(clinicAdminContext, {
+        email: 'nurse@apex.com',
+        password: 'Password123!',
+        firstName: 'Florence',
+        lastName: 'Nightingale',
+        role: UserRole.RECEPTIONIST,
+        tags: ['Nurse', 'ICU Specialist'],
+      });
+
+      expect(result.id).toBe('nurse-id');
+      expect(prisma.clinicUser.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          clinicId: 'clinic-apex',
+          userId: 'nurse-id',
+        }),
+      });
+    });
+
+    it('Clinic Head cannot manage users from another clinic', async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        id: 'foreign-user-id',
+        email: 'other@metroclinic.com',
+        clinics: [{ clinicId: 'clinic-metro', role: 'DOCTOR' }],
+        tags: [],
+      });
+
+      await expect(
+        service.updateUser(clinicAdminContext, 'foreign-user-id', {
+          firstName: 'Attempted Hijack',
+        }),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('Deactivating a user account immediately revokes all refresh tokens', async () => {
+      prisma.user.findUnique.mockResolvedValue({
+        id: 'doc-to-deactivate',
+        email: 'doc@apex.com',
+        firstName: 'John',
+        lastName: 'Doe',
+        isActive: true,
+        clinics: [{ clinicId: 'clinic-apex', role: 'DOCTOR' }],
+        tags: [],
+      });
+      prisma.user.update.mockResolvedValue({
+        id: 'doc-to-deactivate',
+        isActive: false,
+      });
+      prisma.refreshToken.updateMany.mockResolvedValue({ count: 3 });
+
+      await service.toggleUserStatus(clinicAdminContext, 'doc-to-deactivate', false);
+
+      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: { userId: 'doc-to-deactivate' },
+        data: { isRevoked: true },
+      });
+    });
+
+    it('Allows clinic admin to define a new custom classification tag', async () => {
+      prisma.tag.findFirst.mockResolvedValue(null);
+      prisma.tag.create.mockResolvedValue({
+        id: 'custom-tag-1',
+        name: 'Pediatric On-Call',
+        color: '#06B6D4',
+        isPredefined: false,
+        clinicId: 'clinic-apex',
+      });
+
+      const tag = await service.createCustomTag(clinicAdminContext, {
+        name: 'Pediatric On-Call',
+      });
+
+      expect(tag.name).toBe('Pediatric On-Call');
+      expect(tag.isPredefined).toBe(false);
+      expect(prisma.tag.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          name: 'Pediatric On-Call',
+          clinicId: 'clinic-apex',
+          isPredefined: false,
+        }),
+      });
     });
   });
 });
