@@ -77,7 +77,7 @@ async function truncateAndSeedSingleAdmin() {
     data: {
       name: 'Anan Health Medical Center',
       address: '108 Healthcare Blvd, Medical District',
-      phone: '+91-8828056288',
+      phone: '+91-9876543210',
       email: 'admin.anan.hms@gmail.com',
       timezone: 'UTC',
       consultationSettings: { defaultDurationMinutes: 15 },
@@ -98,7 +98,7 @@ async function truncateAndSeedSingleAdmin() {
       passwordHash: passwordHash,
       firstName: 'Anan',
       lastName: 'Admin',
-      phone: '+91-8828056288',
+      phone: '+91-9876543210',
       isActive: true,
     },
   });
