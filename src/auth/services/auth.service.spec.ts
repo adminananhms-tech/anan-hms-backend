@@ -119,6 +119,36 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
       expect(response.scopes?.['CONSULTATION_VIEW']).toBe('ALL');
     });
 
+    it('should login successfully when providing a phone number as identifier', async () => {
+      const mockPhoneUser = {
+        ...mockUser,
+        phone: '+919876543210',
+      };
+      prisma.user.findFirst.mockResolvedValue(mockPhoneUser);
+      jest.spyOn(bcrypt, 'compare').mockImplementation(async () => true);
+      prisma.clinicRolePermission.findMany.mockResolvedValue([]);
+      prisma.refreshToken.create.mockResolvedValue({ id: 'rt-1' });
+
+      const response = await service.login({
+        email: '+91 98765 43210',
+        password: 'Password123!',
+      });
+
+      expect(response.accessToken).toBe('mocked_jwt_token');
+      expect(response.role).toBe(UserRole.DOCTOR);
+      expect(prisma.user.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            OR: expect.arrayContaining([
+              expect.objectContaining({ phone: { equals: '+91 98765 43210' } }),
+              expect.objectContaining({ phone: { equals: '919876543210' } }),
+              expect.objectContaining({ phone: { endsWith: '9876543210' } }),
+            ]),
+          }),
+        }),
+      );
+    });
+
     it('should throw UnauthorizedException if password does not match', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
       prisma.user.findFirst.mockResolvedValue(mockUser);

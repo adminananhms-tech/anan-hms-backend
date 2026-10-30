@@ -13,8 +13,8 @@ import {
 import { UserRole } from "../types";
 
 export class LoginDto {
-  @IsString({ message: "Email or ID is required" })
-  @IsNotEmpty({ message: "Email or ID is required" })
+  @IsString({ message: "Email, mobile number, or ID is required" })
+  @IsNotEmpty({ message: "Email, mobile number, or ID is required" })
   email!: string;
 
   @IsString()

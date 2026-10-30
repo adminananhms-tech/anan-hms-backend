@@ -102,18 +102,21 @@ export class AuthService {
    * Function: login
    *
    * Why:
-   * Authenticates staff members and administrators using either their full email address
-   * or their username / identifier prefix (e.g., "admin.anan.hms" or "admin.anan.hms@gmail.com").
-   * Automatically handles mobile keyboard casing (e.g., initial capital letter) and
-   * trailing whitespace to prevent spurious authentication failures on touch devices.
+   * Authenticates staff members, doctors, and administrators using either their full email address,
+   * mobile / phone number, or their username / identifier prefix (e.g., "admin.anan.hms" or "+91 98765 43210").
+   * Automatically handles mobile keyboard casing (e.g., initial capital letter), phone number normalization,
+   * and trailing whitespace to prevent spurious authentication failures on touch devices.
    *
    * Business rule:
    * Only active users associated with at least one active clinic can authenticate.
-   * Super Admins and Clinic Admins can use their short ID or full email address.
+   * Super Admins, Doctors, and Clinic Staff can use their phone number, short ID, or full email address.
    *
    * Important / Constraints:
    * - Must compare passwords using bcrypt.
    * - Must perform case-insensitive email comparison so mobile autocorrect doesn't lock users out.
+   * - Must normalize phone numbers (handling +91 country code, spaces, hyphens, and leading zeros)
+   *   to ensure doctors and staff can log in reliably from mobile devices.
+   * - Generic error message prevents account enumeration attacks.
    *
    * Side effects / Dependencies:
    * Generates new JWT access and refresh tokens, updates refresh token table in database.
@@ -122,15 +125,34 @@ export class AuthService {
     const rawIdentifier = (dto.email || '').trim();
     const cleanPassword = (dto.password || '').trim();
 
-    // WHY: Case-insensitive lookup and flexible identifier support allows users to sign in
-    // using either their full email (e.g. "admin.anan.hms@gmail.com"), short ID prefix ("admin.anan.hms"),
-    // or user ID, without failing due to mobile keyboard auto-capitalization or spaces.
+    // WHY: Extract digits from input to enable seamless login by mobile/phone number.
+    // If input contains at least 7 digits, generate normalized phone variations
+    // (e.g. 10-digit national number, E.164 with +91, stripped digits).
+    const digitsOnly = rawIdentifier.replace(/\D/g, '');
+    const isPossiblePhone = digitsOnly.length >= 7;
+    const last10Digits = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : digitsOnly;
+
+    // WHY: Flexible identifier lookup allows users to sign in using:
+    // 1. Full email address (case-insensitive)
+    // 2. Short ID prefix (e.g. "admin.anan.hms")
+    // 3. User UUID
+    // 4. Registered mobile phone number (formatted, unformatted, or with country code)
     const user = await this.prisma.user.findFirst({
       where: {
         OR: [
           { email: { equals: rawIdentifier, mode: 'insensitive' } },
           { email: { startsWith: `${rawIdentifier}@`, mode: 'insensitive' } },
           { id: rawIdentifier },
+          ...(isPossiblePhone
+            ? [
+                { phone: { equals: rawIdentifier } },
+                { phone: { equals: digitsOnly } },
+                { phone: { endsWith: last10Digits } },
+                { phone: { contains: last10Digits } },
+                { phone: { equals: `+91${last10Digits}` } },
+                { phone: { equals: `+91 ${last10Digits}` } },
+              ]
+            : []),
         ],
       },
       include: {
@@ -143,7 +165,7 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('Invalid email or password.');
+      throw new UnauthorizedException('Invalid email, mobile number, or password.');
     }
 
     if (!user.isActive) {
@@ -159,7 +181,7 @@ export class AuthService {
       (await bcrypt.compare(dto.password, user.passwordHash));
 
     if (!passwordMatches) {
-      throw new UnauthorizedException('Invalid email or password.');
+      throw new UnauthorizedException('Invalid email, mobile number, or password.');
     }
 
     const defaultClinicAssociation = user.clinics[0];
