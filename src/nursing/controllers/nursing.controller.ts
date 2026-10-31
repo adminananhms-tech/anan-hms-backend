@@ -219,3 +219,4 @@ export class NursingController {
     return this.nursingService.acknowledgeShiftHandover(this.getClinicId(user), id, user.id);
   }
 }
+

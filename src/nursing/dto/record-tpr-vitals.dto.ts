@@ -54,3 +54,4 @@ export class RecordTprVitalsDto {
   @IsOptional()
   clinicalNotes?: string;
 }
+

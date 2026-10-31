@@ -62,6 +62,8 @@ model Clinic {
   pharmacyDispenses    PharmacyDispense[]
   medicationSchedules  MedicationSchedule[]
   nurseShiftHandovers  NurseShiftHandover[]
+  insuranceProviders   InsuranceProvider[]
+  insuranceClaims      InsuranceClaim[]
 
   @@map("clinics")
 }
@@ -185,6 +187,7 @@ model Patient {
   revenueIssues    RevenueIssue[]
   notifications    Notification[]
   pharmacyDispenses PharmacyDispense[]
+  insuranceClaims  InsuranceClaim[]
 
   @@unique([clinicId, patientCode])
   @@map("patients")
@@ -509,6 +512,7 @@ model Admission {
   dailyLogs         IpdDailyLog[]
   dischargeSummary  DischargeSummary?
   medicationSchedules MedicationSchedule[]
+  insuranceClaims     InsuranceClaim[]
 
   @@unique([clinicId, admissionNumber])
   @@map("admissions")
@@ -837,6 +841,66 @@ model NurseShiftHandover {
 
   @@map("nurse_shift_handovers")
 }
+
+// WHY: Master directory of empanelled health insurance companies and Third Party Administrators (TPAs)
+// (e.g. Star Health, Max Bupa, Medi Assist, Paramount TPA) for cashless claim processing.
+// Business rule: Clinic-specific insurer catalog; claims can only be raised against active empanelled providers.
+model InsuranceProvider {
+  id             String   @id @default(uuid())
+  clinicId       String   @map("clinic_id")
+  name           String
+  code           String?
+  tpaEmail       String?  @map("tpa_email")
+  tpaPortalUrl   String?  @map("tpa_portal_url")
+  tollFreeNumber String?  @map("toll_free_number")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  clinic         Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  claims         InsuranceClaim[]
+
+  @@unique([clinicId, name])
+  @@map("insurance_providers")
+}
+
+// WHY: Life-cycle tracker for Cashless / TPA Hospitalization claims from Pre-Auth submission
+// through Enhancement requests to Final Discharge settlement and patient co-pay calculations.
+// Business rule: Prevents un-authorized discharge of cashless patients without final claim settlement
+// or co-pay receipt generation.
+model InsuranceClaim {
+  id                 String    @id @default(uuid())
+  clinicId           String    @map("clinic_id")
+  claimNumber        String    @map("claim_number")
+  admissionId        String    @map("admission_id")
+  patientId          String    @map("patient_id")
+  providerId         String    @map("provider_id")
+  policyNumber       String    @map("policy_number")
+  tpaCardId          String?   @map("tpa_card_id")
+  corporateName      String?   @map("corporate_name")
+  preAuthAmountReq   Float     @default(0) @map("pre_auth_amount_req")
+  preAuthAmountAppr  Float     @default(0) @map("pre_auth_amount_appr")
+  finalClaimAmount   Float     @default(0) @map("final_claim_amount")
+  approvedAmount     Float     @default(0) @map("approved_amount")
+  coPayAmount        Float     @default(0) @map("co_pay_amount")
+  deductionAmount    Float     @default(0) @map("deduction_amount")
+  deductionReason    String?   @map("deduction_reason")
+  status             String    @default("PRE_AUTH_PENDING") // PRE_AUTH_PENDING, PRE_AUTH_APPROVED, PRE_AUTH_QUERY, ENHANCEMENT_REQUESTED, SETTLED, REJECTED
+  documentsBundleUrl String?   @map("documents_bundle_url")
+  submittedAt        DateTime? @map("submitted_at")
+  settledAt          DateTime? @map("settled_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  clinic             Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  admission          Admission @relation(fields: [admissionId], references: [id], onDelete: Restrict)
+  patient            Patient   @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  provider           InsuranceProvider @relation(fields: [providerId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, claimNumber])
+  @@map("insurance_claims")
+}
+
 
 
 

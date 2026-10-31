@@ -28,3 +28,4 @@ export class AdministerMedicationDto {
   @IsOptional()
   remarks?: string;
 }
+

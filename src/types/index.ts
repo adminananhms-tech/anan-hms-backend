@@ -152,6 +152,11 @@ export enum Permission {
   NURSE_MAR_VIEW = 'NURSE_MAR_VIEW',
   NURSE_MAR_ADMINISTER = 'NURSE_MAR_ADMINISTER',
   NURSE_HANDOVER = 'NURSE_HANDOVER',
+
+  // TPA & Cashless Insurance Desk
+  INSURANCE_VIEW = 'INSURANCE_VIEW',
+  INSURANCE_CLAIM_MANAGE = 'INSURANCE_CLAIM_MANAGE',
+  INSURANCE_SETTLEMENT = 'INSURANCE_SETTLEMENT',
 }
 
 export type PermissionType = 'MENU' | 'SCREEN' | 'ACTION' | 'DATA_SCOPE';
@@ -728,6 +733,29 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     description: 'Submit and acknowledge structured SBAR ward shift handover notes',
     type: 'ACTION',
   },
+
+  // TPA & Cashless Insurance Desk
+  {
+    key: Permission.INSURANCE_VIEW,
+    name: 'View TPA / Insurance Desk',
+    module: 'Insurance',
+    description: 'Access empanelled TPA providers, cashless claims list, and pre-auth trackers',
+    type: 'MENU',
+  },
+  {
+    key: Permission.INSURANCE_CLAIM_MANAGE,
+    name: 'Manage Insurance Claims & Pre-Auth',
+    module: 'Insurance',
+    description: 'Submit pre-authorization requests, handle insurer queries, and attach documentation',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.INSURANCE_SETTLEMENT,
+    name: 'Settle Cashless Claims & Co-Pay',
+    module: 'Insurance',
+    description: 'Authorize final approved amounts, log insurer deductions, and finalize patient co-pay split',
+    type: 'ACTION',
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -804,6 +832,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PHARMACY_DISPENSE,
     Permission.NURSE_MAR_VIEW,
     Permission.NURSE_HANDOVER,
+    Permission.INSURANCE_VIEW,
+    Permission.INSURANCE_CLAIM_MANAGE,
+    Permission.INSURANCE_SETTLEMENT,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,

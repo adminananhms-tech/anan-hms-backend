@@ -47,3 +47,4 @@ export class CreateMedicationScheduleDto {
   @IsOptional()
   remarks?: string;
 }
+
