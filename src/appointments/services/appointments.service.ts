@@ -69,6 +69,28 @@ export class AppointmentsService {
       );
     }
 
+    // WHY: Auto-detect if patient is returning within 7-day post-treatment follow-up window
+    let isFreeFollowUp = false;
+    const isFollowUp =
+      dto.visitReason === 'FOLLOW_UP_POST_TX' ||
+      dto.visitType === 'FOLLOW_UP' ||
+      dto.type === 'FOLLOW_UP';
+
+    if (isFollowUp) {
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+      const recentConsultation = await this.prisma.consultation.findFirst({
+        where: {
+          clinicId,
+          patientId: dto.patientId,
+          doctorId: dto.doctorId,
+          createdAt: { gte: sevenDaysAgo },
+        },
+      });
+      if (recentConsultation) {
+        isFreeFollowUp = true;
+      }
+    }
+
     return this.prisma.appointment.create({
       data: {
         clinicId,
@@ -77,6 +99,13 @@ export class AppointmentsService {
         appointmentDate: apptDate,
         duration: dto.duration,
         type: dto.type,
+        visitType:
+          dto.visitType || (isFollowUp ? 'FOLLOW_UP' : 'ROUTINE_CHECKUP'),
+        visitReason:
+          dto.visitReason ||
+          (isFollowUp ? 'FOLLOW_UP_POST_TX' : 'CHECKUP_GENERAL'),
+        chiefComplaint: dto.chiefComplaint || null,
+        isFreeFollowUp,
         notes: dto.notes,
         status: 'PENDING',
       },
@@ -217,6 +246,10 @@ export class AppointmentsService {
           : undefined,
         status: dto.status,
         type: dto.type,
+        visitType: dto.visitType,
+        visitReason: dto.visitReason,
+        chiefComplaint: dto.chiefComplaint,
+        isFreeFollowUp: dto.isFreeFollowUp,
         duration: dto.duration,
         notes: dto.notes,
       },
@@ -336,6 +369,35 @@ export class AppointmentsService {
 
     const tokenNumber = `T-${count + 1}`;
 
+    // WHY: Auto-detect if walk-in patient is returning for follow-up within 7 days
+    let isFreeFollowUp = false;
+    const isFollowUp =
+      dto.visitReason === 'FOLLOW_UP_POST_TX' || dto.visitType === 'FOLLOW_UP';
+
+    if (isFollowUp) {
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+      const recentConsultation = await this.prisma.consultation.findFirst({
+        where: {
+          clinicId,
+          patientId: dto.patientId,
+          doctorId: dto.doctorId,
+          createdAt: { gte: sevenDaysAgo },
+        },
+      });
+      if (recentConsultation) {
+        isFreeFollowUp = true;
+      }
+    }
+
+    // Emergency visits receive top triage priority (10), follow-ups receive priority 5
+    const priority =
+      dto.visitReason === 'EMERGENCY_TRIAGE' ||
+      dto.visitType === 'EMERGENCY_TRIAGE'
+        ? 10
+        : isFreeFollowUp
+          ? 5
+          : 0;
+
     return this.prisma.appointment.create({
       data: {
         clinicId,
@@ -344,7 +406,15 @@ export class AppointmentsService {
         appointmentDate: new Date(),
         duration: 15,
         status: 'CHECKED_IN',
-        type: 'WALK_IN',
+        type: isFollowUp ? 'FOLLOW_UP' : 'WALK_IN',
+        visitType:
+          dto.visitType || (isFollowUp ? 'FOLLOW_UP' : 'ROUTINE_CHECKUP'),
+        visitReason:
+          dto.visitReason ||
+          (isFollowUp ? 'FOLLOW_UP_POST_TX' : 'CHECKUP_GENERAL'),
+        chiefComplaint: dto.chiefComplaint || null,
+        isFreeFollowUp,
+        priority,
         queueStatus: 'WAITING',
         tokenNumber,
         checkInTime: new Date(),

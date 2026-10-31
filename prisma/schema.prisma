@@ -188,6 +188,10 @@ model Appointment {
   duration        Int      @default(15)
   status          String
   type            String   @default("FOLLOW_UP")
+  visitType       String?  @default("ROUTINE_CHECKUP") @map("visit_type")
+  visitReason     String?  @default("CHECKUP_GENERAL") @map("visit_reason")
+  chiefComplaint  String?  @map("chief_complaint")
+  isFreeFollowUp  Boolean  @default(false) @map("is_free_follow_up")
   notes           String?
   
   // Queue tracking fields

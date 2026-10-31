@@ -10,7 +10,7 @@ import {
   IsEnum,
   IsArray,
 } from 'class-validator';
-import { UserRole } from '../types';
+import { UserRole, VisitType, VisitReasonCode } from '../types';
 
 export class LoginDto {
   @IsString({ message: 'Email, mobile number, or ID is required' })
@@ -466,6 +466,18 @@ export class CreateAppointmentDto {
   @IsNotEmpty({ message: 'Duration is required' })
   duration!: number;
 
+  @IsEnum(VisitType)
+  @IsOptional()
+  visitType?: string;
+
+  @IsEnum(VisitReasonCode)
+  @IsOptional()
+  visitReason?: string;
+
+  @IsString()
+  @IsOptional()
+  chiefComplaint?: string;
+
   @IsString()
   @IsOptional()
   notes?: string;
@@ -484,6 +496,22 @@ export class UpdateAppointmentDto {
   @IsOptional()
   type?: string;
 
+  @IsEnum(VisitType)
+  @IsOptional()
+  visitType?: string;
+
+  @IsEnum(VisitReasonCode)
+  @IsOptional()
+  visitReason?: string;
+
+  @IsString()
+  @IsOptional()
+  chiefComplaint?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  isFreeFollowUp?: boolean;
+
   @IsNumber()
   @IsOptional()
   duration?: number;
@@ -501,6 +529,18 @@ export class WalkInCheckInDto {
   @IsString()
   @IsNotEmpty({ message: 'Doctor ID is required' })
   doctorId!: string;
+
+  @IsEnum(VisitType)
+  @IsOptional()
+  visitType?: string;
+
+  @IsEnum(VisitReasonCode)
+  @IsOptional()
+  visitReason?: string;
+
+  @IsString()
+  @IsOptional()
+  chiefComplaint?: string;
 
   @IsString()
   @IsOptional()
