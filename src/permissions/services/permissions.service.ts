@@ -122,7 +122,10 @@ export class PermissionsService {
       throw new BadRequestException('Clinic context is required.');
     }
 
-    if (user.role !== UserRole.SUPER_ADMIN && user.role !== UserRole.CLINIC_ADMIN) {
+    if (
+      user.role !== UserRole.SUPER_ADMIN &&
+      user.role !== UserRole.CLINIC_ADMIN
+    ) {
       throw new ForbiddenException(
         'Only Clinic Administrators or Super Admins can configure role permissions.',
       );
@@ -217,7 +220,10 @@ export class PermissionsService {
       throw new BadRequestException('Clinic context is required.');
     }
 
-    if (user.role !== UserRole.SUPER_ADMIN && user.role !== UserRole.CLINIC_ADMIN) {
+    if (
+      user.role !== UserRole.SUPER_ADMIN &&
+      user.role !== UserRole.CLINIC_ADMIN
+    ) {
       throw new ForbiddenException(
         'Only Clinic Administrators or Super Admins can reset role permissions.',
       );

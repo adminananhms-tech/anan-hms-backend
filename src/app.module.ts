@@ -1,4 +1,4 @@
-import { Module, MiddlewareConsumer, NestModule, RequestMethod } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -66,6 +66,12 @@ import { LoggingMiddleware } from './common/middleware/logging.middleware';
   controllers: [AppController],
   providers: [
     AppService,
+    {
+      // WHY: Enforce rate limiting across sensitive clinical authentication and mutation endpoints
+      // to guard against brute force and DDoS attempts while preserving high throughput for medical staff.
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,

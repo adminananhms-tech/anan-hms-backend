@@ -18,7 +18,16 @@
  * Related features:
  * Profile Management, Staff & User Management, Roles & Permissions.
  */
-import { Controller, Get, Post, Patch, Put, Body, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Put,
+  Body,
+  Param,
+  Query,
+} from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
@@ -60,7 +69,10 @@ export class UsersController {
    */
   @Get('profile/me')
   @ApiOperation({ summary: 'Get current logged-in user profile details' })
-  @ApiResponse({ status: 200, description: 'User profile retrieved successfully.' })
+  @ApiResponse({
+    status: 200,
+    description: 'User profile retrieved successfully.',
+  })
   getMyProfile(@CurrentUser() user: UserContext) {
     return this.usersService.getMyProfile(user);
   }
@@ -78,8 +90,13 @@ export class UsersController {
    * Must never allow modifying role, clinicId, or isActive status.
    */
   @Put('profile/me')
-  @ApiOperation({ summary: 'Update personal profile information for logged-in user' })
-  @ApiResponse({ status: 200, description: 'User profile updated successfully.' })
+  @ApiOperation({
+    summary: 'Update personal profile information for logged-in user',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'User profile updated successfully.',
+  })
   updateMyProfile(
     @CurrentUser() user: UserContext,
     @Body() dto: UpdateProfileDto,
@@ -97,8 +114,13 @@ export class UsersController {
    * Changes take effect immediately on the caller's user record.
    */
   @Post('profile/photo')
-  @ApiOperation({ summary: 'Update or remove profile avatar for logged-in user' })
-  @ApiResponse({ status: 200, description: 'Profile avatar updated successfully.' })
+  @ApiOperation({
+    summary: 'Update or remove profile avatar for logged-in user',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile avatar updated successfully.',
+  })
   updateMyAvatar(
     @CurrentUser() user: UserContext,
     @Body() body: { avatarUrl?: string | null },
@@ -127,7 +149,9 @@ export class UsersController {
   }
 
   @Get('tags')
-  @ApiOperation({ summary: 'List predefined and clinic-scoped classification tags' })
+  @ApiOperation({
+    summary: 'List predefined and clinic-scoped classification tags',
+  })
   @ApiResponse({ status: 200, description: 'List of classification tags.' })
   getTags(@CurrentUser() user: UserContext) {
     return this.usersService.getAvailableTags(user.clinicId || undefined);
@@ -135,22 +159,18 @@ export class UsersController {
 
   @Post('tags')
   @Roles(UserRole.CLINIC_ADMIN, UserRole.SUPER_ADMIN)
-  @ApiOperation({ summary: 'Create a custom classification tag for this clinic' })
+  @ApiOperation({
+    summary: 'Create a custom classification tag for this clinic',
+  })
   @ApiResponse({ status: 201, description: 'Tag created.' })
-  createCustomTag(
-    @CurrentUser() user: UserContext,
-    @Body() dto: CreateTagDto,
-  ) {
+  createCustomTag(@CurrentUser() user: UserContext, @Body() dto: CreateTagDto) {
     return this.usersService.createCustomTag(user, dto);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get specific user details by ID' })
   @ApiResponse({ status: 200, description: 'User details.' })
-  findOne(
-    @Param('id') targetUserId: string,
-    @CurrentUser() user: UserContext,
-  ) {
+  findOne(@Param('id') targetUserId: string, @CurrentUser() user: UserContext) {
     return this.usersService.findOne(user, targetUserId);
   }
 

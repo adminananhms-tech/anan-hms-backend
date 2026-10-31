@@ -89,10 +89,14 @@ export type ErrorCodeKey = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
 /**
  * Descriptive User-Facing Error Messages
  */
-export const ERROR_MESSAGES: Record<string, { message: string; statusCode: number }> = {
+export const ERROR_MESSAGES: Record<
+  string,
+  { message: string; statusCode: number }
+> = {
   // System
   [ERROR_CODES.INTERNAL_SERVER_ERROR]: {
-    message: 'An unexpected internal error occurred on the server. Please try again later.',
+    message:
+      'An unexpected internal error occurred on the server. Please try again later.',
     statusCode: 500,
   },
   [ERROR_CODES.VALIDATION_FAILED]: {
@@ -104,7 +108,8 @@ export const ERROR_MESSAGES: Record<string, { message: string; statusCode: numbe
     statusCode: 400,
   },
   [ERROR_CODES.UNAUTHORIZED]: {
-    message: 'Authentication is required to access this resource. Please sign in.',
+    message:
+      'Authentication is required to access this resource. Please sign in.',
     statusCode: 401,
   },
   [ERROR_CODES.FORBIDDEN]: {
@@ -120,7 +125,8 @@ export const ERROR_MESSAGES: Record<string, { message: string; statusCode: numbe
     statusCode: 409,
   },
   [ERROR_CODES.RATE_LIMIT_EXCEEDED]: {
-    message: 'Too many requests received. Please slow down and try again in a minute.',
+    message:
+      'Too many requests received. Please slow down and try again in a minute.',
     statusCode: 429,
   },
 
@@ -138,7 +144,8 @@ export const ERROR_MESSAGES: Record<string, { message: string; statusCode: numbe
     statusCode: 401,
   },
   [ERROR_CODES.AUTH_USER_DISABLED]: {
-    message: 'This user account has been deactivated. Please contact your clinic administrator.',
+    message:
+      'This user account has been deactivated. Please contact your clinic administrator.',
     statusCode: 403,
   },
   [ERROR_CODES.AUTH_USER_NOT_FOUND]: {
@@ -150,11 +157,13 @@ export const ERROR_MESSAGES: Record<string, { message: string; statusCode: numbe
     statusCode: 409,
   },
   [ERROR_CODES.TENANT_ACCESS_DENIED]: {
-    message: 'Cross-tenant access forbidden. You can only view and manage records in your assigned clinic.',
+    message:
+      'Cross-tenant access forbidden. You can only view and manage records in your assigned clinic.',
     statusCode: 403,
   },
   [ERROR_CODES.INSUFFICIENT_PERMISSIONS]: {
-    message: 'You do not have the required role privileges to access this clinic resource.',
+    message:
+      'You do not have the required role privileges to access this clinic resource.',
     statusCode: 403,
   },
 
@@ -164,7 +173,8 @@ export const ERROR_MESSAGES: Record<string, { message: string; statusCode: numbe
     statusCode: 404,
   },
   [ERROR_CODES.PATIENT_ALREADY_EXISTS]: {
-    message: 'A patient with this phone number or identification already exists.',
+    message:
+      'A patient with this phone number or identification already exists.',
     statusCode: 409,
   },
 
@@ -174,15 +184,18 @@ export const ERROR_MESSAGES: Record<string, { message: string; statusCode: numbe
     statusCode: 404,
   },
   [ERROR_CODES.APPOINTMENT_SLOT_UNAVAILABLE]: {
-    message: 'The selected appointment time slot is already booked or falls during practitioner break hours.',
+    message:
+      'The selected appointment time slot is already booked or falls during practitioner break hours.',
     statusCode: 409,
   },
   [ERROR_CODES.APPOINTMENT_ALREADY_CHECKED_IN]: {
-    message: 'This patient is already checked in and has an active queue token.',
+    message:
+      'This patient is already checked in and has an active queue token.',
     statusCode: 400,
   },
   [ERROR_CODES.PRACTITIONER_NOT_AVAILABLE]: {
-    message: 'The selected practitioner is not scheduled for duty on this date.',
+    message:
+      'The selected practitioner is not scheduled for duty on this date.',
     statusCode: 400,
   },
 
@@ -196,7 +209,8 @@ export const ERROR_MESSAGES: Record<string, { message: string; statusCode: numbe
     statusCode: 400,
   },
   [ERROR_CODES.CONSULTATION_DOCTOR_MISMATCH]: {
-    message: 'Only the assigned practitioner can start or finalize this consultation.',
+    message:
+      'Only the assigned practitioner can start or finalize this consultation.',
     statusCode: 403,
   },
 
@@ -226,7 +240,8 @@ export const ERROR_MESSAGES: Record<string, { message: string; statusCode: numbe
     statusCode: 404,
   },
   [ERROR_CODES.BED_ALREADY_OCCUPIED]: {
-    message: 'The selected bed is currently occupied by another admitted patient.',
+    message:
+      'The selected bed is currently occupied by another admitted patient.',
     statusCode: 400,
   },
   [ERROR_CODES.ADMISSION_NOT_FOUND]: {
@@ -265,7 +280,11 @@ export const SUCCESS_MESSAGES = {
 /**
  * Helper to retrieve message and status code by ErrorCode
  */
-export function getErrorInfo(code: string, defaultMessage = 'An error occurred', defaultStatus = 400) {
+export function getErrorInfo(
+  code: string,
+  defaultMessage = 'An error occurred',
+  defaultStatus = 400,
+) {
   const info = ERROR_MESSAGES[code];
   if (info) {
     return {

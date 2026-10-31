@@ -81,7 +81,7 @@ export class UsersService {
     clinicId: string | null,
     isClinicHeadRole: boolean,
   ) {
-    let tagList = tagsToAssign ? [...tagsToAssign] : [];
+    const tagList = tagsToAssign ? [...tagsToAssign] : [];
 
     // Business rule: Automatically assign predefined 'Clinic Head' tag when user has CLINIC_ADMIN role
     if (isClinicHeadRole) {
@@ -706,8 +706,10 @@ export class UsersService {
     return this.prisma.$transaction(async (tx) => {
       // 1. Update core demographic and status fields
       const userUpdateData: any = {};
-      if (dto.firstName !== undefined) userUpdateData.firstName = dto.firstName.trim();
-      if (dto.lastName !== undefined) userUpdateData.lastName = dto.lastName.trim();
+      if (dto.firstName !== undefined)
+        userUpdateData.firstName = dto.firstName.trim();
+      if (dto.lastName !== undefined)
+        userUpdateData.lastName = dto.lastName.trim();
       if (dto.phone !== undefined) userUpdateData.phone = dto.phone.trim();
       if (dto.isActive !== undefined) userUpdateData.isActive = dto.isActive;
 
@@ -939,7 +941,6 @@ export class UsersService {
     };
   }
 
-
   /**
    * Function: inviteUser
    *
@@ -1162,7 +1163,8 @@ export class UsersService {
     // Security check: Clinic Admins cannot force password resets on other Clinic Admins or Super Admins.
     if (
       isMember.role === 'SUPER_ADMIN' ||
-      (isMember.role === 'CLINIC_ADMIN' && userContext.role !== UserRole.SUPER_ADMIN)
+      (isMember.role === 'CLINIC_ADMIN' &&
+        userContext.role !== UserRole.SUPER_ADMIN)
     ) {
       throw new ForbiddenException(
         'Security Policy: Clinic Administrators cannot override passwords of other Clinic Administrators or Super Administrators.',
@@ -1353,7 +1355,9 @@ export class UsersService {
       user.clinics.find((c) => c.clinicId === userContext.clinicId) ||
       user.clinics[0];
 
-    const activeRole = (primaryClinicUser?.role || userContext.role || UserRole.PATIENT) as UserRole;
+    const activeRole = (primaryClinicUser?.role ||
+      userContext.role ||
+      UserRole.PATIENT) as UserRole;
 
     return {
       id: user.id,
@@ -1431,14 +1435,17 @@ export class UsersService {
     }
 
     const updateData: any = {};
-    if (dto.firstName !== undefined) updateData.firstName = dto.firstName.trim();
+    if (dto.firstName !== undefined)
+      updateData.firstName = dto.firstName.trim();
     if (dto.lastName !== undefined) updateData.lastName = dto.lastName.trim();
     if (dto.phone !== undefined) updateData.phone = dto.phone.trim();
     if (dto.avatarUrl !== undefined) updateData.avatarUrl = dto.avatarUrl;
     if (dto.gender !== undefined) updateData.gender = dto.gender;
     if (dto.address !== undefined) updateData.address = dto.address.trim();
     if (dto.dateOfBirth !== undefined) {
-      updateData.dateOfBirth = dto.dateOfBirth ? new Date(dto.dateOfBirth) : null;
+      updateData.dateOfBirth = dto.dateOfBirth
+        ? new Date(dto.dateOfBirth)
+        : null;
     }
 
     const updatedUser = await this.prisma.user.update({

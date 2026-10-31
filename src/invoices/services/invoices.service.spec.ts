@@ -47,7 +47,9 @@ describe('InvoicesService (Unit & Invoicing Math Tests)', () => {
 
       prisma.patient.findUnique.mockResolvedValue({ id: patientId, clinicId });
       prisma.invoice.count.mockResolvedValue(0);
-      prisma.invoice.create.mockImplementation((args: any) => Promise.resolve({ id: 'inv-1', ...args.data }));
+      prisma.invoice.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'inv-1', ...args.data }),
+      );
 
       const invoiceDto: any = {
         patientId,
@@ -71,7 +73,10 @@ describe('InvoicesService (Unit & Invoicing Math Tests)', () => {
     });
 
     it('should throw NotFoundException if patient does not belong to the requesting clinic', async () => {
-      prisma.patient.findUnique.mockResolvedValue({ id: 'pat-x', clinicId: 'other-clinic' });
+      prisma.patient.findUnique.mockResolvedValue({
+        id: 'pat-x',
+        clinicId: 'other-clinic',
+      });
 
       await expect(
         service.create('clinic-1', {

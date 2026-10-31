@@ -78,7 +78,9 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       deleteMany: jest.fn(),
     },
   };
-  mockPrismaService.$transaction = jest.fn((cb: (tx: any) => any) => cb(mockPrismaService));
+  mockPrismaService.$transaction = jest.fn((cb: (tx: any) => any) =>
+    cb(mockPrismaService),
+  );
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -293,7 +295,10 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
     });
 
     it('Flow 6: Rejects creation when user email is already registered', async () => {
-      prisma.user.findUnique.mockResolvedValue({ id: 'existing-id', email: 'existing@clinic.com' });
+      prisma.user.findUnique.mockResolvedValue({
+        id: 'existing-id',
+        email: 'existing@clinic.com',
+      });
 
       await expect(
         service.createUser(clinicAdminContext, {
@@ -437,7 +442,9 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
           },
         },
       ]);
-      prisma.doctorProfile.findUnique.mockResolvedValue({ specialization: 'Cardiology' });
+      prisma.doctorProfile.findUnique.mockResolvedValue({
+        specialization: 'Cardiology',
+      });
 
       const users: any = await service.findAll({
         id: 'admin-1',
@@ -494,7 +501,11 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
         clinicId: 'clinic-apex',
       };
 
-      const result = await service.updateUserRole('target-user-1', superContext, UserRole.CLINIC_ADMIN);
+      const result = await service.updateUserRole(
+        'target-user-1',
+        superContext,
+        UserRole.CLINIC_ADMIN,
+      );
 
       expect(result.success).toBe(true);
       expect(prisma.clinicUser.update).toHaveBeenCalledWith({
@@ -516,7 +527,11 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       });
 
       await expect(
-        service.updateUserRole('target-user-1', adminContext, UserRole.CLINIC_ADMIN),
+        service.updateUserRole(
+          'target-user-1',
+          adminContext,
+          UserRole.CLINIC_ADMIN,
+        ),
       ).rejects.toThrow(ForbiddenException);
     });
 
@@ -534,7 +549,11 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       prisma.doctorProfile.findUnique.mockResolvedValue(null);
       prisma.doctorProfile.create.mockResolvedValue({});
 
-      const result = await service.updateUserRole('target-user-1', adminContext, UserRole.DOCTOR);
+      const result = await service.updateUserRole(
+        'target-user-1',
+        adminContext,
+        UserRole.DOCTOR,
+      );
       expect(result.success).toBe(true);
     });
 
@@ -579,7 +598,11 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       prisma.user.update.mockResolvedValue({ id: 'target-user-1' });
       prisma.refreshToken.updateMany.mockResolvedValue({ count: 1 });
 
-      const result = await service.forceResetPassword('target-user-1', adminContext, 'newSecretPassword123');
+      const result = await service.forceResetPassword(
+        'target-user-1',
+        adminContext,
+        'newSecretPassword123',
+      );
 
       expect(result.success).toBe(true);
       expect(prisma.user.update).toHaveBeenCalledWith(
@@ -613,7 +636,11 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       };
 
       await expect(
-        service.forceResetPassword('target-user-1', doctorContext, 'password123'),
+        service.forceResetPassword(
+          'target-user-1',
+          doctorContext,
+          'password123',
+        ),
       ).rejects.toThrow(ForbiddenException);
     });
   });
@@ -796,8 +823,16 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
 
       // Mock tags
       prisma.tag.findFirst
-        .mockResolvedValueOnce({ id: 'tag-nurse', name: 'Nurse', isPredefined: true })
-        .mockResolvedValueOnce({ id: 'tag-icu', name: 'ICU Specialist', isPredefined: false });
+        .mockResolvedValueOnce({
+          id: 'tag-nurse',
+          name: 'Nurse',
+          isPredefined: true,
+        })
+        .mockResolvedValueOnce({
+          id: 'tag-icu',
+          name: 'ICU Specialist',
+          isPredefined: false,
+        });
       prisma.userTag.findUnique.mockResolvedValue(null);
       prisma.userTag.create.mockResolvedValue({});
 
@@ -850,7 +885,11 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
       });
       prisma.refreshToken.updateMany.mockResolvedValue({ count: 3 });
 
-      await service.toggleUserStatus(clinicAdminContext, 'doc-to-deactivate', false);
+      await service.toggleUserStatus(
+        clinicAdminContext,
+        'doc-to-deactivate',
+        false,
+      );
 
       expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
         where: { userId: 'doc-to-deactivate' },

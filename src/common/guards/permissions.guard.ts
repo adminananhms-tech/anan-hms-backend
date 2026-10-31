@@ -113,7 +113,8 @@ export class PermissionsGuard implements CanActivate {
 
     // Fallback to static ROLE_PERMISSIONS when no dynamic service is available.
     // This ensures the guard remains functional even without DB connectivity.
-    const userPermissions = (ROLE_PERMISSIONS[user.role as UserRole] || []) as string[];
+    const userPermissions = (ROLE_PERMISSIONS[user.role as UserRole] ||
+      []) as string[];
     const hasAllPermissions = requiredPermissions.every((permission) =>
       userPermissions.includes(permission),
     );
@@ -161,7 +162,8 @@ export class PermissionsGuard implements CanActivate {
     } catch {
       // Fallback to static role permissions if the DB lookup fails.
       // This prevents a database error from locking out all users.
-      userPermissions = (ROLE_PERMISSIONS[user.role as UserRole] || []) as string[];
+      userPermissions = (ROLE_PERMISSIONS[user.role as UserRole] ||
+        []) as string[];
     }
 
     const hasAllPermissions = requiredPermissions.every((permission) =>

@@ -16,14 +16,25 @@ export class ReportsService {
 
   constructor(private prisma: PrismaService) {}
 
-  private getDateRange(period?: AnalyticsPeriod, startStr?: string, endStr?: string) {
+  private getDateRange(
+    period?: AnalyticsPeriod,
+    startStr?: string,
+    endStr?: string,
+  ) {
     const now = new Date();
     let startDate: Date;
     const endDate: Date = endStr ? new Date(endStr) : new Date();
 
     switch (period) {
       case 'TODAY':
-        startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+        startDate = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          0,
+          0,
+          0,
+        );
         break;
       case 'WEEK':
         startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -35,7 +46,9 @@ export class ReportsService {
         startDate = new Date(now.getFullYear(), 0, 1, 0, 0, 0);
         break;
       case 'CUSTOM':
-        startDate = startStr ? new Date(startStr) : new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        startDate = startStr
+          ? new Date(startStr)
+          : new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
         break;
       case 'ALL':
       default:
@@ -54,14 +67,15 @@ export class ReportsService {
   ): Promise<ComprehensiveClinicReport> {
     const { startDate, endDate } = this.getDateRange(period, startStr, endStr);
 
-    const [patients, appointments, doctors, financials, leakage, trends] = await Promise.all([
-      this.getPatientAnalytics(clinicId, startDate, endDate),
-      this.getAppointmentAnalytics(clinicId, startDate, endDate),
-      this.getDoctorPerformance(clinicId, startDate, endDate),
-      this.getFinancialAnalytics(clinicId, startDate, endDate),
-      this.getLeakageAnalytics(clinicId, startDate, endDate),
-      this.getDailyTrends(clinicId, startDate, endDate),
-    ]);
+    const [patients, appointments, doctors, financials, leakage, trends] =
+      await Promise.all([
+        this.getPatientAnalytics(clinicId, startDate, endDate),
+        this.getAppointmentAnalytics(clinicId, startDate, endDate),
+        this.getDoctorPerformance(clinicId, startDate, endDate),
+        this.getFinancialAnalytics(clinicId, startDate, endDate),
+        this.getLeakageAnalytics(clinicId, startDate, endDate),
+        this.getDailyTrends(clinicId, startDate, endDate),
+      ]);
 
     return {
       period,
@@ -78,7 +92,11 @@ export class ReportsService {
     };
   }
 
-  async getPatientAnalytics(clinicId: string, startDate: Date, endDate: Date): Promise<PatientAnalyticsSummary> {
+  async getPatientAnalytics(
+    clinicId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<PatientAnalyticsSummary> {
     const [totalPatients, newPatients, ipdCount] = await Promise.all([
       this.prisma.patient.count({ where: { clinicId } }),
       this.prisma.patient.count({
@@ -97,7 +115,8 @@ export class ReportsService {
 
     const returningPatients = Math.max(0, totalPatients - newPatients);
     const opdPatients = Math.max(0, totalPatients - ipdCount);
-    const growthRate = totalPatients > 0 ? Math.round((newPatients / totalPatients) * 100) : 0;
+    const growthRate =
+      totalPatients > 0 ? Math.round((newPatients / totalPatients) * 100) : 0;
 
     return {
       totalPatients,
@@ -109,7 +128,11 @@ export class ReportsService {
     };
   }
 
-  async getAppointmentAnalytics(clinicId: string, startDate: Date, endDate: Date): Promise<AppointmentAnalyticsSummary> {
+  async getAppointmentAnalytics(
+    clinicId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<AppointmentAnalyticsSummary> {
     const appointments = await this.prisma.appointment.findMany({
       where: {
         clinicId,
@@ -132,7 +155,10 @@ export class ReportsService {
       if (appt.tokenNumber) walkIns++;
     }
 
-    const completionRate = totalAppointments > 0 ? Math.round((completed / totalAppointments) * 100) : 0;
+    const completionRate =
+      totalAppointments > 0
+        ? Math.round((completed / totalAppointments) * 100)
+        : 0;
 
     return {
       totalAppointments,
@@ -144,7 +170,11 @@ export class ReportsService {
     };
   }
 
-  async getDoctorPerformance(clinicId: string, startDate: Date, endDate: Date): Promise<DoctorPerformanceSummary[]> {
+  async getDoctorPerformance(
+    clinicId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<DoctorPerformanceSummary[]> {
     const doctorUsers = await this.prisma.user.findMany({
       where: {
         clinics: { some: { clinicId, role: 'DOCTOR' } },
@@ -185,9 +215,13 @@ export class ReportsService {
 
     for (const doc of doctorUsers) {
       const consultationsCount = doc.consultations.length;
-      const uniquePatients = new Set(doc.consultations.map((c) => c.patientId)).size;
-      const revenue = revenueByDoctorId.get(doc.id) || (consultationsCount * 90); // Fallback standard consult fee
-      const avgPerDay = consultationsCount > 0 ? Number((consultationsCount / 7).toFixed(1)) : 0;
+      const uniquePatients = new Set(doc.consultations.map((c) => c.patientId))
+        .size;
+      const revenue = revenueByDoctorId.get(doc.id) || consultationsCount * 90; // Fallback standard consult fee
+      const avgPerDay =
+        consultationsCount > 0
+          ? Number((consultationsCount / 7).toFixed(1))
+          : 0;
 
       result.push({
         doctorId: doc.id,
@@ -203,7 +237,11 @@ export class ReportsService {
     return result.sort((a, b) => b.revenueGenerated - a.revenueGenerated);
   }
 
-  async getFinancialAnalytics(clinicId: string, startDate: Date, endDate: Date): Promise<FinancialAnalyticsSummary> {
+  async getFinancialAnalytics(
+    clinicId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<FinancialAnalyticsSummary> {
     const invoices = await this.prisma.invoice.findMany({
       where: {
         clinicId,
@@ -239,8 +277,11 @@ export class ReportsService {
       else methodBreakdown.online += p.amount;
     }
 
-    const expectedRevenue = billedRevenue + discounts + (invoices.length * 15); // Projected
-    const collectionRate = billedRevenue > 0 ? Math.round((collectedRevenue / billedRevenue) * 100) : 100;
+    const expectedRevenue = billedRevenue + discounts + invoices.length * 15; // Projected
+    const collectionRate =
+      billedRevenue > 0
+        ? Math.round((collectedRevenue / billedRevenue) * 100)
+        : 100;
 
     return {
       dailyRevenue: Math.round(collectedRevenue / 7),
@@ -257,7 +298,11 @@ export class ReportsService {
     };
   }
 
-  async getLeakageAnalytics(clinicId: string, startDate: Date, endDate: Date): Promise<LeakageAnalyticsSummary> {
+  async getLeakageAnalytics(
+    clinicId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<LeakageAnalyticsSummary> {
     const issues = await this.prisma.revenueIssue.findMany({
       where: {
         clinicId,
@@ -347,7 +392,8 @@ export class ReportsService {
       dayMap.set(dayKey, existing);
     }
 
-    const trends: Array<{ date: string; billed: number; collected: number }> = [];
+    const trends: Array<{ date: string; billed: number; collected: number }> =
+      [];
     dayMap.forEach((val, key) => {
       trends.push({ date: key, billed: val.billed, collected: val.collected });
     });
@@ -360,7 +406,8 @@ export class ReportsService {
   // =========================================================================
   async generateCsvExport(
     clinicId: string,
-    reportType: 'FINANCIALS' | 'PATIENTS' | 'APPOINTMENTS' | 'DOCTORS' | 'LEAKAGE',
+    reportType:
+      'FINANCIALS' | 'PATIENTS' | 'APPOINTMENTS' | 'DOCTORS' | 'LEAKAGE',
     period: AnalyticsPeriod = 'ALL',
     startStr?: string,
     endStr?: string,
@@ -374,10 +421,12 @@ export class ReportsService {
         orderBy: { createdAt: 'desc' },
       });
 
-      const header = 'Invoice Number,Date,Patient Code,Patient Name,Subtotal,Discount,Tax,Total,Paid,Outstanding,Status\n';
+      const header =
+        'Invoice Number,Date,Patient Code,Patient Name,Subtotal,Discount,Tax,Total,Paid,Outstanding,Status\n';
       const rows = invoices
-        .map((inv) =>
-          `"${inv.invoiceNumber}","${new Date(inv.createdAt).toLocaleDateString()}","${inv.patient.patientCode}","${inv.patient.firstName} ${inv.patient.lastName}",${inv.subtotal},${inv.discount},${inv.tax},${inv.total},${inv.paid},${inv.outstanding},"${inv.status}"`
+        .map(
+          (inv) =>
+            `"${inv.invoiceNumber}","${new Date(inv.createdAt).toLocaleDateString()}","${inv.patient.patientCode}","${inv.patient.firstName} ${inv.patient.lastName}",${inv.subtotal},${inv.discount},${inv.tax},${inv.total},${inv.paid},${inv.outstanding},"${inv.status}"`,
         )
         .join('\n');
 
@@ -391,10 +440,12 @@ export class ReportsService {
         orderBy: { createdAt: 'desc' },
       });
 
-      const header = 'Patient Code,Name,Gender,Date of Birth,Phone,Email,Admissions,Registered Date\n';
+      const header =
+        'Patient Code,Name,Gender,Date of Birth,Phone,Email,Admissions,Registered Date\n';
       const rows = patients
-        .map((p) =>
-          `"${p.patientCode}","${p.firstName} ${p.lastName}","${p.gender}","${p.dateOfBirth ? new Date(p.dateOfBirth).toLocaleDateString() : 'N/A'}","${p.phone}","${p.email || 'N/A'}",${p.admissions.length},"${new Date(p.createdAt).toLocaleDateString()}"`
+        .map(
+          (p) =>
+            `"${p.patientCode}","${p.firstName} ${p.lastName}","${p.gender}","${p.dateOfBirth ? new Date(p.dateOfBirth).toLocaleDateString() : 'N/A'}","${p.phone}","${p.email || 'N/A'}",${p.admissions.length},"${new Date(p.createdAt).toLocaleDateString()}"`,
         )
         .join('\n');
 
@@ -410,8 +461,9 @@ export class ReportsService {
 
       const header = 'Date,Token,Patient,Doctor,Status,Type,Notes\n';
       const rows = appointments
-        .map((a) =>
-          `"${new Date(a.appointmentDate).toLocaleString()}","${a.tokenNumber || 'N/A'}","${a.patient.firstName} ${a.patient.lastName}","Dr. ${a.doctor.lastName}","${a.status}","${a.type}","${(a.notes || '').replace(/"/g, '""')}"`
+        .map(
+          (a) =>
+            `"${new Date(a.appointmentDate).toLocaleString()}","${a.tokenNumber || 'N/A'}","${a.patient.firstName} ${a.patient.lastName}","Dr. ${a.doctor.lastName}","${a.status}","${a.type}","${(a.notes || '').replace(/"/g, '""')}"`,
         )
         .join('\n');
 
@@ -419,11 +471,17 @@ export class ReportsService {
     }
 
     if (reportType === 'DOCTORS') {
-      const doctorStats = await this.getDoctorPerformance(clinicId, startDate, endDate);
-      const header = 'Doctor Name,Specialty,Unique Patients,Consultations Count,Revenue Generated,Avg Patients Per Day\n';
+      const doctorStats = await this.getDoctorPerformance(
+        clinicId,
+        startDate,
+        endDate,
+      );
+      const header =
+        'Doctor Name,Specialty,Unique Patients,Consultations Count,Revenue Generated,Avg Patients Per Day\n';
       const rows = doctorStats
-        .map((d) =>
-          `"${d.doctorName}","${d.specialty}",${d.totalPatients},${d.consultationsCount},${d.revenueGenerated},${d.avgPatientsPerDay}`
+        .map(
+          (d) =>
+            `"${d.doctorName}","${d.specialty}",${d.totalPatients},${d.consultationsCount},${d.revenueGenerated},${d.avgPatientsPerDay}`,
         )
         .join('\n');
 
@@ -437,10 +495,12 @@ export class ReportsService {
       orderBy: { createdAt: 'desc' },
     });
 
-    const header = 'Issue Type,Amount,Patient Code,Patient Name,Invoice Number,Status,Reason,Resolution\n';
+    const header =
+      'Issue Type,Amount,Patient Code,Patient Name,Invoice Number,Status,Reason,Resolution\n';
     const rows = issues
-      .map((iss) =>
-        `"${iss.issueType}",${iss.amount},"${iss.patient?.patientCode || 'N/A'}","${iss.patient ? `${iss.patient.firstName} ${iss.patient.lastName}` : 'N/A'}","${iss.invoice?.invoiceNumber || 'N/A'}","${iss.status}","${(iss.reason || '').replace(/"/g, '""')}","${(iss.resolution || '').replace(/"/g, '""')}"`
+      .map(
+        (iss) =>
+          `"${iss.issueType}",${iss.amount},"${iss.patient?.patientCode || 'N/A'}","${iss.patient ? `${iss.patient.firstName} ${iss.patient.lastName}` : 'N/A'}","${iss.invoice?.invoiceNumber || 'N/A'}","${iss.status}","${(iss.reason || '').replace(/"/g, '""')}","${(iss.resolution || '').replace(/"/g, '""')}"`,
       )
       .join('\n');
 

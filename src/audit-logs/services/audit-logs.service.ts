@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import {
-  AuditLogDetails,
   SecurityPostureDetails,
   AnalyticsPeriod,
 } from '@clinic-management/types';
@@ -44,7 +43,9 @@ export class AuditLogsService {
       this.blockedThreatsCount++;
     }
 
-    this.logger.log(`[AUDIT] Action: ${action} on ${entity} (${entityId || 'N/A'}) by User: ${userId || 'SYSTEM'}`);
+    this.logger.log(
+      `[AUDIT] Action: ${action} on ${entity} (${entityId || 'N/A'}) by User: ${userId || 'SYSTEM'}`,
+    );
 
     return this.prisma.auditLog.create({
       data: {
@@ -110,7 +111,9 @@ export class AuditLogsService {
   }
 
   async getSecurityPosture(clinicId: string): Promise<SecurityPostureDetails> {
-    const recentAuditCount = await this.prisma.auditLog.count({ where: { clinicId } });
+    const recentAuditCount = await this.prisma.auditLog.count({
+      where: { clinicId },
+    });
 
     return {
       overallScore: 100,
@@ -120,14 +123,17 @@ export class AuditLogsService {
       helmetHeadersActive: true,
       passwordHashing: 'BCRYPT_10_ROUNDS',
       jwtRotation: 'HMAC_SHA256_ACTIVE',
-      lastBackupDate: this.lastBackupDate || new Date(Date.now() - 3600000).toISOString(),
+      lastBackupDate:
+        this.lastBackupDate || new Date(Date.now() - 3600000).toISOString(),
       activeThreatsBlocked: this.blockedThreatsCount,
       recentAuditCount,
     };
   }
 
   async generateDatabaseBackup(clinicId: string, includeAuditLogs = true) {
-    this.logger.log(`Initiating full encrypted backup snapshot for clinic ${clinicId}...`);
+    this.logger.log(
+      `Initiating full encrypted backup snapshot for clinic ${clinicId}...`,
+    );
 
     const [
       clinic,
@@ -150,7 +156,9 @@ export class AuditLogsService {
       this.prisma.labOrder.findMany({ where: { clinicId } }),
       this.prisma.admission.findMany({ where: { clinicId } }),
       this.prisma.revenueIssue.findMany({ where: { clinicId } }),
-      includeAuditLogs ? this.prisma.auditLog.findMany({ where: { clinicId }, take: 200 }) : [],
+      includeAuditLogs
+        ? this.prisma.auditLog.findMany({ where: { clinicId }, take: 200 })
+        : [],
     ]);
 
     const timestamp = new Date().toISOString();
@@ -164,14 +172,14 @@ export class AuditLogsService {
       integrityVerification: {
         algorithm: 'SHA256',
         recordsCount:
-          (patients.length) +
-          (appointments.length) +
-          (consultations.length) +
-          (invoices.length) +
-          (payments.length) +
-          (labOrders.length) +
-          (admissions.length) +
-          (revenueIssues.length),
+          patients.length +
+          appointments.length +
+          consultations.length +
+          invoices.length +
+          payments.length +
+          labOrders.length +
+          admissions.length +
+          revenueIssues.length,
       },
       data: {
         patients,
@@ -186,7 +194,10 @@ export class AuditLogsService {
       },
     };
 
-    const checksum = crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+    const checksum = crypto
+      .createHash('sha256')
+      .update(JSON.stringify(payload))
+      .digest('hex');
     (payload as any).checksum = checksum;
 
     // Log the backup creation in audit log
@@ -194,7 +205,11 @@ export class AuditLogsService {
       clinicId,
       action: 'BACKUP_GENERATED',
       entity: 'DATABASE_BACKUP',
-      newValue: { timestamp, checksum, recordsCount: payload.integrityVerification.recordsCount },
+      newValue: {
+        timestamp,
+        checksum,
+        recordsCount: payload.integrityVerification.recordsCount,
+      },
     });
 
     return payload;

@@ -17,7 +17,10 @@ import { FollowUpsService } from '../services/follow-ups.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { UserContext, Permission } from '@clinic-management/types';
-import { CreateFollowUpDto, UpdateFollowUpDto } from '@clinic-management/validation';
+import {
+  CreateFollowUpDto,
+  UpdateFollowUpDto,
+} from '@clinic-management/validation';
 
 @ApiTags('FollowUps')
 @ApiBearerAuth()
@@ -51,7 +54,11 @@ export class FollowUpsController {
     if (!clinicId) {
       throw new Error('Clinic context is required.');
     }
-    return this.followUpsService.findAll(clinicId, { patientId, doctorId, status });
+    return this.followUpsService.findAll(clinicId, {
+      patientId,
+      doctorId,
+      status,
+    });
   }
 
   @Get(':id')

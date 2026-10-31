@@ -89,7 +89,10 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
 
     it('should return default permissions for RECEPTIONIST when uncustomized', async () => {
       mockPrisma.clinicRolePermission.findMany.mockResolvedValue([]);
-      const res = await service.getRolePermissions('clinic-1', UserRole.RECEPTIONIST);
+      const res = await service.getRolePermissions(
+        'clinic-1',
+        UserRole.RECEPTIONIST,
+      );
       expect(res.role).toBe(UserRole.RECEPTIONIST);
       expect(res.isCustomized).toBe(false);
       expect(res.permissions).toContain(Permission.APPOINTMENT_CREATE);
@@ -100,7 +103,10 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
 
     it('should return default permissions for LAB_STAFF when uncustomized', async () => {
       mockPrisma.clinicRolePermission.findMany.mockResolvedValue([]);
-      const res = await service.getRolePermissions('clinic-1', UserRole.LAB_STAFF);
+      const res = await service.getRolePermissions(
+        'clinic-1',
+        UserRole.LAB_STAFF,
+      );
       expect(res.role).toBe(UserRole.LAB_STAFF);
       expect(res.isCustomized).toBe(false);
       expect(res.permissions).toContain(Permission.LAB_VIEW);
@@ -111,7 +117,10 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
 
     it('should return default permissions for PATIENT when uncustomized', async () => {
       mockPrisma.clinicRolePermission.findMany.mockResolvedValue([]);
-      const res = await service.getRolePermissions('clinic-1', UserRole.PATIENT);
+      const res = await service.getRolePermissions(
+        'clinic-1',
+        UserRole.PATIENT,
+      );
       expect(res.role).toBe(UserRole.PATIENT);
       expect(res.isCustomized).toBe(false);
       expect(res.permissions).toContain(Permission.PRESCRIPTION_VIEW);
@@ -121,7 +130,10 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
 
     it('should return default permissions for CLINIC_ADMIN when uncustomized', async () => {
       mockPrisma.clinicRolePermission.findMany.mockResolvedValue([]);
-      const res = await service.getRolePermissions('clinic-1', UserRole.CLINIC_ADMIN);
+      const res = await service.getRolePermissions(
+        'clinic-1',
+        UserRole.CLINIC_ADMIN,
+      );
       expect(res.role).toBe(UserRole.CLINIC_ADMIN);
       expect(res.isCustomized).toBe(false);
       expect(res.permissions).toContain(Permission.ROLES_PERMISSIONS_MANAGE);
@@ -130,9 +142,9 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
     });
 
     it('should throw BadRequestException if clinicId is missing', async () => {
-      await expect(service.getRolePermissions('', UserRole.DOCTOR)).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.getRolePermissions('', UserRole.DOCTOR),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 
@@ -152,11 +164,15 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
   describe('updateRolePermissions & Data Scopes', () => {
     it('should save custom permissions and data scopes into database and audit log', async () => {
       mockPrisma.clinicRolePermission.findMany.mockResolvedValue([]);
-      mockPrisma.clinicRolePermission.deleteMany.mockResolvedValue({ count: 0 });
-      mockPrisma.clinicRolePermission.createMany.mockResolvedValue({ count: 2 });
+      mockPrisma.clinicRolePermission.deleteMany.mockResolvedValue({
+        count: 0,
+      });
+      mockPrisma.clinicRolePermission.createMany.mockResolvedValue({
+        count: 2,
+      });
       mockPrisma.auditLog.create.mockResolvedValue({});
 
-      const res = await service.updateRolePermissions(
+      await service.updateRolePermissions(
         'clinic-1',
         UserRole.DOCTOR,
         mockAdminUser,
@@ -199,11 +215,15 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
 
     it('should allow SUPER_ADMIN to configure role permissions', async () => {
       mockPrisma.clinicRolePermission.findMany.mockResolvedValue([]);
-      mockPrisma.clinicRolePermission.deleteMany.mockResolvedValue({ count: 0 });
-      mockPrisma.clinicRolePermission.createMany.mockResolvedValue({ count: 1 });
+      mockPrisma.clinicRolePermission.deleteMany.mockResolvedValue({
+        count: 0,
+      });
+      mockPrisma.clinicRolePermission.createMany.mockResolvedValue({
+        count: 1,
+      });
       mockPrisma.auditLog.create.mockResolvedValue({});
 
-      const res = await service.updateRolePermissions(
+      await service.updateRolePermissions(
         'clinic-1',
         UserRole.RECEPTIONIST,
         mockSuperAdminUser,
@@ -243,7 +263,9 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
 
   describe('resetRolePermissions', () => {
     it('should delete custom overrides, create audit log, and return system defaults', async () => {
-      mockPrisma.clinicRolePermission.deleteMany.mockResolvedValue({ count: 5 });
+      mockPrisma.clinicRolePermission.deleteMany.mockResolvedValue({
+        count: 5,
+      });
       mockPrisma.auditLog.create.mockResolvedValue({});
       mockPrisma.clinicRolePermission.findMany.mockResolvedValue([]);
 
@@ -269,7 +291,11 @@ describe('PermissionsService (Complete Role & Permission Matrix Tests)', () => {
 
     it('should reject non-admin reset requests with ForbiddenException', async () => {
       await expect(
-        service.resetRolePermissions('clinic-1', UserRole.DOCTOR, mockDoctorUser),
+        service.resetRolePermissions(
+          'clinic-1',
+          UserRole.DOCTOR,
+          mockDoctorUser,
+        ),
       ).rejects.toThrow(ForbiddenException);
     });
   });

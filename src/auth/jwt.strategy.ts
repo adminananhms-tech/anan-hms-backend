@@ -17,7 +17,11 @@
  * Related features:
  * Authentication, Session Security, Role-Based Access Control, Guard Pipeline.
  */
-import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
@@ -82,7 +86,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (payload.pvh) {
       const currentPvh = user.passwordHash.substring(0, 10);
       if (payload.pvh !== currentPvh) {
-        throw new ForbiddenException('Password has expired or was changed. Please log in again.');
+        throw new ForbiddenException(
+          'Password has expired or was changed. Please log in again.',
+        );
       }
     }
 
@@ -94,4 +100,3 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     };
   }
 }
-

@@ -2,7 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../../database/prisma.service';
 import { JwtService } from '@nestjs/jwt';
-import { UserRole, Permission, ROLE_PERMISSIONS } from '@clinic-management/types';
+import {
+  UserRole,
+  Permission,
+  ROLE_PERMISSIONS,
+} from '@clinic-management/types';
 import { UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
@@ -114,7 +118,10 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
       });
 
       expect(response.role).toBe(UserRole.DOCTOR);
-      expect(response.permissions).toEqual(['PATIENT_VIEW', 'CONSULTATION_VIEW']);
+      expect(response.permissions).toEqual([
+        'PATIENT_VIEW',
+        'CONSULTATION_VIEW',
+      ]);
       expect(response.scopes?.['PATIENT_VIEW']).toBe('OWN');
       expect(response.scopes?.['CONSULTATION_VIEW']).toBe('ALL');
     });

@@ -62,10 +62,7 @@ export class LabsController {
   @RequirePermissions(Permission.LAB_UPDATE)
   @ApiOperation({ summary: 'Delete lab test definition from catalog' })
   @ApiResponse({ status: 200, description: 'Catalog item removed.' })
-  deleteCatalogItem(
-    @Param('id') id: string,
-    @CurrentUser() user: UserContext,
-  ) {
+  deleteCatalogItem(@Param('id') id: string, @CurrentUser() user: UserContext) {
     const clinicId = user.clinicId;
     if (!clinicId) {
       throw new Error('Clinic context is required.');
@@ -92,7 +89,9 @@ export class LabsController {
 
   @Get('orders')
   @RequirePermissions(Permission.LAB_VIEW)
-  @ApiOperation({ summary: 'List and filter pending/completed lab queue orders' })
+  @ApiOperation({
+    summary: 'List and filter pending/completed lab queue orders',
+  })
   @ApiResponse({ status: 200, description: 'Filtered lab queue list.' })
   findAllOrders(
     @CurrentUser() user: UserContext,

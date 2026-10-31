@@ -59,7 +59,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
    * - Missing / completely invalid tokens must return 401 Unauthorized.
    * - Expired tokens and changed passwords must return 403 Forbidden.
    */
-  handleRequest(err: any, user: any, info: any, context: ExecutionContext) {
+  handleRequest(err: any, user: any, info: any) {
     if (err instanceof ForbiddenException) {
       throw err;
     }
@@ -87,4 +87,3 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     return user;
   }
 }
-

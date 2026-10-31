@@ -207,7 +207,10 @@ export class ConsultationsService {
     }
 
     // Auto-create LabOrder records if lab orders were requested in JSON context
-    const labs = consultation.labOrders as Array<{ testName: string; instructions?: string }> | null;
+    const labs = consultation.labOrders as Array<{
+      testName: string;
+      instructions?: string;
+    }> | null;
     if (labs && labs.length > 0) {
       for (const orderItem of labs) {
         // Query the catalog first

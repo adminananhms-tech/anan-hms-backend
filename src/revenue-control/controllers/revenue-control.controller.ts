@@ -30,8 +30,14 @@ export class RevenueControlController {
 
   @Get('summary')
   @RequirePermissions(Permission.REVENUE_AUDIT_VIEW)
-  @ApiOperation({ summary: 'Get clinic financial reconciliation KPIs & potential leakage breakdown' })
-  @ApiResponse({ status: 200, description: 'Revenue summary and issue counts.' })
+  @ApiOperation({
+    summary:
+      'Get clinic financial reconciliation KPIs & potential leakage breakdown',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Revenue summary and issue counts.',
+  })
   getAuditSummary(@CurrentUser() user: UserContext) {
     const clinicId = user.clinicId;
     if (!clinicId) throw new Error('Clinic context is required.');
@@ -40,12 +46,11 @@ export class RevenueControlController {
 
   @Post('audit/run')
   @RequirePermissions(Permission.REVENUE_AUDIT_MANAGE)
-  @ApiOperation({ summary: 'Execute real-time revenue leakage detection rules engine scan' })
+  @ApiOperation({
+    summary: 'Execute real-time revenue leakage detection rules engine scan',
+  })
   @ApiResponse({ status: 200, description: 'Audit execution results.' })
-  runAudit(
-    @CurrentUser() user: UserContext,
-    @Body() dto: RunRevenueAuditDto,
-  ) {
+  runAudit(@CurrentUser() user: UserContext, @Body() dto: RunRevenueAuditDto) {
     const clinicId = user.clinicId;
     if (!clinicId) throw new Error('Clinic context is required.');
     return this.revenueControlService.runAudit(clinicId, dto);
@@ -72,7 +77,9 @@ export class RevenueControlController {
 
   @Patch('issues/:id')
   @RequirePermissions(Permission.REVENUE_AUDIT_MANAGE)
-  @ApiOperation({ summary: 'Update issue status and document resolution/justification' })
+  @ApiOperation({
+    summary: 'Update issue status and document resolution/justification',
+  })
   @ApiResponse({ status: 200, description: 'Issue updated successfully.' })
   updateIssue(
     @Param('id') id: string,
@@ -87,15 +94,22 @@ export class RevenueControlController {
 
   @Post('issues/:id/quick-bill')
   @RequirePermissions(Permission.REVENUE_AUDIT_MANAGE)
-  @ApiOperation({ summary: 'One-click generate recovery invoice for unbilled consultation or lab' })
-  @ApiResponse({ status: 201, description: 'Invoice created and issue resolved.' })
-  quickBill(
-    @Param('id') id: string,
-    @CurrentUser() user: UserContext,
-  ) {
+  @ApiOperation({
+    summary:
+      'One-click generate recovery invoice for unbilled consultation or lab',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Invoice created and issue resolved.',
+  })
+  quickBill(@Param('id') id: string, @CurrentUser() user: UserContext) {
     const clinicId = user.clinicId;
     const userId = user.id;
     if (!clinicId) throw new Error('Clinic context is required.');
-    return this.revenueControlService.quickBillUnbilledItem(id, clinicId, userId);
+    return this.revenueControlService.quickBillUnbilledItem(
+      id,
+      clinicId,
+      userId,
+    );
   }
 }

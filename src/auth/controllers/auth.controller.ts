@@ -17,7 +17,6 @@ import {
 import { AuthService } from '../services/auth.service';
 import {
   LoginDto,
-  RegisterClinicDto,
   RefreshTokenDto,
   ChangePasswordDto,
   ForgotPasswordDto,
@@ -49,12 +48,14 @@ export class AuthController {
    */
   @Public()
   @Post('register')
-  @ApiOperation({ summary: 'Register a new clinic and its admin user (Disabled)' })
+  @ApiOperation({
+    summary: 'Register a new clinic and its admin user (Disabled)',
+  })
   @ApiResponse({
     status: 403,
     description: 'Public self-registration is permanently disabled.',
   })
-  register(@Body() _dto: RegisterClinicDto) {
+  register() {
     // WARNING: Public self-registration is strictly disallowed.
     // Super Admins provision clinics and Clinic Admins provision clinic users.
     throw new ForbiddenException(

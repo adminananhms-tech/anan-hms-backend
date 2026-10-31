@@ -53,18 +53,29 @@ export class NotificationDispatcherService {
           select: { id: true, firstName: true, lastName: true, email: true },
         },
         recipientPatient: {
-          select: { id: true, patientCode: true, firstName: true, lastName: true, phone: true, email: true },
+          select: {
+            id: true,
+            patientCode: true,
+            firstName: true,
+            lastName: true,
+            phone: true,
+            email: true,
+          },
         },
       },
     });
 
     // Simulated Provider Dispatch Log
     if (channel === 'EMAIL') {
-      this.logger.log(`📧 [EMAIL ADAPTER] Message sent to destination with template [${eventType}]`);
+      this.logger.log(
+        `📧 [EMAIL ADAPTER] Message sent to destination with template [${eventType}]`,
+      );
     } else if (channel === 'SMS') {
       this.logger.log(`📱 [SMS GATEWAY] SMS delivered to phone: "${message}"`);
     } else if (channel === 'WHATSAPP') {
-      this.logger.log(`💬 [WHATSAPP BUSINESS API] Template [${eventType}] payload transmitted successfully`);
+      this.logger.log(
+        `💬 [WHATSAPP BUSINESS API] Template [${eventType}] payload transmitted successfully`,
+      );
     }
 
     return record;
@@ -78,8 +89,15 @@ export class NotificationDispatcherService {
     appointmentDate: Date,
     tokenNumber?: string,
   ) {
-    const patient = await this.prisma.patient.findUnique({ where: { id: patientId } });
-    const doctor = await this.prisma.user.findUnique({ where: { id: doctorId } });
+    const patient = await this.prisma.patient.findUnique({
+      where: { id: patientId },
+    });
+    if (!patient) {
+      return;
+    }
+    const doctor = await this.prisma.user.findUnique({
+      where: { id: doctorId },
+    });
 
     const formattedDate = appointmentDate.toLocaleString();
     const token = tokenNumber ? ` (Token: #${tokenNumber})` : '';
@@ -124,7 +142,12 @@ export class NotificationDispatcherService {
     testName: string,
     reportUrl?: string,
   ) {
-    const patient = await this.prisma.patient.findUnique({ where: { id: patientId } });
+    const patient = await this.prisma.patient.findUnique({
+      where: { id: patientId },
+    });
+    if (!patient) {
+      return;
+    }
 
     // Patient Notification
     await this.dispatch({
@@ -154,8 +177,15 @@ export class NotificationDispatcherService {
     doctorId: string,
     consultationId: string,
   ) {
-    const patient = await this.prisma.patient.findUnique({ where: { id: patientId } });
-    const doctor = await this.prisma.user.findUnique({ where: { id: doctorId } });
+    const patient = await this.prisma.patient.findUnique({
+      where: { id: patientId },
+    });
+    if (!patient) {
+      return;
+    }
+    const doctor = await this.prisma.user.findUnique({
+      where: { id: doctorId },
+    });
 
     await this.dispatch({
       clinicId,
@@ -174,7 +204,12 @@ export class NotificationDispatcherService {
     invoiceNumber: string,
     amount: number,
   ) {
-    const patient = await this.prisma.patient.findUnique({ where: { id: patientId } });
+    const patient = await this.prisma.patient.findUnique({
+      where: { id: patientId },
+    });
+    if (!patient) {
+      return;
+    }
 
     await this.dispatch({
       clinicId,

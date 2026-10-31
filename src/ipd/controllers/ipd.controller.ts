@@ -83,7 +83,10 @@ export class IpdController {
   @RequirePermissions(Permission.IPD_VIEW)
   @ApiOperation({ summary: 'List all beds and occupancy status' })
   @ApiResponse({ status: 200, description: 'List of beds.' })
-  findAllBeds(@CurrentUser() user: UserContext, @Query('roomId') roomId?: string) {
+  findAllBeds(
+    @CurrentUser() user: UserContext,
+    @Query('roomId') roomId?: string,
+  ) {
     const clinicId = user.clinicId;
     if (!clinicId) throw new Error('Clinic context is required.');
     return this.ipdService.findAllBeds(clinicId, roomId);
@@ -153,7 +156,9 @@ export class IpdController {
 
   @Post('admissions/:id/daily-logs')
   @RequirePermissions(Permission.IPD_UPDATE)
-  @ApiOperation({ summary: 'Log daily doctor rounds, nursing notes, vitals, or procedures' })
+  @ApiOperation({
+    summary: 'Log daily doctor rounds, nursing notes, vitals, or procedures',
+  })
   @ApiResponse({ status: 201, description: 'Inpatient daily log created.' })
   addDailyLog(
     @Param('id') id: string,
@@ -168,8 +173,14 @@ export class IpdController {
 
   @Post('admissions/:id/discharge')
   @RequirePermissions(Permission.IPD_DISCHARGE)
-  @ApiOperation({ summary: 'Discharge inpatient, free bed, calculate stay & create final invoice' })
-  @ApiResponse({ status: 200, description: 'Patient discharged and summary published.' })
+  @ApiOperation({
+    summary:
+      'Discharge inpatient, free bed, calculate stay & create final invoice',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Patient discharged and summary published.',
+  })
   dischargePatient(
     @Param('id') id: string,
     @CurrentUser() user: UserContext,

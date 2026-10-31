@@ -19,7 +19,10 @@ interface MetricResult {
   errorMessages: string[];
 }
 
-function calculatePercentile(sortedValues: number[], percentile: number): number {
+function calculatePercentile(
+  sortedValues: number[],
+  percentile: number,
+): number {
   if (sortedValues.length === 0) return 0;
   const index = Math.ceil((percentile / 100) * sortedValues.length) - 1;
   return sortedValues[Math.max(0, Math.min(index, sortedValues.length - 1))];
@@ -29,7 +32,9 @@ async function runBenchmark(
   name: string,
   totalRequests: number,
   concurrency: number,
-  requestFn: (iteration: number) => Promise<{ ok: boolean; status: number; error?: string }>
+  requestFn: (
+    iteration: number,
+  ) => Promise<{ ok: boolean; status: number; error?: string }>,
 ): Promise<MetricResult> {
   console.log(`\n============================================================`);
   console.log(`🚀 Starting Scenario: ${name}`);
@@ -81,7 +86,7 @@ async function runBenchmark(
 
   const sum = latencies.reduce((acc, val) => acc + val, 0);
   const mean = latencies.length ? sum / latencies.length : 0;
-  const rps = (totalRequests / (totalDuration / 1000));
+  const rps = totalRequests / (totalDuration / 1000);
 
   const result: MetricResult = {
     scenarioName: name,
@@ -100,9 +105,13 @@ async function runBenchmark(
   };
 
   console.log(`📊 Results for [${name}]:`);
-  console.log(`   - Completed: ${result.successfulRequests}/${result.totalRequests} succeeded (${((result.successfulRequests / result.totalRequests) * 100).toFixed(1)}%)`);
+  console.log(
+    `   - Completed: ${result.successfulRequests}/${result.totalRequests} succeeded (${((result.successfulRequests / result.totalRequests) * 100).toFixed(1)}%)`,
+  );
   console.log(`   - Throughput: ${result.requestsPerSecond} req/sec`);
-  console.log(`   - Latencies: p50 = ${result.p50LatencyMs}ms | p95 = ${result.p95LatencyMs}ms | p99 = ${result.p99LatencyMs}ms | max = ${result.maxLatencyMs}ms`);
+  console.log(
+    `   - Latencies: p50 = ${result.p50LatencyMs}ms | p95 = ${result.p95LatencyMs}ms | p99 = ${result.p99LatencyMs}ms | max = ${result.maxLatencyMs}ms`,
+  );
   if (result.errorMessages.length > 0) {
     console.log(`   ⚠️ Sample Errors:`, result.errorMessages);
   }
@@ -118,12 +127,16 @@ async function main() {
   console.log('\n🔍 Verifying server health...');
   const healthRes = await fetch(`${BASE_URL}/health`);
   if (!healthRes.ok) {
-    throw new Error(`Server at ${BASE_URL} is not responding (Status: ${healthRes.status})`);
+    throw new Error(
+      `Server at ${BASE_URL} is not responding (Status: ${healthRes.status})`,
+    );
   }
   console.log('✅ Server healthcheck passed.');
 
   // Step 2: Authenticate as Clinic Admin
-  console.log('🔑 Authenticating as Clinic Admin (clinicadmin@apexcare.org)...');
+  console.log(
+    '🔑 Authenticating as Clinic Admin (clinicadmin@apexcare.org)...',
+  );
   const loginRes = await fetch(`${BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -152,15 +165,21 @@ async function main() {
   console.log('🔍 Fetching doctor and patient references for testing...');
   const usersRes = await fetch(`${BASE_URL}/users`, { headers: authHeaders });
   const usersData = await usersRes.json();
-  const doctors = (usersData.data || usersData).filter((u: any) => u.role === 'DOCTOR' || u.doctorProfile);
+  const doctors = (usersData.data || usersData).filter(
+    (u: any) => u.role === 'DOCTOR' || u.doctorProfile,
+  );
   const testDoctorId = doctors[0]?.id;
 
-  const patientsRes = await fetch(`${BASE_URL}/patients?limit=5`, { headers: authHeaders });
+  const patientsRes = await fetch(`${BASE_URL}/patients?limit=5`, {
+    headers: authHeaders,
+  });
   const patientsData = await patientsRes.json();
   const patientList = patientsData.data?.patients || patientsData.data || [];
   const testPatientId = patientList[0]?.id;
 
-  console.log(`   Doctor ID: ${testDoctorId || 'None'} | Patient ID: ${testPatientId || 'None'}`);
+  console.log(
+    `   Doctor ID: ${testDoctorId || 'None'} | Patient ID: ${testPatientId || 'None'}`,
+  );
 
   const allResults: MetricResult[] = [];
 
@@ -181,7 +200,7 @@ async function main() {
         return { ok: false, status: res.status, error: text };
       }
       return { ok: true, status: 200 };
-    }
+    },
   );
   allResults.push(scenario1);
 
@@ -202,7 +221,7 @@ async function main() {
         return { ok: false, status: res.status, error: text };
       }
       return { ok: true, status: 200 };
-    }
+    },
   );
   allResults.push(scenario2);
 
@@ -219,14 +238,14 @@ async function main() {
       async () => {
         const res = await fetch(
           `${BASE_URL}/appointments/availability?doctorId=${testDoctorId}&date=${todayStr}`,
-          { headers: authHeaders }
+          { headers: authHeaders },
         );
         if (!res.ok) {
           const text = await res.text();
           return { ok: false, status: res.status, error: text };
         }
         return { ok: true, status: 200 };
-      }
+      },
     );
     allResults.push(scenario3);
   }
@@ -255,7 +274,7 @@ async function main() {
           return { ok: false, status: res.status, error: text };
         }
         return { ok: true, status: 201 };
-      }
+      },
     );
     allResults.push(scenario4);
   }
@@ -279,38 +298,46 @@ async function main() {
         return { ok: false, status: res.status, error: text };
       }
       return { ok: true, status: 201 };
-    }
+    },
   );
   allResults.push(scenario5);
 
   // Print Grand Summary Table
   console.log('\n\n');
-  console.log('====================================================================================================');
+  console.log(
+    '====================================================================================================',
+  );
   console.log('🏆 GRAND LOAD TESTING & BENCHMARK SUMMARY REPORT');
-  console.log('====================================================================================================');
+  console.log(
+    '====================================================================================================',
+  );
   console.log(
     'Scenario'.padEnd(50) +
-    'Total'.padEnd(8) +
-    'Success'.padEnd(10) +
-    'RPS'.padEnd(10) +
-    'p50 (ms)'.padEnd(12) +
-    'p95 (ms)'.padEnd(12) +
-    'p99 (ms)'.padEnd(12)
+      'Total'.padEnd(8) +
+      'Success'.padEnd(10) +
+      'RPS'.padEnd(10) +
+      'p50 (ms)'.padEnd(12) +
+      'p95 (ms)'.padEnd(12) +
+      'p99 (ms)'.padEnd(12),
   );
   console.log('-'.repeat(114));
 
   for (const r of allResults) {
     console.log(
       r.scenarioName.slice(0, 48).padEnd(50) +
-      r.totalRequests.toString().padEnd(8) +
-      `${r.successfulRequests} (${((r.successfulRequests / r.totalRequests) * 100).toFixed(0)}%)`.padEnd(10) +
-      r.requestsPerSecond.toString().padEnd(10) +
-      r.p50LatencyMs.toString().padEnd(12) +
-      r.p95LatencyMs.toString().padEnd(12) +
-      r.p99LatencyMs.toString().padEnd(12)
+        r.totalRequests.toString().padEnd(8) +
+        `${r.successfulRequests} (${((r.successfulRequests / r.totalRequests) * 100).toFixed(0)}%)`.padEnd(
+          10,
+        ) +
+        r.requestsPerSecond.toString().padEnd(10) +
+        r.p50LatencyMs.toString().padEnd(12) +
+        r.p95LatencyMs.toString().padEnd(12) +
+        r.p99LatencyMs.toString().padEnd(12),
     );
   }
-  console.log('====================================================================================================\n');
+  console.log(
+    '====================================================================================================\n',
+  );
 }
 
 main().catch((err) => {

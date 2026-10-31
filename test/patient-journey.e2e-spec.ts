@@ -77,7 +77,9 @@ describe('Patient Clinical Lifecycle & Journey (e2e)', () => {
 
     // Query doctor availability to find an open slot
     const availRes = await request(app.getHttpServer())
-      .get(`/api/appointments/availability?doctorId=${doctorId}&date=${dateStr}`)
+      .get(
+        `/api/appointments/availability?doctorId=${doctorId}&date=${dateStr}`,
+      )
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(200);
 
@@ -177,7 +179,11 @@ describe('Patient Clinical Lifecycle & Journey (e2e)', () => {
         consultationId: createdConsultationId,
         appointmentId: createdAppointmentId,
         items: [
-          { description: 'Specialist Cardiology Consultation', price: 120, quantity: 1 },
+          {
+            description: 'Specialist Cardiology Consultation',
+            price: 120,
+            quantity: 1,
+          },
           { description: 'Digital ECG 12-Lead', price: 40, quantity: 1 },
         ],
         discount: 10,

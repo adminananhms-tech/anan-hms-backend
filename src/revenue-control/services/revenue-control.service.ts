@@ -1,7 +1,6 @@
 import {
   Injectable,
   NotFoundException,
-  ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
@@ -21,7 +20,7 @@ export class RevenueControlService {
     const discountThreshold = dto?.discountThresholdPercentage || 30;
 
     // Fetch clinical and financial data for clinic
-    const [consultations, labOrders, invoices, payments, appointments, doctorProfiles] =
+    const [consultations, labOrders, invoices, appointments, doctorProfiles] =
       await Promise.all([
         this.prisma.consultation.findMany({
           where: { clinicId },
@@ -47,9 +46,6 @@ export class RevenueControlService {
             payments: true,
           },
         }),
-        this.prisma.payment.findMany({
-          where: { clinicId, status: 'COMPLETED' },
-        }),
         this.prisma.appointment.findMany({
           where: { clinicId },
           include: {
@@ -63,7 +59,9 @@ export class RevenueControlService {
       ]);
 
     const docFeeMap = new Map<string, number>();
-    doctorProfiles.forEach((dp) => docFeeMap.set(dp.userId, dp.consultationFee));
+    doctorProfiles.forEach((dp) =>
+      docFeeMap.set(dp.userId, dp.consultationFee),
+    );
 
     const billedConsultationIds = new Set<string>();
     const billedAppointmentIds = new Set<string>();
@@ -111,7 +109,9 @@ export class RevenueControlService {
           if (Array.isArray(inv.items)) {
             return inv.items.some(
               (item: any) =>
-                item.description?.toLowerCase().includes(lab.testName.toLowerCase()) ||
+                item.description
+                  ?.toLowerCase()
+                  .includes(lab.testName.toLowerCase()) ||
                 item.name?.toLowerCase().includes(lab.testName.toLowerCase()),
             );
           }
@@ -137,7 +137,11 @@ export class RevenueControlService {
     // RULE 3: Outstanding Payment (Invoice > 0 unpaid)
     // ----------------------------------------------------
     for (const inv of invoices) {
-      if (inv.status !== 'CANCELLED' && inv.status !== 'PAID' && inv.outstanding > 0) {
+      if (
+        inv.status !== 'CANCELLED' &&
+        inv.status !== 'PAID' &&
+        inv.outstanding > 0
+      ) {
         await this.upsertIssue({
           clinicId,
           issueType: 'OUTSTANDING_PAYMENT',
@@ -198,7 +202,10 @@ export class RevenueControlService {
     // RULE 6: Status Mismatch (Cancelled Appt with Completed Consultation)
     // ----------------------------------------------------
     for (const appt of appointments) {
-      if (appt.status === 'CANCELLED' && appt.consultation?.status === 'COMPLETED') {
+      if (
+        appt.status === 'CANCELLED' &&
+        appt.consultation?.status === 'COMPLETED'
+      ) {
         const fee = docFeeMap.get(appt.doctorId) || 50;
         await this.upsertIssue({
           clinicId,
@@ -291,9 +298,18 @@ export class RevenueControlService {
       }),
     ]);
 
-    const billedRevenue = invoices.reduce((acc, inv) => acc + (inv.total || 0), 0);
-    const collectedRevenue = payments.reduce((acc, p) => acc + (p.amount || 0), 0);
-    const outstandingRevenue = invoices.reduce((acc, inv) => acc + (inv.outstanding || 0), 0);
+    const billedRevenue = invoices.reduce(
+      (acc, inv) => acc + (inv.total || 0),
+      0,
+    );
+    const collectedRevenue = payments.reduce(
+      (acc, p) => acc + (p.amount || 0),
+      0,
+    );
+    const outstandingRevenue = invoices.reduce(
+      (acc, inv) => acc + (inv.outstanding || 0),
+      0,
+    );
 
     const unbilledConsultationSum = openIssues
       .filter((i) => i.issueType === 'UNBILLED_CONSULTATION')
@@ -303,8 +319,12 @@ export class RevenueControlService {
       .filter((i) => i.issueType === 'UNBILLED_LAB')
       .reduce((acc, i) => acc + (i.amount || 0), 0);
 
-    const potentialLeakage = openIssues.reduce((acc, i) => acc + (i.amount || 0), 0);
-    const expectedRevenue = billedRevenue + unbilledConsultationSum + unbilledLabSum;
+    const potentialLeakage = openIssues.reduce(
+      (acc, i) => acc + (i.amount || 0),
+      0,
+    );
+    const expectedRevenue =
+      billedRevenue + unbilledConsultationSum + unbilledLabSum;
 
     return {
       expectedRevenue,
@@ -312,12 +332,24 @@ export class RevenueControlService {
       collectedRevenue,
       outstandingRevenue,
       potentialLeakage,
-      unbilledConsultationsCount: openIssues.filter((i) => i.issueType === 'UNBILLED_CONSULTATION').length,
-      unbilledLabsCount: openIssues.filter((i) => i.issueType === 'UNBILLED_LAB').length,
-      unpaidInvoicesCount: openIssues.filter((i) => i.issueType === 'OUTSTANDING_PAYMENT').length,
-      discountExceptionsCount: openIssues.filter((i) => i.issueType === 'DISCOUNT_ANOMALY').length,
-      paymentMismatchesCount: openIssues.filter((i) => i.issueType === 'PAYMENT_MISMATCH').length,
-      statusMismatchesCount: openIssues.filter((i) => i.issueType === 'STATUS_MISMATCH').length,
+      unbilledConsultationsCount: openIssues.filter(
+        (i) => i.issueType === 'UNBILLED_CONSULTATION',
+      ).length,
+      unbilledLabsCount: openIssues.filter(
+        (i) => i.issueType === 'UNBILLED_LAB',
+      ).length,
+      unpaidInvoicesCount: openIssues.filter(
+        (i) => i.issueType === 'OUTSTANDING_PAYMENT',
+      ).length,
+      discountExceptionsCount: openIssues.filter(
+        (i) => i.issueType === 'DISCOUNT_ANOMALY',
+      ).length,
+      paymentMismatchesCount: openIssues.filter(
+        (i) => i.issueType === 'PAYMENT_MISMATCH',
+      ).length,
+      statusMismatchesCount: openIssues.filter(
+        (i) => i.issueType === 'STATUS_MISMATCH',
+      ).length,
       totalOpenIssuesCount: openIssues.length,
     };
   }
@@ -407,7 +439,8 @@ export class RevenueControlService {
     const updateData: any = {
       status: dto.status,
       reason: dto.reason !== undefined ? dto.reason : issue.reason,
-      resolution: dto.resolution !== undefined ? dto.resolution : issue.resolution,
+      resolution:
+        dto.resolution !== undefined ? dto.resolution : issue.resolution,
     };
 
     if (dto.status === 'RESOLVED' || dto.status === 'DISMISSED') {
@@ -432,7 +465,11 @@ export class RevenueControlService {
   // ==========================================
   // QUICK BILL ACTION FOR UNBILLED ITEMS
   // ==========================================
-  async quickBillUnbilledItem(issueId: string, clinicId: string, userId: string) {
+  async quickBillUnbilledItem(
+    issueId: string,
+    clinicId: string,
+    userId: string,
+  ) {
     const issue = await this.prisma.revenueIssue.findUnique({
       where: { id: issueId },
     });
@@ -442,7 +479,9 @@ export class RevenueControlService {
     }
 
     if (!issue.patientId) {
-      throw new BadRequestException('Cannot quick bill an issue without associated patient.');
+      throw new BadRequestException(
+        'Cannot quick bill an issue without associated patient.',
+      );
     }
 
     const now = new Date();

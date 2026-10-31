@@ -589,10 +589,17 @@ export class AppointmentsService {
 
     const currentlyCalled = appointments
       .filter((a) => a.queueStatus === 'CALLED')
-      .sort((a, b) => (b.calledTime?.getTime() || 0) - (a.calledTime?.getTime() || 0));
+      .sort(
+        (a, b) =>
+          (b.calledTime?.getTime() || 0) - (a.calledTime?.getTime() || 0),
+      );
 
-    const inConsultation = appointments.filter((a) => a.queueStatus === 'IN_CONSULTATION');
-    const waitingQueue = appointments.filter((a) => a.queueStatus === 'WAITING');
+    const inConsultation = appointments.filter(
+      (a) => a.queueStatus === 'IN_CONSULTATION',
+    );
+    const waitingQueue = appointments.filter(
+      (a) => a.queueStatus === 'WAITING',
+    );
     const recentCompleted = appointments
       .filter((a) => a.queueStatus === 'COMPLETED')
       .slice(0, 5);

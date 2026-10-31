@@ -32,7 +32,9 @@ export class IpdService {
     });
 
     if (existing) {
-      throw new BadRequestException(`Room "${dto.roomNumber}" already exists in this clinic.`);
+      throw new BadRequestException(
+        `Room "${dto.roomNumber}" already exists in this clinic.`,
+      );
     }
 
     return this.prisma.room.create({
@@ -93,9 +95,11 @@ export class IpdService {
       throw new NotFoundException('Room record not found.');
     }
 
-    const hasOccupiedBeds = room.beds.some(b => b.status === 'OCCUPIED');
+    const hasOccupiedBeds = room.beds.some((b) => b.status === 'OCCUPIED');
     if (hasOccupiedBeds) {
-      throw new BadRequestException('Cannot delete room with currently occupied beds.');
+      throw new BadRequestException(
+        'Cannot delete room with currently occupied beds.',
+      );
     }
 
     await this.prisma.room.delete({ where: { id } });
@@ -125,7 +129,9 @@ export class IpdService {
     });
 
     if (existing) {
-      throw new BadRequestException(`Bed "${dto.bedNumber}" already exists in room ${room.roomNumber}.`);
+      throw new BadRequestException(
+        `Bed "${dto.bedNumber}" already exists in room ${room.roomNumber}.`,
+      );
     }
 
     return this.prisma.bed.create({
@@ -190,7 +196,9 @@ export class IpdService {
         where: { bedId: id, status: 'ADMITTED' },
       });
       if (activeAdmission) {
-        throw new BadRequestException('Cannot change status of a bed with an active admission.');
+        throw new BadRequestException(
+          'Cannot change status of a bed with an active admission.',
+        );
       }
     }
 
@@ -204,7 +212,11 @@ export class IpdService {
   // ==========================================
   // ADMISSIONS MANAGEMENT
   // ==========================================
-  async admitPatient(clinicId: string, doctorId: string, dto: CreateAdmissionDto) {
+  async admitPatient(
+    clinicId: string,
+    doctorId: string,
+    dto: CreateAdmissionDto,
+  ) {
     // 1. Validate Patient
     const patient = await this.prisma.patient.findUnique({
       where: { id: dto.patientId },
@@ -218,7 +230,9 @@ export class IpdService {
       where: { patientId: dto.patientId, status: 'ADMITTED' },
     });
     if (activePatientAdmission) {
-      throw new BadRequestException('This patient is currently admitted under another active admission.');
+      throw new BadRequestException(
+        'This patient is currently admitted under another active admission.',
+      );
     }
 
     // 2. Validate Bed
@@ -230,7 +244,9 @@ export class IpdService {
       throw new NotFoundException('Bed record not found.');
     }
     if (bed.status !== 'AVAILABLE') {
-      throw new BadRequestException(`Bed ${bed.bedNumber} is currently ${bed.status.toLowerCase()}.`);
+      throw new BadRequestException(
+        `Bed ${bed.bedNumber} is currently ${bed.status.toLowerCase()}.`,
+      );
     }
 
     // 3. Generate Admission Number: ADM-YYYYMMDD-XXXX
@@ -294,7 +310,12 @@ export class IpdService {
 
   async findAllAdmissions(
     clinicId: string,
-    query: { status?: string; patientId?: string; doctorId?: string; search?: string },
+    query: {
+      status?: string;
+      patientId?: string;
+      doctorId?: string;
+      search?: string;
+    },
   ) {
     const where: any = { clinicId };
 
@@ -413,10 +434,17 @@ export class IpdService {
   // ==========================================
   // INPATIENT DAILY LOGS (ROUNDS / NURSING)
   // ==========================================
-  async addDailyLog(admissionId: string, clinicId: string, doctorId: string, dto: CreateIpdDailyLogDto) {
+  async addDailyLog(
+    admissionId: string,
+    clinicId: string,
+    doctorId: string,
+    dto: CreateIpdDailyLogDto,
+  ) {
     const admission = await this.findOneAdmission(admissionId, clinicId);
     if (admission.status !== 'ADMITTED') {
-      throw new BadRequestException('Cannot add daily logs to a discharged admission.');
+      throw new BadRequestException(
+        'Cannot add daily logs to a discharged admission.',
+      );
     }
 
     return this.prisma.ipdDailyLog.create({
@@ -445,10 +473,16 @@ export class IpdService {
   // ==========================================
   // DISCHARGE & INVOICE WORKFLOW
   // ==========================================
-  async dischargePatient(admissionId: string, clinicId: string, dto: DischargePatientDto) {
+  async dischargePatient(
+    admissionId: string,
+    clinicId: string,
+    dto: DischargePatientDto,
+  ) {
     const admission = await this.findOneAdmission(admissionId, clinicId);
     if (admission.status !== 'ADMITTED') {
-      throw new BadRequestException('Admission is already discharged or cancelled.');
+      throw new BadRequestException(
+        'Admission is already discharged or cancelled.',
+      );
     }
 
     const now = new Date();
@@ -459,7 +493,10 @@ export class IpdService {
     const roomTotal = stayDays * roomRate;
 
     // Aggregate additional charges from daily logs
-    const dailyChargesTotal = admission.dailyLogs.reduce((acc, log) => acc + (log.charges || 0), 0);
+    const dailyChargesTotal = admission.dailyLogs.reduce(
+      (acc, log) => acc + (log.charges || 0),
+      0,
+    );
 
     return this.prisma.$transaction(async (tx) => {
       // 1. Release Bed
@@ -529,7 +566,7 @@ export class IpdService {
       }
 
       // 3. Create Discharge Summary
-      const dischargeSummary = await tx.dischargeSummary.create({
+      await tx.dischargeSummary.create({
         data: {
           clinicId,
           admissionId,

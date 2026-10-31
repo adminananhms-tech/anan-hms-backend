@@ -1,129 +1,129 @@
 export enum UserRole {
-  SUPER_ADMIN = "SUPER_ADMIN",
-  CLINIC_ADMIN = "CLINIC_ADMIN",
-  DOCTOR = "DOCTOR",
-  RECEPTIONIST = "RECEPTIONIST",
-  LAB_STAFF = "LAB_STAFF",
-  PATIENT = "PATIENT",
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  CLINIC_ADMIN = 'CLINIC_ADMIN',
+  DOCTOR = 'DOCTOR',
+  RECEPTIONIST = 'RECEPTIONIST',
+  LAB_STAFF = 'LAB_STAFF',
+  PATIENT = 'PATIENT',
 }
 
 export enum Permission {
   // Dashboard
-  DASHBOARD_VIEW = "DASHBOARD_VIEW",
-  DASHBOARD_KPIS_VIEW = "DASHBOARD_KPIS_VIEW",
+  DASHBOARD_VIEW = 'DASHBOARD_VIEW',
+  DASHBOARD_KPIS_VIEW = 'DASHBOARD_KPIS_VIEW',
 
   // Patients
-  PATIENT_VIEW = "PATIENT_VIEW",
-  PATIENT_CREATE = "PATIENT_CREATE",
-  PATIENT_UPDATE = "PATIENT_UPDATE",
-  PATIENT_DELETE = "PATIENT_DELETE",
-  PATIENT_EXPORT = "PATIENT_EXPORT",
-  PATIENT_DOCUMENTS_VIEW = "PATIENT_DOCUMENTS_VIEW",
-  PATIENT_DOCUMENTS_UPLOAD = "PATIENT_DOCUMENTS_UPLOAD",
+  PATIENT_VIEW = 'PATIENT_VIEW',
+  PATIENT_CREATE = 'PATIENT_CREATE',
+  PATIENT_UPDATE = 'PATIENT_UPDATE',
+  PATIENT_DELETE = 'PATIENT_DELETE',
+  PATIENT_EXPORT = 'PATIENT_EXPORT',
+  PATIENT_DOCUMENTS_VIEW = 'PATIENT_DOCUMENTS_VIEW',
+  PATIENT_DOCUMENTS_UPLOAD = 'PATIENT_DOCUMENTS_UPLOAD',
 
   // Appointments
-  APPOINTMENT_VIEW = "APPOINTMENT_VIEW",
-  APPOINTMENT_CREATE = "APPOINTMENT_CREATE",
-  APPOINTMENT_UPDATE = "APPOINTMENT_UPDATE",
-  APPOINTMENT_CANCEL = "APPOINTMENT_CANCEL",
-  APPOINTMENT_CHECKIN = "APPOINTMENT_CHECKIN",
+  APPOINTMENT_VIEW = 'APPOINTMENT_VIEW',
+  APPOINTMENT_CREATE = 'APPOINTMENT_CREATE',
+  APPOINTMENT_UPDATE = 'APPOINTMENT_UPDATE',
+  APPOINTMENT_CANCEL = 'APPOINTMENT_CANCEL',
+  APPOINTMENT_CHECKIN = 'APPOINTMENT_CHECKIN',
 
   // Queue
-  QUEUE_VIEW = "QUEUE_VIEW",
-  QUEUE_CALL_TOKEN = "QUEUE_CALL_TOKEN",
-  QUEUE_SKIP_TOKEN = "QUEUE_SKIP_TOKEN",
-  QUEUE_STATUS_UPDATE = "QUEUE_STATUS_UPDATE",
+  QUEUE_VIEW = 'QUEUE_VIEW',
+  QUEUE_CALL_TOKEN = 'QUEUE_CALL_TOKEN',
+  QUEUE_SKIP_TOKEN = 'QUEUE_SKIP_TOKEN',
+  QUEUE_STATUS_UPDATE = 'QUEUE_STATUS_UPDATE',
 
   // Consultations & EHR
-  CONSULTATION_VIEW = "CONSULTATION_VIEW",
-  CONSULTATION_CREATE = "CONSULTATION_CREATE",
-  CONSULTATION_UPDATE = "CONSULTATION_UPDATE",
-  CONSULTATION_FINALIZE = "CONSULTATION_FINALIZE",
+  CONSULTATION_VIEW = 'CONSULTATION_VIEW',
+  CONSULTATION_CREATE = 'CONSULTATION_CREATE',
+  CONSULTATION_UPDATE = 'CONSULTATION_UPDATE',
+  CONSULTATION_FINALIZE = 'CONSULTATION_FINALIZE',
 
   // Prescriptions
-  PRESCRIPTION_VIEW = "PRESCRIPTION_VIEW",
-  PRESCRIPTION_CREATE = "PRESCRIPTION_CREATE",
-  PRESCRIPTION_PRINT = "PRESCRIPTION_PRINT",
-  PRESCRIPTION_CANCEL = "PRESCRIPTION_CANCEL",
+  PRESCRIPTION_VIEW = 'PRESCRIPTION_VIEW',
+  PRESCRIPTION_CREATE = 'PRESCRIPTION_CREATE',
+  PRESCRIPTION_PRINT = 'PRESCRIPTION_PRINT',
+  PRESCRIPTION_CANCEL = 'PRESCRIPTION_CANCEL',
 
   // Laboratory
-  LAB_VIEW = "LAB_VIEW",
-  LAB_CREATE = "LAB_CREATE",
-  LAB_UPDATE = "LAB_UPDATE",
-  LAB_ORDER_CREATE = "LAB_ORDER_CREATE",
-  LAB_COLLECT_SAMPLE = "LAB_COLLECT_SAMPLE",
-  LAB_ENTER_RESULTS = "LAB_ENTER_RESULTS",
-  LAB_PUBLISH_REPORT = "LAB_PUBLISH_REPORT",
-  LAB_CATALOG_MANAGE = "LAB_CATALOG_MANAGE",
+  LAB_VIEW = 'LAB_VIEW',
+  LAB_CREATE = 'LAB_CREATE',
+  LAB_UPDATE = 'LAB_UPDATE',
+  LAB_ORDER_CREATE = 'LAB_ORDER_CREATE',
+  LAB_COLLECT_SAMPLE = 'LAB_COLLECT_SAMPLE',
+  LAB_ENTER_RESULTS = 'LAB_ENTER_RESULTS',
+  LAB_PUBLISH_REPORT = 'LAB_PUBLISH_REPORT',
+  LAB_CATALOG_MANAGE = 'LAB_CATALOG_MANAGE',
 
   // Invoices & Billing
-  INVOICE_VIEW = "INVOICE_VIEW",
-  INVOICE_CREATE = "INVOICE_CREATE",
-  INVOICE_UPDATE = "INVOICE_UPDATE",
-  INVOICE_DISCOUNT_APPLY = "INVOICE_DISCOUNT_APPLY",
-  INVOICE_CANCEL = "INVOICE_CANCEL",
-  INVOICE_PRINT = "INVOICE_PRINT",
+  INVOICE_VIEW = 'INVOICE_VIEW',
+  INVOICE_CREATE = 'INVOICE_CREATE',
+  INVOICE_UPDATE = 'INVOICE_UPDATE',
+  INVOICE_DISCOUNT_APPLY = 'INVOICE_DISCOUNT_APPLY',
+  INVOICE_CANCEL = 'INVOICE_CANCEL',
+  INVOICE_PRINT = 'INVOICE_PRINT',
 
   // Payments
-  PAYMENT_VIEW = "PAYMENT_VIEW",
-  PAYMENT_CREATE = "PAYMENT_CREATE",
-  PAYMENT_COLLECT = "PAYMENT_COLLECT",
-  PAYMENT_REFUND = "PAYMENT_REFUND",
-  PAYMENT_CANCEL = "PAYMENT_CANCEL",
+  PAYMENT_VIEW = 'PAYMENT_VIEW',
+  PAYMENT_CREATE = 'PAYMENT_CREATE',
+  PAYMENT_COLLECT = 'PAYMENT_COLLECT',
+  PAYMENT_REFUND = 'PAYMENT_REFUND',
+  PAYMENT_CANCEL = 'PAYMENT_CANCEL',
 
   // Follow-ups
-  FOLLOWUP_VIEW = "FOLLOWUP_VIEW",
-  FOLLOWUP_UPDATE = "FOLLOWUP_UPDATE",
+  FOLLOWUP_VIEW = 'FOLLOWUP_VIEW',
+  FOLLOWUP_UPDATE = 'FOLLOWUP_UPDATE',
 
   // Inpatient (IPD)
-  IPD_VIEW = "IPD_VIEW",
-  IPD_CREATE = "IPD_CREATE",
-  IPD_UPDATE = "IPD_UPDATE",
-  IPD_ADMIT = "IPD_ADMIT",
-  IPD_BED_ASSIGN = "IPD_BED_ASSIGN",
-  IPD_DAILY_LOG = "IPD_DAILY_LOG",
-  IPD_DISCHARGE = "IPD_DISCHARGE",
+  IPD_VIEW = 'IPD_VIEW',
+  IPD_CREATE = 'IPD_CREATE',
+  IPD_UPDATE = 'IPD_UPDATE',
+  IPD_ADMIT = 'IPD_ADMIT',
+  IPD_BED_ASSIGN = 'IPD_BED_ASSIGN',
+  IPD_DAILY_LOG = 'IPD_DAILY_LOG',
+  IPD_DISCHARGE = 'IPD_DISCHARGE',
 
   // Reports
-  REPORT_VIEW = "REPORT_VIEW",
-  REPORT_EXPORT = "REPORT_EXPORT",
+  REPORT_VIEW = 'REPORT_VIEW',
+  REPORT_EXPORT = 'REPORT_EXPORT',
 
   // Revenue Leakage & Fraud Control
-  REVENUE_AUDIT_VIEW = "REVENUE_AUDIT_VIEW",
-  REVENUE_AUDIT_MANAGE = "REVENUE_AUDIT_MANAGE",
-  REVENUE_AUDIT_RESOLVE = "REVENUE_AUDIT_RESOLVE",
+  REVENUE_AUDIT_VIEW = 'REVENUE_AUDIT_VIEW',
+  REVENUE_AUDIT_MANAGE = 'REVENUE_AUDIT_MANAGE',
+  REVENUE_AUDIT_RESOLVE = 'REVENUE_AUDIT_RESOLVE',
 
   // Notifications
-  NOTIFICATION_VIEW = "NOTIFICATION_VIEW",
-  NOTIFICATION_MANAGE = "NOTIFICATION_MANAGE",
+  NOTIFICATION_VIEW = 'NOTIFICATION_VIEW',
+  NOTIFICATION_MANAGE = 'NOTIFICATION_MANAGE',
 
   // Clinic Settings
-  CLINIC_SETTINGS = "CLINIC_SETTINGS",
-  CLINIC_SETTINGS_VIEW = "CLINIC_SETTINGS_VIEW",
-  CLINIC_SETTINGS_UPDATE = "CLINIC_SETTINGS_UPDATE",
+  CLINIC_SETTINGS = 'CLINIC_SETTINGS',
+  CLINIC_SETTINGS_VIEW = 'CLINIC_SETTINGS_VIEW',
+  CLINIC_SETTINGS_UPDATE = 'CLINIC_SETTINGS_UPDATE',
 
   // Staff & User Management
-  USER_MANAGE = "USER_MANAGE",
-  STAFF_VIEW = "STAFF_VIEW",
-  STAFF_INVITE = "STAFF_INVITE",
-  STAFF_UPDATE = "STAFF_UPDATE",
-  STAFF_DEACTIVATE = "STAFF_DEACTIVATE",
+  USER_MANAGE = 'USER_MANAGE',
+  STAFF_VIEW = 'STAFF_VIEW',
+  STAFF_INVITE = 'STAFF_INVITE',
+  STAFF_UPDATE = 'STAFF_UPDATE',
+  STAFF_DEACTIVATE = 'STAFF_DEACTIVATE',
 
   // Roles & Permissions Management
-  ROLES_PERMISSIONS_VIEW = "ROLES_PERMISSIONS_VIEW",
-  ROLES_PERMISSIONS_MANAGE = "ROLES_PERMISSIONS_MANAGE",
+  ROLES_PERMISSIONS_VIEW = 'ROLES_PERMISSIONS_VIEW',
+  ROLES_PERMISSIONS_MANAGE = 'ROLES_PERMISSIONS_MANAGE',
 
   // Audit Logs & Security
-  AUDIT_LOG_VIEW = "AUDIT_LOG_VIEW",
-  AUDIT_LOG_EXPORT = "AUDIT_LOG_EXPORT",
-  SECURITY_MANAGE = "SECURITY_MANAGE",
+  AUDIT_LOG_VIEW = 'AUDIT_LOG_VIEW',
+  AUDIT_LOG_EXPORT = 'AUDIT_LOG_EXPORT',
+  SECURITY_MANAGE = 'SECURITY_MANAGE',
 
   // Patient Portal
-  PORTAL_ACCESS_MANAGE = "PORTAL_ACCESS_MANAGE",
+  PORTAL_ACCESS_MANAGE = 'PORTAL_ACCESS_MANAGE',
 }
 
-export type PermissionType = "MENU" | "SCREEN" | "ACTION" | "DATA_SCOPE";
-export type PermissionScope = "OWN" | "ALL";
+export type PermissionType = 'MENU' | 'SCREEN' | 'ACTION' | 'DATA_SCOPE';
+export type PermissionScope = 'OWN' | 'ALL';
 
 export interface PermissionDefinition {
   key: Permission;
@@ -136,107 +136,513 @@ export interface PermissionDefinition {
 
 export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
   // Dashboard
-  { key: Permission.DASHBOARD_VIEW, name: "View Dashboard Menu", module: "Dashboard", description: "Access main clinic overview dashboard", type: "MENU" },
-  { key: Permission.DASHBOARD_KPIS_VIEW, name: "View Analytics KPIs", module: "Dashboard", description: "View financial stats and patient count metrics", type: "ACTION" },
+  {
+    key: Permission.DASHBOARD_VIEW,
+    name: 'View Dashboard Menu',
+    module: 'Dashboard',
+    description: 'Access main clinic overview dashboard',
+    type: 'MENU',
+  },
+  {
+    key: Permission.DASHBOARD_KPIS_VIEW,
+    name: 'View Analytics KPIs',
+    module: 'Dashboard',
+    description: 'View financial stats and patient count metrics',
+    type: 'ACTION',
+  },
 
   // Patients
-  { key: Permission.PATIENT_VIEW, name: "View Patient Directory", module: "Patients", description: "Search, view, and read patient directory and charts", type: "SCREEN", supportsScope: true },
-  { key: Permission.PATIENT_CREATE, name: "Create / Register Patients", module: "Patients", description: "Register new patient demographic profiles", type: "ACTION" },
-  { key: Permission.PATIENT_UPDATE, name: "Edit Patient Records", module: "Patients", description: "Modify patient contact, insurance, and emergency info", type: "ACTION" },
-  { key: Permission.PATIENT_DELETE, name: "Delete Patient Profiles", module: "Patients", description: "Archive or delete patient records", type: "ACTION" },
-  { key: Permission.PATIENT_EXPORT, name: "Export Patient Directory", module: "Patients", description: "Download patient list to CSV/Excel", type: "ACTION" },
-  { key: Permission.PATIENT_DOCUMENTS_VIEW, name: "View Patient Documents", module: "Patients", description: "View uploaded clinical files, IDs, and scans", type: "ACTION" },
-  { key: Permission.PATIENT_DOCUMENTS_UPLOAD, name: "Upload Patient Documents", module: "Patients", description: "Attach lab results, identity proofs, and scans", type: "ACTION" },
+  {
+    key: Permission.PATIENT_VIEW,
+    name: 'View Patient Directory',
+    module: 'Patients',
+    description: 'Search, view, and read patient directory and charts',
+    type: 'SCREEN',
+    supportsScope: true,
+  },
+  {
+    key: Permission.PATIENT_CREATE,
+    name: 'Create / Register Patients',
+    module: 'Patients',
+    description: 'Register new patient demographic profiles',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PATIENT_UPDATE,
+    name: 'Edit Patient Records',
+    module: 'Patients',
+    description: 'Modify patient contact, insurance, and emergency info',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PATIENT_DELETE,
+    name: 'Delete Patient Profiles',
+    module: 'Patients',
+    description: 'Archive or delete patient records',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PATIENT_EXPORT,
+    name: 'Export Patient Directory',
+    module: 'Patients',
+    description: 'Download patient list to CSV/Excel',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PATIENT_DOCUMENTS_VIEW,
+    name: 'View Patient Documents',
+    module: 'Patients',
+    description: 'View uploaded clinical files, IDs, and scans',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PATIENT_DOCUMENTS_UPLOAD,
+    name: 'Upload Patient Documents',
+    module: 'Patients',
+    description: 'Attach lab results, identity proofs, and scans',
+    type: 'ACTION',
+  },
 
   // Appointments
-  { key: Permission.APPOINTMENT_VIEW, name: "View Appointments Calendar", module: "Appointments", description: "View doctor schedules and appointment roster", type: "SCREEN", supportsScope: true },
-  { key: Permission.APPOINTMENT_CREATE, name: "Book Appointments", module: "Appointments", description: "Schedule new consultations and slots", type: "ACTION" },
-  { key: Permission.APPOINTMENT_UPDATE, name: "Reschedule Appointments", module: "Appointments", description: "Update time, notes, and doctor assignments", type: "ACTION" },
-  { key: Permission.APPOINTMENT_CANCEL, name: "Cancel Appointments", module: "Appointments", description: "Cancel booked patient visits", type: "ACTION" },
-  { key: Permission.APPOINTMENT_CHECKIN, name: "Walk-in & Check-in Intake", module: "Appointments", description: "Mark arrivals and issue live queue tokens", type: "ACTION" },
+  {
+    key: Permission.APPOINTMENT_VIEW,
+    name: 'View Appointments Calendar',
+    module: 'Appointments',
+    description: 'View doctor schedules and appointment roster',
+    type: 'SCREEN',
+    supportsScope: true,
+  },
+  {
+    key: Permission.APPOINTMENT_CREATE,
+    name: 'Book Appointments',
+    module: 'Appointments',
+    description: 'Schedule new consultations and slots',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.APPOINTMENT_UPDATE,
+    name: 'Reschedule Appointments',
+    module: 'Appointments',
+    description: 'Update time, notes, and doctor assignments',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.APPOINTMENT_CANCEL,
+    name: 'Cancel Appointments',
+    module: 'Appointments',
+    description: 'Cancel booked patient visits',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.APPOINTMENT_CHECKIN,
+    name: 'Walk-in & Check-in Intake',
+    module: 'Appointments',
+    description: 'Mark arrivals and issue live queue tokens',
+    type: 'ACTION',
+  },
 
   // Queue
-  { key: Permission.QUEUE_VIEW, name: "View Live OPD Queue", module: "Queue", description: "Access live clinic waiting room screen and queue list", type: "SCREEN" },
-  { key: Permission.QUEUE_CALL_TOKEN, name: "Call Tokens", module: "Queue", description: "Call next waiting patient to examination room", type: "ACTION" },
-  { key: Permission.QUEUE_SKIP_TOKEN, name: "Skip Tokens", module: "Queue", description: "Mark absent or skipped queue tokens", type: "ACTION" },
-  { key: Permission.QUEUE_STATUS_UPDATE, name: "Manage Queue Flow", module: "Queue", description: "Reorder, hold, or expedite patient arrivals", type: "ACTION" },
+  {
+    key: Permission.QUEUE_VIEW,
+    name: 'View Live OPD Queue',
+    module: 'Queue',
+    description: 'Access live clinic waiting room screen and queue list',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.QUEUE_CALL_TOKEN,
+    name: 'Call Tokens',
+    module: 'Queue',
+    description: 'Call next waiting patient to examination room',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.QUEUE_SKIP_TOKEN,
+    name: 'Skip Tokens',
+    module: 'Queue',
+    description: 'Mark absent or skipped queue tokens',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.QUEUE_STATUS_UPDATE,
+    name: 'Manage Queue Flow',
+    module: 'Queue',
+    description: 'Reorder, hold, or expedite patient arrivals',
+    type: 'ACTION',
+  },
 
   // Consultations & EHR
-  { key: Permission.CONSULTATION_VIEW, name: "View Clinical Consultations", module: "Consultations", description: "Open electronic health record examination charts", type: "SCREEN", supportsScope: true },
-  { key: Permission.CONSULTATION_CREATE, name: "Initiate Consultations", module: "Consultations", description: "Start new medical consultation sessions", type: "ACTION" },
-  { key: Permission.CONSULTATION_UPDATE, name: "Update Clinical Notes & Vitals", module: "Consultations", description: "Record vitals, symptoms, ICD diagnoses, and notes", type: "ACTION" },
-  { key: Permission.CONSULTATION_FINALIZE, name: "Finalize & Sign Consultations", module: "Consultations", description: "Complete and lock consultation records", type: "ACTION" },
+  {
+    key: Permission.CONSULTATION_VIEW,
+    name: 'View Clinical Consultations',
+    module: 'Consultations',
+    description: 'Open electronic health record examination charts',
+    type: 'SCREEN',
+    supportsScope: true,
+  },
+  {
+    key: Permission.CONSULTATION_CREATE,
+    name: 'Initiate Consultations',
+    module: 'Consultations',
+    description: 'Start new medical consultation sessions',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.CONSULTATION_UPDATE,
+    name: 'Update Clinical Notes & Vitals',
+    module: 'Consultations',
+    description: 'Record vitals, symptoms, ICD diagnoses, and notes',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.CONSULTATION_FINALIZE,
+    name: 'Finalize & Sign Consultations',
+    module: 'Consultations',
+    description: 'Complete and lock consultation records',
+    type: 'ACTION',
+  },
 
   // Prescriptions
-  { key: Permission.PRESCRIPTION_VIEW, name: "View Prescriptions", module: "Prescriptions", description: "View digital prescriptions and medication lists", type: "ACTION" },
-  { key: Permission.PRESCRIPTION_CREATE, name: "Generate E-Prescriptions", module: "Prescriptions", description: "Prescribe medications, dosage, and food instructions", type: "ACTION" },
-  { key: Permission.PRESCRIPTION_PRINT, name: "Print Prescriptions", module: "Prescriptions", description: "Print physical prescription slips with letterhead", type: "ACTION" },
-  { key: Permission.PRESCRIPTION_CANCEL, name: "Void Prescriptions", module: "Prescriptions", description: "Cancel or revoke prescribed medication regimens", type: "ACTION" },
+  {
+    key: Permission.PRESCRIPTION_VIEW,
+    name: 'View Prescriptions',
+    module: 'Prescriptions',
+    description: 'View digital prescriptions and medication lists',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PRESCRIPTION_CREATE,
+    name: 'Generate E-Prescriptions',
+    module: 'Prescriptions',
+    description: 'Prescribe medications, dosage, and food instructions',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PRESCRIPTION_PRINT,
+    name: 'Print Prescriptions',
+    module: 'Prescriptions',
+    description: 'Print physical prescription slips with letterhead',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PRESCRIPTION_CANCEL,
+    name: 'Void Prescriptions',
+    module: 'Prescriptions',
+    description: 'Cancel or revoke prescribed medication regimens',
+    type: 'ACTION',
+  },
 
   // Laboratory
-  { key: Permission.LAB_VIEW, name: "View Laboratory Hub", module: "Laboratory", description: "Access diagnostic test orders and results repository", type: "SCREEN" },
-  { key: Permission.LAB_CREATE, name: "Order Lab Tests", module: "Laboratory", description: "Order pathology, biochemistry, or radiology investigations", type: "ACTION" },
-  { key: Permission.LAB_COLLECT_SAMPLE, name: "Record Specimen Collection", module: "Laboratory", description: "Log sample collection times and tube barcodes", type: "ACTION" },
-  { key: Permission.LAB_ENTER_RESULTS, name: "Enter Test Results", module: "Laboratory", description: "Input parameter values, flags, and technician observations", type: "ACTION" },
-  { key: Permission.LAB_PUBLISH_REPORT, name: "Authorize & Publish Lab Reports", module: "Laboratory", description: "Sign off diagnostic reports to patient charts", type: "ACTION" },
-  { key: Permission.LAB_CATALOG_MANAGE, name: "Manage Lab Test Catalog", module: "Laboratory", description: "Add or edit test tariffs, sample requirements, and ranges", type: "ACTION" },
+  {
+    key: Permission.LAB_VIEW,
+    name: 'View Laboratory Hub',
+    module: 'Laboratory',
+    description: 'Access diagnostic test orders and results repository',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.LAB_CREATE,
+    name: 'Order Lab Tests',
+    module: 'Laboratory',
+    description: 'Order pathology, biochemistry, or radiology investigations',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.LAB_COLLECT_SAMPLE,
+    name: 'Record Specimen Collection',
+    module: 'Laboratory',
+    description: 'Log sample collection times and tube barcodes',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.LAB_ENTER_RESULTS,
+    name: 'Enter Test Results',
+    module: 'Laboratory',
+    description: 'Input parameter values, flags, and technician observations',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.LAB_PUBLISH_REPORT,
+    name: 'Authorize & Publish Lab Reports',
+    module: 'Laboratory',
+    description: 'Sign off diagnostic reports to patient charts',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.LAB_CATALOG_MANAGE,
+    name: 'Manage Lab Test Catalog',
+    module: 'Laboratory',
+    description: 'Add or edit test tariffs, sample requirements, and ranges',
+    type: 'ACTION',
+  },
 
   // Billing & Invoices
-  { key: Permission.INVOICE_VIEW, name: "View Billing & Invoices", module: "Billing", description: "Access financial invoices and receipts ledger", type: "SCREEN" },
-  { key: Permission.INVOICE_CREATE, name: "Generate Invoices", module: "Billing", description: "Create itemized GST tax invoices for services", type: "ACTION" },
-  { key: Permission.INVOICE_UPDATE, name: "Modify Invoice Line Items", module: "Billing", description: "Edit items and prices before settlement", type: "ACTION" },
-  { key: Permission.INVOICE_DISCOUNT_APPLY, name: "Apply Billing Discounts", module: "Billing", description: "Grant promotional or clinical discount percentages", type: "ACTION" },
-  { key: Permission.INVOICE_CANCEL, name: "Void / Cancel Invoices", module: "Billing", description: "Cancel issued invoices and reverse receivables", type: "ACTION" },
-  { key: Permission.INVOICE_PRINT, name: "Print Official Invoices", module: "Billing", description: "Print compliant thermal/A4 medical bills with QR", type: "ACTION" },
+  {
+    key: Permission.INVOICE_VIEW,
+    name: 'View Billing & Invoices',
+    module: 'Billing',
+    description: 'Access financial invoices and receipts ledger',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.INVOICE_CREATE,
+    name: 'Generate Invoices',
+    module: 'Billing',
+    description: 'Create itemized GST tax invoices for services',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.INVOICE_UPDATE,
+    name: 'Modify Invoice Line Items',
+    module: 'Billing',
+    description: 'Edit items and prices before settlement',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.INVOICE_DISCOUNT_APPLY,
+    name: 'Apply Billing Discounts',
+    module: 'Billing',
+    description: 'Grant promotional or clinical discount percentages',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.INVOICE_CANCEL,
+    name: 'Void / Cancel Invoices',
+    module: 'Billing',
+    description: 'Cancel issued invoices and reverse receivables',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.INVOICE_PRINT,
+    name: 'Print Official Invoices',
+    module: 'Billing',
+    description: 'Print compliant thermal/A4 medical bills with QR',
+    type: 'ACTION',
+  },
 
   // Payments
-  { key: Permission.PAYMENT_VIEW, name: "View Payment Transactions", module: "Payments", description: "View transaction log across cash, card, and UPI", type: "ACTION" },
-  { key: Permission.PAYMENT_CREATE, name: "Collect Payments", module: "Payments", description: "Record cash, UPI, card, or insurance settlements", type: "ACTION" },
-  { key: Permission.PAYMENT_REFUND, name: "Process Refunds", module: "Payments", description: "Issue authorized monetary refunds to patients", type: "ACTION" },
-  { key: Permission.PAYMENT_CANCEL, name: "Void Payments", module: "Payments", description: "Revoke erroneous payment receipts", type: "ACTION" },
+  {
+    key: Permission.PAYMENT_VIEW,
+    name: 'View Payment Transactions',
+    module: 'Payments',
+    description: 'View transaction log across cash, card, and UPI',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PAYMENT_CREATE,
+    name: 'Collect Payments',
+    module: 'Payments',
+    description: 'Record cash, UPI, card, or insurance settlements',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PAYMENT_REFUND,
+    name: 'Process Refunds',
+    module: 'Payments',
+    description: 'Issue authorized monetary refunds to patients',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PAYMENT_CANCEL,
+    name: 'Void Payments',
+    module: 'Payments',
+    description: 'Revoke erroneous payment receipts',
+    type: 'ACTION',
+  },
 
   // Inpatient (IPD)
-  { key: Permission.IPD_VIEW, name: "View Inpatient (IPD) Ward", module: "Inpatient (IPD)", description: "View bed occupancy map and admitted patient rosters", type: "SCREEN" },
-  { key: Permission.IPD_ADMIT, name: "Admit Inpatients", module: "Inpatient (IPD)", description: "Process new inpatient admissions and room allocations", type: "ACTION" },
-  { key: Permission.IPD_BED_ASSIGN, name: "Manage Beds & Transfers", module: "Inpatient (IPD)", description: "Reassign beds and transfer between wards", type: "ACTION" },
-  { key: Permission.IPD_DAILY_LOG, name: "Record Daily Ward Logs", module: "Inpatient (IPD)", description: "Document nurse vitals, rounds, and medication charts", type: "ACTION" },
-  { key: Permission.IPD_DISCHARGE, name: "Discharge & Summaries", module: "Inpatient (IPD)", description: "Process patient discharge and create discharge summary", type: "ACTION" },
+  {
+    key: Permission.IPD_VIEW,
+    name: 'View Inpatient (IPD) Ward',
+    module: 'Inpatient (IPD)',
+    description: 'View bed occupancy map and admitted patient rosters',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.IPD_ADMIT,
+    name: 'Admit Inpatients',
+    module: 'Inpatient (IPD)',
+    description: 'Process new inpatient admissions and room allocations',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.IPD_BED_ASSIGN,
+    name: 'Manage Beds & Transfers',
+    module: 'Inpatient (IPD)',
+    description: 'Reassign beds and transfer between wards',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.IPD_DAILY_LOG,
+    name: 'Record Daily Ward Logs',
+    module: 'Inpatient (IPD)',
+    description: 'Document nurse vitals, rounds, and medication charts',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.IPD_DISCHARGE,
+    name: 'Discharge & Summaries',
+    module: 'Inpatient (IPD)',
+    description: 'Process patient discharge and create discharge summary',
+    type: 'ACTION',
+  },
 
   // Follow-ups
-  { key: Permission.FOLLOWUP_VIEW, name: "View Follow-up Tracker", module: "Follow-ups", description: "Access scheduled recall dates and reminders", type: "ACTION" },
-  { key: Permission.FOLLOWUP_UPDATE, name: "Manage Patient Follow-ups", module: "Follow-ups", description: "Reschedule or mark follow-up visits completed", type: "ACTION" },
+  {
+    key: Permission.FOLLOWUP_VIEW,
+    name: 'View Follow-up Tracker',
+    module: 'Follow-ups',
+    description: 'Access scheduled recall dates and reminders',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.FOLLOWUP_UPDATE,
+    name: 'Manage Patient Follow-ups',
+    module: 'Follow-ups',
+    description: 'Reschedule or mark follow-up visits completed',
+    type: 'ACTION',
+  },
 
   // Reports
-  { key: Permission.REPORT_VIEW, name: "View Reports & Analytics", module: "Reports", description: "View revenue graphs, doctor productivity, and footfall", type: "SCREEN" },
-  { key: Permission.REPORT_EXPORT, name: "Export Analytics Reports", module: "Reports", description: "Export PDF/Excel financial and clinical summaries", type: "ACTION" },
+  {
+    key: Permission.REPORT_VIEW,
+    name: 'View Reports & Analytics',
+    module: 'Reports',
+    description: 'View revenue graphs, doctor productivity, and footfall',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.REPORT_EXPORT,
+    name: 'Export Analytics Reports',
+    module: 'Reports',
+    description: 'Export PDF/Excel financial and clinical summaries',
+    type: 'ACTION',
+  },
 
   // Revenue Leakage & Fraud Control
-  { key: Permission.REVENUE_AUDIT_VIEW, name: "View Revenue Control Hub", module: "Revenue Control", description: "Access unbilled consults, discount anomalies, and audit flags", type: "SCREEN" },
-  { key: Permission.REVENUE_AUDIT_MANAGE, name: "Manage Revenue Audits", module: "Revenue Control", description: "Configure fraud thresholds and audit trigger rules", type: "ACTION" },
-  { key: Permission.REVENUE_AUDIT_RESOLVE, name: "Resolve Leakage Issues", module: "Revenue Control", description: "Approve or dismiss flagged billing discrepancies", type: "ACTION" },
+  {
+    key: Permission.REVENUE_AUDIT_VIEW,
+    name: 'View Revenue Control Hub',
+    module: 'Revenue Control',
+    description:
+      'Access unbilled consults, discount anomalies, and audit flags',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.REVENUE_AUDIT_MANAGE,
+    name: 'Manage Revenue Audits',
+    module: 'Revenue Control',
+    description: 'Configure fraud thresholds and audit trigger rules',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.REVENUE_AUDIT_RESOLVE,
+    name: 'Resolve Leakage Issues',
+    module: 'Revenue Control',
+    description: 'Approve or dismiss flagged billing discrepancies',
+    type: 'ACTION',
+  },
 
   // Notifications
-  { key: Permission.NOTIFICATION_VIEW, name: "View System Notifications", module: "Notifications", description: "Read staff and clinical alerts", type: "ACTION" },
-  { key: Permission.NOTIFICATION_MANAGE, name: "Manage Notifications & Broadcasts", module: "Notifications", description: "Create clinic announcements and broadcast notices", type: "ACTION" },
+  {
+    key: Permission.NOTIFICATION_VIEW,
+    name: 'View System Notifications',
+    module: 'Notifications',
+    description: 'Read staff and clinical alerts',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.NOTIFICATION_MANAGE,
+    name: 'Manage Notifications & Broadcasts',
+    module: 'Notifications',
+    description: 'Create clinic announcements and broadcast notices',
+    type: 'ACTION',
+  },
 
   // Clinic Settings
-  { key: Permission.CLINIC_SETTINGS, name: "View Clinic Profile & Settings", module: "Clinic Settings", description: "View clinic operating hours, letterhead, and tax info", type: "SCREEN" },
-  { key: Permission.CLINIC_SETTINGS_UPDATE, name: "Update Clinic Configuration", module: "Clinic Settings", description: "Modify GSTIN, consultation rules, and branding", type: "ACTION" },
+  {
+    key: Permission.CLINIC_SETTINGS,
+    name: 'View Clinic Profile & Settings',
+    module: 'Clinic Settings',
+    description: 'View clinic operating hours, letterhead, and tax info',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.CLINIC_SETTINGS_UPDATE,
+    name: 'Update Clinic Configuration',
+    module: 'Clinic Settings',
+    description: 'Modify GSTIN, consultation rules, and branding',
+    type: 'ACTION',
+  },
 
   // Staff & User Management
-  { key: Permission.STAFF_VIEW, name: "View Staff Directory", module: "Staff Management", description: "View staff profiles, roles, and duty rosters", type: "SCREEN" },
-  { key: Permission.STAFF_INVITE, name: "Invite New Staff", module: "Staff Management", description: "Send secure registration invites for new employees", type: "ACTION" },
-  { key: Permission.STAFF_UPDATE, name: "Edit Staff Profiles", module: "Staff Management", description: "Modify staff roles, designations, and fees", type: "ACTION" },
-  { key: Permission.STAFF_DEACTIVATE, name: "Deactivate Staff Accounts", module: "Staff Management", description: "Suspend or revoke staff credentials", type: "ACTION" },
+  {
+    key: Permission.STAFF_VIEW,
+    name: 'View Staff Directory',
+    module: 'Staff Management',
+    description: 'View staff profiles, roles, and duty rosters',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.STAFF_INVITE,
+    name: 'Invite New Staff',
+    module: 'Staff Management',
+    description: 'Send secure registration invites for new employees',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.STAFF_UPDATE,
+    name: 'Edit Staff Profiles',
+    module: 'Staff Management',
+    description: 'Modify staff roles, designations, and fees',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.STAFF_DEACTIVATE,
+    name: 'Deactivate Staff Accounts',
+    module: 'Staff Management',
+    description: 'Suspend or revoke staff credentials',
+    type: 'ACTION',
+  },
 
   // Roles & Permissions Management
-  { key: Permission.ROLES_PERMISSIONS_VIEW, name: "View Roles & Permissions", module: "Roles & Permissions", description: "View assigned permissions and access matrix", type: "SCREEN" },
-  { key: Permission.ROLES_PERMISSIONS_MANAGE, name: "Configure Roles & Permissions", module: "Roles & Permissions", description: "Modify, grant, or revoke role permissions per clinic", type: "ACTION" },
+  {
+    key: Permission.ROLES_PERMISSIONS_VIEW,
+    name: 'View Roles & Permissions',
+    module: 'Roles & Permissions',
+    description: 'View assigned permissions and access matrix',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.ROLES_PERMISSIONS_MANAGE,
+    name: 'Configure Roles & Permissions',
+    module: 'Roles & Permissions',
+    description: 'Modify, grant, or revoke role permissions per clinic',
+    type: 'ACTION',
+  },
 
   // Audit Logs & Security
-  { key: Permission.AUDIT_LOG_VIEW, name: "View Immutable Audit Logs", module: "Audit Logs", description: "Track all administrative and clinical user activities", type: "SCREEN" },
-  { key: Permission.AUDIT_LOG_EXPORT, name: "Export Audit Logs", module: "Audit Logs", description: "Download tamper-proof security trails for compliance", type: "ACTION" },
-  { key: Permission.SECURITY_MANAGE, name: "Manage Security & Sessions", module: "Security", description: "Terminate sessions and configure auth rules", type: "ACTION" },
+  {
+    key: Permission.AUDIT_LOG_VIEW,
+    name: 'View Immutable Audit Logs',
+    module: 'Audit Logs',
+    description: 'Track all administrative and clinical user activities',
+    type: 'SCREEN',
+  },
+  {
+    key: Permission.AUDIT_LOG_EXPORT,
+    name: 'Export Audit Logs',
+    module: 'Audit Logs',
+    description: 'Download tamper-proof security trails for compliance',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.SECURITY_MANAGE,
+    name: 'Manage Security & Sessions',
+    module: 'Security',
+    description: 'Terminate sessions and configure auth rules',
+    type: 'ACTION',
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -336,12 +742,12 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
 // Business rule: Tags are classifications ONLY and must NOT automatically grant permissions.
 // Actual permissions are governed exclusively by centralized RBAC.
 export const PREDEFINED_TAGS = [
-  "Clinic Head",
-  "Doctor",
-  "Nurse",
-  "Receptionist",
-  "Lab Technician",
-  "Billing Staff",
+  'Clinic Head',
+  'Doctor',
+  'Nurse',
+  'Receptionist',
+  'Lab Technician',
+  'Billing Staff',
 ] as const;
 
 export type PredefinedTag = (typeof PREDEFINED_TAGS)[number];
@@ -516,14 +922,14 @@ export interface TimelineEvent {
   id: string;
   eventDate: string;
   category:
-    | "consultation"
-    | "prescription"
-    | "invoice"
-    | "payment"
-    | "appointment"
-    | "document"
-    | "lab"
-    | "other";
+    | 'consultation'
+    | 'prescription'
+    | 'invoice'
+    | 'payment'
+    | 'appointment'
+    | 'document'
+    | 'lab'
+    | 'other';
   description: string;
   details?: any;
 }
@@ -566,7 +972,7 @@ export interface AppointmentDetails {
   status: string;
   type: string;
   notes?: string | null;
-  
+
   // Queue fields
   queueStatus?: string | null;
   tokenNumber?: string | null;
@@ -871,10 +1277,7 @@ export type RevenueIssueType =
   | 'STATUS_MISMATCH';
 
 export type RevenueIssueStatus =
-  | 'OPEN'
-  | 'UNDER_REVIEW'
-  | 'RESOLVED'
-  | 'DISMISSED';
+  'OPEN' | 'UNDER_REVIEW' | 'RESOLVED' | 'DISMISSED';
 
 export interface RevenueIssueDetails {
   id: string;
@@ -995,7 +1398,8 @@ export interface QueueStatusDetails {
   schedulerStatus: 'ACTIVE' | 'IDLE';
 }
 
-export type AnalyticsPeriod = 'TODAY' | 'WEEK' | 'MONTH' | 'YEAR' | 'ALL' | 'CUSTOM';
+export type AnalyticsPeriod =
+  'TODAY' | 'WEEK' | 'MONTH' | 'YEAR' | 'ALL' | 'CUSTOM';
 
 export interface PatientAnalyticsSummary {
   totalPatients: number;

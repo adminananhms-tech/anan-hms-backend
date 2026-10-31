@@ -19,7 +19,6 @@ import { NotFoundException, BadRequestException } from '@nestjs/common';
 
 describe('LabsService', () => {
   let service: LabsService;
-  let prisma: PrismaService;
 
   const mockClinicId = 'clinic-101';
   const mockDoctorId = 'doc-1';
@@ -52,7 +51,6 @@ describe('LabsService', () => {
     }).compile();
 
     service = module.get<LabsService>(LabsService);
-    prisma = module.get<PrismaService>(PrismaService);
     jest.clearAllMocks();
   });
 
@@ -77,13 +75,18 @@ describe('LabsService', () => {
       mockPrisma.labTest.findUnique.mockResolvedValue({ id: 'lt-1' });
 
       const dto = { name: 'CBC', price: 500 };
-      await expect(service.createTestCatalogItem(mockClinicId, dto as any)).rejects.toThrow(BadRequestException);
+      await expect(
+        service.createTestCatalogItem(mockClinicId, dto as any),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 
   describe('createOrder', () => {
     it('should create lab order for valid patient and catalog tests', async () => {
-      mockPrisma.patient.findUnique.mockResolvedValue({ id: 'p-1', clinicId: mockClinicId });
+      mockPrisma.patient.findUnique.mockResolvedValue({
+        id: 'p-1',
+        clinicId: mockClinicId,
+      });
       mockPrisma.labOrder.create.mockResolvedValue({
         id: 'lo-1',
         clinicId: mockClinicId,
@@ -99,7 +102,11 @@ describe('LabsService', () => {
         sampleType: 'BLOOD',
       };
 
-      const res = await service.createOrder(mockClinicId, mockDoctorId, dto as any);
+      const res = await service.createOrder(
+        mockClinicId,
+        mockDoctorId,
+        dto as any,
+      );
       expect(res.status).toBe('ORDERED');
     });
 
@@ -107,7 +114,9 @@ describe('LabsService', () => {
       mockPrisma.patient.findUnique.mockResolvedValue(null);
 
       const dto = { patientId: 'invalid-p', testName: 'CBC' };
-      await expect(service.createOrder(mockClinicId, mockDoctorId, dto as any)).rejects.toThrow(NotFoundException);
+      await expect(
+        service.createOrder(mockClinicId, mockDoctorId, dto as any),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 

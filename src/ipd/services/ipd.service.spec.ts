@@ -75,7 +75,9 @@ describe('IpdService (Unit & Inpatient Bed State Tests)', () => {
         room: { roomNumber: '101', pricePerDay: 150 },
       });
       prisma.admission.count.mockResolvedValue(0);
-      prisma.admission.create.mockImplementation((args: any) => Promise.resolve({ id: 'adm-1', ...args.data }));
+      prisma.admission.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'adm-1', ...args.data }),
+      );
       prisma.bed.update.mockResolvedValue({});
 
       const admission = await service.admitPatient(clinicId, doctorId, {

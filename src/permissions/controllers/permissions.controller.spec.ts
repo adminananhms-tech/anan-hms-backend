@@ -1,12 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PermissionsController } from './permissions.controller';
 import { PermissionsService } from '../services/permissions.service';
-import { UserRole, Permission, UserContext, UpdateRolePermissionsDto } from '@clinic-management/types';
+import {
+  UserRole,
+  Permission,
+  UserContext,
+  UpdateRolePermissionsDto,
+} from '@clinic-management/types';
 import { BadRequestException } from '@nestjs/common';
 
 describe('PermissionsController', () => {
   let controller: PermissionsController;
-  let service: PermissionsService;
 
   const mockPermissionsService = {
     getCatalog: jest.fn(),
@@ -39,7 +43,6 @@ describe('PermissionsController', () => {
     }).compile();
 
     controller = module.get<PermissionsController>(PermissionsController);
-    service = module.get<PermissionsService>(PermissionsService);
   });
 
   it('should be defined', () => {
@@ -64,19 +67,28 @@ describe('PermissionsController', () => {
   describe('getAllRolePermissions', () => {
     it('should return all role permissions for user clinic', async () => {
       const mockAllRolesResult = {
-        [UserRole.DOCTOR]: { role: UserRole.DOCTOR, permissions: [Permission.PATIENT_VIEW], scopes: {}, isCustomized: false },
+        [UserRole.DOCTOR]: {
+          role: UserRole.DOCTOR,
+          permissions: [Permission.PATIENT_VIEW],
+          scopes: {},
+          isCustomized: false,
+        },
       };
-      mockPermissionsService.getAllRolePermissions.mockResolvedValue(mockAllRolesResult);
+      mockPermissionsService.getAllRolePermissions.mockResolvedValue(
+        mockAllRolesResult,
+      );
 
       const result = await controller.getAllRolePermissions(mockAdminUser);
       expect(result).toEqual(mockAllRolesResult);
-      expect(mockPermissionsService.getAllRolePermissions).toHaveBeenCalledWith('clinic-1');
+      expect(mockPermissionsService.getAllRolePermissions).toHaveBeenCalledWith(
+        'clinic-1',
+      );
     });
 
     it('should throw BadRequestException if user has no clinic context', () => {
-      expect(() => controller.getAllRolePermissions(mockUserWithoutClinic)).toThrow(
-        BadRequestException,
-      );
+      expect(() =>
+        controller.getAllRolePermissions(mockUserWithoutClinic),
+      ).toThrow(BadRequestException);
     });
   });
 
@@ -88,17 +100,25 @@ describe('PermissionsController', () => {
         scopes: {},
         isCustomized: false,
       };
-      mockPermissionsService.getRolePermissions.mockResolvedValue(mockRoleResult);
+      mockPermissionsService.getRolePermissions.mockResolvedValue(
+        mockRoleResult,
+      );
 
-      const result = await controller.getRolePermissions('doctor', mockAdminUser);
+      const result = await controller.getRolePermissions(
+        'doctor',
+        mockAdminUser,
+      );
       expect(result).toEqual(mockRoleResult);
-      expect(mockPermissionsService.getRolePermissions).toHaveBeenCalledWith('clinic-1', UserRole.DOCTOR);
+      expect(mockPermissionsService.getRolePermissions).toHaveBeenCalledWith(
+        'clinic-1',
+        UserRole.DOCTOR,
+      );
     });
 
     it('should throw BadRequestException if user has no clinicId', () => {
-      expect(() => controller.getRolePermissions('DOCTOR', mockUserWithoutClinic)).toThrow(
-        BadRequestException,
-      );
+      expect(() =>
+        controller.getRolePermissions('DOCTOR', mockUserWithoutClinic),
+      ).toThrow(BadRequestException);
     });
   });
 
@@ -114,9 +134,15 @@ describe('PermissionsController', () => {
         scopes: dto.scopes,
         isCustomized: true,
       };
-      mockPermissionsService.updateRolePermissions.mockResolvedValue(mockUpdated);
+      mockPermissionsService.updateRolePermissions.mockResolvedValue(
+        mockUpdated,
+      );
 
-      const result = await controller.updateRolePermissions('DOCTOR', mockAdminUser, dto);
+      const result = await controller.updateRolePermissions(
+        'DOCTOR',
+        mockAdminUser,
+        dto,
+      );
       expect(result).toEqual(mockUpdated);
       expect(mockPermissionsService.updateRolePermissions).toHaveBeenCalledWith(
         'clinic-1',
@@ -144,7 +170,10 @@ describe('PermissionsController', () => {
       };
       mockPermissionsService.resetRolePermissions.mockResolvedValue(mockReset);
 
-      const result = await controller.resetRolePermissions('DOCTOR', mockAdminUser);
+      const result = await controller.resetRolePermissions(
+        'DOCTOR',
+        mockAdminUser,
+      );
       expect(result).toEqual(mockReset);
       expect(mockPermissionsService.resetRolePermissions).toHaveBeenCalledWith(
         'clinic-1',

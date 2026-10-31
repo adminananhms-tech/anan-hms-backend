@@ -16,11 +16,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PatientsService } from './patients.service';
 import { PrismaService } from '../../database/prisma.service';
 import { UserRole } from '@clinic-management/types';
-import { BadRequestAppException, NotFoundAppException } from '../../common/exceptions/app-exception';
+import {
+  BadRequestAppException,
+  NotFoundAppException,
+} from '../../common/exceptions/app-exception';
 
 describe('PatientsService', () => {
   let service: PatientsService;
-  let prisma: PrismaService;
 
   const mockUser = {
     userId: 'user-doc-1',
@@ -67,14 +69,17 @@ describe('PatientsService', () => {
     }).compile();
 
     service = module.get<PatientsService>(PatientsService);
-    prisma = module.get<PrismaService>(PrismaService);
     jest.clearAllMocks();
   });
 
   describe('create', () => {
     it('should generate next patient code PAT-1001 and create patient', async () => {
-      mockPrisma.patient.findFirst.mockResolvedValue({ patientCode: 'PAT-1000' });
-      mockPrisma.patient.create.mockImplementation(({ data }) => Promise.resolve({ id: 'p-1', ...data }));
+      mockPrisma.patient.findFirst.mockResolvedValue({
+        patientCode: 'PAT-1000',
+      });
+      mockPrisma.patient.create.mockImplementation(({ data }) =>
+        Promise.resolve({ id: 'p-1', ...data }),
+      );
 
       const dto = {
         firstName: 'John',
@@ -92,17 +97,36 @@ describe('PatientsService', () => {
     });
 
     it('should throw BadRequestAppException if clinicId is missing in context', async () => {
-      const invalidUser = { userId: 'u-1', clinicId: '', role: UserRole.SUPER_ADMIN, permissions: [] };
-      const dto = { firstName: 'Jane', lastName: 'Doe', phone: '123', dateOfBirth: '1990-01-01', gender: 'FEMALE' };
+      const invalidUser = {
+        userId: 'u-1',
+        clinicId: '',
+        role: UserRole.SUPER_ADMIN,
+        permissions: [],
+      };
+      const dto = {
+        firstName: 'Jane',
+        lastName: 'Doe',
+        phone: '123',
+        dateOfBirth: '1990-01-01',
+        gender: 'FEMALE',
+      };
 
-      await expect(service.create(invalidUser as any, dto as any)).rejects.toThrow(BadRequestAppException);
+      await expect(
+        service.create(invalidUser as any, dto as any),
+      ).rejects.toThrow(BadRequestAppException);
     });
   });
 
   describe('findAll', () => {
     it('should search patients by name or phone within clinic', async () => {
       mockPrisma.patient.findMany.mockResolvedValue([
-        { id: 'p-1', firstName: 'John', lastName: 'Doe', phone: '+919999900000', clinicId: 'clinic-101' },
+        {
+          id: 'p-1',
+          firstName: 'John',
+          lastName: 'Doe',
+          phone: '+919999900000',
+          clinicId: 'clinic-101',
+        },
       ]);
 
       const result = await service.findAll(mockUser as any, 'John');
@@ -134,19 +158,37 @@ describe('PatientsService', () => {
     it('should throw NotFoundAppException if patient not found', async () => {
       mockPrisma.patient.findUnique.mockResolvedValue(null);
 
-      await expect(service.findOne('non-existent', mockUser as any)).rejects.toThrow(NotFoundAppException);
+      await expect(
+        service.findOne('non-existent', mockUser as any),
+      ).rejects.toThrow(NotFoundAppException);
     });
   });
 
   describe('getTimeline', () => {
     it('should aggregate chronological events from appointments and consultations', async () => {
-      mockPrisma.patient.findUnique.mockResolvedValue({ id: 'p-1', clinicId: 'clinic-101' });
+      mockPrisma.patient.findUnique.mockResolvedValue({
+        id: 'p-1',
+        clinicId: 'clinic-101',
+      });
       mockPrisma.patientDocument.findMany.mockResolvedValue([]);
       mockPrisma.appointment.findMany.mockResolvedValue([
-        { id: 'apt-1', appointmentDate: new Date('2026-09-30T10:00:00Z'), status: 'COMPLETED', type: 'SCHEDULED', doctor: { firstName: 'Doc', lastName: 'A' } },
+        {
+          id: 'apt-1',
+          appointmentDate: new Date('2026-09-30T10:00:00Z'),
+          status: 'COMPLETED',
+          type: 'SCHEDULED',
+          doctor: { firstName: 'Doc', lastName: 'A' },
+        },
       ]);
       mockPrisma.consultation.findMany.mockResolvedValue([
-        { id: 'con-1', consultationDate: new Date('2026-09-30T10:30:00Z'), diagnosis: 'Flu', status: 'COMPLETED', doctor: { firstName: 'Doc', lastName: 'A' }, prescriptions: [] },
+        {
+          id: 'con-1',
+          consultationDate: new Date('2026-09-30T10:30:00Z'),
+          diagnosis: 'Flu',
+          status: 'COMPLETED',
+          doctor: { firstName: 'Doc', lastName: 'A' },
+          prescriptions: [],
+        },
       ]);
       mockPrisma.invoice.findMany.mockResolvedValue([]);
       mockPrisma.labOrder.findMany.mockResolvedValue([]);

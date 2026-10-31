@@ -1,17 +1,5 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Query,
-  Res,
-} from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Query, Res } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { Response } from 'express';
 import { AuditLogsService } from '../services/audit-logs.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -45,7 +33,9 @@ export class AuditLogsController {
   // 2. Get 100% Security Posture & Hardening Radar
   @Get('security-posture')
   @RequirePermissions(Permission.AUDIT_LOG_VIEW)
-  @ApiOperation({ summary: 'Get security posture, rate limiting, and defense indicators' })
+  @ApiOperation({
+    summary: 'Get security posture, rate limiting, and defense indicators',
+  })
   async getSecurityPosture(@CurrentUser() user: UserContext) {
     const clinicId = user.clinicId;
     if (!clinicId) throw new Error('Clinic context is required.');
@@ -64,21 +54,24 @@ export class AuditLogsController {
     const clinicId = user.clinicId;
     if (!clinicId) throw new Error('Clinic context is required.');
 
-    return this.auditLogsService.generateDatabaseBackup(clinicId, dto.includeAuditLogs ?? true);
+    return this.auditLogsService.generateDatabaseBackup(
+      clinicId,
+      dto.includeAuditLogs ?? true,
+    );
   }
 
   // 4. Download Backup JSON File
   @Get('backup/download')
   @RequirePermissions(Permission.SECURITY_MANAGE)
   @ApiOperation({ summary: 'Download JSON encrypted backup snapshot' })
-  async downloadBackup(
-    @CurrentUser() user: UserContext,
-    @Res() res: Response,
-  ) {
+  async downloadBackup(@CurrentUser() user: UserContext, @Res() res: Response) {
     const clinicId = user.clinicId;
     if (!clinicId) throw new Error('Clinic context is required.');
 
-    const backupData = await this.auditLogsService.generateDatabaseBackup(clinicId, true);
+    const backupData = await this.auditLogsService.generateDatabaseBackup(
+      clinicId,
+      true,
+    );
     const filename = `clinic_backup_${clinicId}_${new Date().toISOString().split('T')[0]}.json`;
 
     res.setHeader('Content-Type', 'application/json');

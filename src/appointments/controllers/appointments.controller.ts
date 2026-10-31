@@ -83,8 +83,13 @@ export class AppointmentsController {
 
   @Get('queue/live')
   @RequirePermissions(Permission.APPOINTMENT_VIEW)
-  @ApiOperation({ summary: 'Real-time live queue broadcast for clinic queue operations' })
-  @ApiResponse({ status: 200, description: 'Live queue and doctor room statuses.' })
+  @ApiOperation({
+    summary: 'Real-time live queue broadcast for clinic queue operations',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Live queue and doctor room statuses.',
+  })
   getLiveQueue(@CurrentUser() user: UserContext) {
     return this.appointmentsService.getLiveQueue(user);
   }

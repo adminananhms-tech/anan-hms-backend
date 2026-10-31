@@ -18,7 +18,10 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import { UserContext, Permission } from '@clinic-management/types';
-import { CreatePaymentDto, VerifyPaymentDto } from '@clinic-management/validation';
+import {
+  CreatePaymentDto,
+  VerifyPaymentDto,
+} from '@clinic-management/validation';
 
 @ApiTags('Payments')
 @Controller('payments')
@@ -62,7 +65,10 @@ export class PaymentsController {
   @Public()
   @HttpCode(200)
   @ApiOperation({ summary: 'Simulated payment gateway webhook callback' })
-  @ApiResponse({ status: 200, description: 'Webhook callback processed successfully.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Webhook callback processed successfully.',
+  })
   webhook(@Body() dto: VerifyPaymentDto) {
     return this.paymentsService.verifyWebhookPayment(dto);
   }

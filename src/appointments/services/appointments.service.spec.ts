@@ -49,12 +49,18 @@ describe('AppointmentsService (Unit & Queue Transition Tests)', () => {
   describe('Walk-In Queue Check-In', () => {
     it('should assign sequential queue token for walk-in patient check-in', async () => {
       const clinicId = 'clinic-1';
-      const userContext: any = { id: 'reception-1', role: UserRole.RECEPTIONIST, clinicId };
+      const userContext: any = {
+        id: 'reception-1',
+        role: UserRole.RECEPTIONIST,
+        clinicId,
+      };
 
       prisma.patient.findUnique.mockResolvedValue({ id: 'pat-1', clinicId });
       prisma.clinicUser.findUnique.mockResolvedValue({ role: 'DOCTOR' });
       prisma.appointment.count.mockResolvedValue(4); // 4 existing today
-      prisma.appointment.create.mockImplementation((args: any) => Promise.resolve({ id: 'appt-walkin', ...args.data }));
+      prisma.appointment.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'appt-walkin', ...args.data }),
+      );
 
       const walkIn = await service.createWalkIn(userContext, {
         patientId: 'pat-1',

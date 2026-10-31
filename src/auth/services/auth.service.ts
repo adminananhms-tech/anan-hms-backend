@@ -45,31 +45,34 @@ export class AuthService {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.adminPassword, salt);
 
-    const result = await this.prisma.$transaction(async (tx) => {
-      const clinic = await tx.clinic.create({
-        data: { name: dto.clinicName },
-      });
+    const result = await this.prisma.$transaction(
+      async (tx) => {
+        const clinic = await tx.clinic.create({
+          data: { name: dto.clinicName },
+        });
 
-      const user = await tx.user.create({
-        data: {
-          email: dto.adminEmail,
-          passwordHash,
-          firstName: dto.firstName,
-          lastName: dto.lastName,
-          isActive: true,
-        },
-      });
+        const user = await tx.user.create({
+          data: {
+            email: dto.adminEmail,
+            passwordHash,
+            firstName: dto.firstName,
+            lastName: dto.lastName,
+            isActive: true,
+          },
+        });
 
-      const clinicUser = await tx.clinicUser.create({
-        data: {
-          clinicId: clinic.id,
-          userId: user.id,
-          role: RoleMapper(UserRole.CLINIC_ADMIN),
-        },
-      });
+        const clinicUser = await tx.clinicUser.create({
+          data: {
+            clinicId: clinic.id,
+            userId: user.id,
+            role: RoleMapper(UserRole.CLINIC_ADMIN),
+          },
+        });
 
-      return { clinic, user, role: clinicUser.role };
-    }, { timeout: 25000, maxWait: 10000 });
+        return { clinic, user, role: clinicUser.role };
+      },
+      { timeout: 25000, maxWait: 10000 },
+    );
 
     const tokens = await this.generateAndStoreTokens(
       {
@@ -130,7 +133,8 @@ export class AuthService {
     // (e.g. 10-digit national number, E.164 with +91, stripped digits).
     const digitsOnly = rawIdentifier.replace(/\D/g, '');
     const isPossiblePhone = digitsOnly.length >= 7;
-    const last10Digits = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : digitsOnly;
+    const last10Digits =
+      digitsOnly.length >= 10 ? digitsOnly.slice(-10) : digitsOnly;
 
     // WHY: Flexible identifier lookup allows users to sign in using:
     // 1. Full email address (case-insensitive)
@@ -165,7 +169,9 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('Invalid email, mobile number, or password.');
+      throw new UnauthorizedException(
+        'Invalid email, mobile number, or password.',
+      );
     }
 
     if (!user.isActive) {
@@ -181,7 +187,9 @@ export class AuthService {
       (await bcrypt.compare(dto.password, user.passwordHash));
 
     if (!passwordMatches) {
-      throw new UnauthorizedException('Invalid email, mobile number, or password.');
+      throw new UnauthorizedException(
+        'Invalid email, mobile number, or password.',
+      );
     }
 
     const defaultClinicAssociation = user.clinics[0];
@@ -365,17 +373,19 @@ export class AuthService {
       take: 1,
     });
     if (userClinics.length > 0) {
-      await this.prisma.auditLog.create({
-        data: {
-          clinicId: userClinics[0].clinicId,
-          userId,
-          action: 'PASSWORD_CHANGED',
-          entity: 'User',
-          entityId: userId,
-          newValue: { event: 'PASSWORD_CHANGED_SELF', timestamp: new Date() },
-          status: 'SUCCESS',
-        },
-      }).catch((e) => console.error('[AuditLog Error]', e.message));
+      await this.prisma.auditLog
+        .create({
+          data: {
+            clinicId: userClinics[0].clinicId,
+            userId,
+            action: 'PASSWORD_CHANGED',
+            entity: 'User',
+            entityId: userId,
+            newValue: { event: 'PASSWORD_CHANGED_SELF', timestamp: new Date() },
+            status: 'SUCCESS',
+          },
+        })
+        .catch((e) => console.error('[AuditLog Error]', e.message));
     }
 
     return { success: true, message: 'Password changed successfully' };
@@ -556,7 +566,8 @@ export class AuthService {
           scopes[cp.permission] = cp.scope || 'ALL';
         });
       } else {
-        permissions = (ROLE_PERMISSIONS[activeRole as unknown as UserRole] || []) as string[];
+        permissions = (ROLE_PERMISSIONS[activeRole as unknown as UserRole] ||
+          []) as string[];
         permissions.forEach((p) => {
           scopes[p] = 'ALL';
         });
@@ -666,7 +677,10 @@ export class AuthService {
             },
           });
         }
-      } else if (invite.role === 'RECEPTIONIST' || invite.role === 'LAB_STAFF') {
+      } else if (
+        invite.role === 'RECEPTIONIST' ||
+        invite.role === 'LAB_STAFF'
+      ) {
         const existingStaff = await tx.staffProfile.findUnique({
           where: { userId: user.id },
         });
@@ -675,8 +689,10 @@ export class AuthService {
             data: {
               userId: user.id,
               clinicId: invite.clinicId,
-              department: invite.role === 'LAB_STAFF' ? 'Laboratory' : 'Front Desk',
-              jobTitle: invite.role === 'LAB_STAFF' ? 'Lab Technician' : 'Receptionist',
+              department:
+                invite.role === 'LAB_STAFF' ? 'Laboratory' : 'Front Desk',
+              jobTitle:
+                invite.role === 'LAB_STAFF' ? 'Lab Technician' : 'Receptionist',
             },
           });
         }
@@ -776,7 +792,6 @@ export class AuthService {
     };
   }
 }
-
 
 // Map UserRole back to Prisma Role enum securely
 function RoleMapper(role: UserRole) {

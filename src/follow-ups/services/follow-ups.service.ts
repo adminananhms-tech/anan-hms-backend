@@ -2,11 +2,12 @@ import {
   Injectable,
   NotFoundException,
   ForbiddenException,
-  BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
-import { CreateFollowUpDto, UpdateFollowUpDto } from '@clinic-management/validation';
-import { FollowUpDetails } from '@clinic-management/types';
+import {
+  CreateFollowUpDto,
+  UpdateFollowUpDto,
+} from '@clinic-management/validation';
 
 @Injectable()
 export class FollowUpsService {
@@ -26,7 +27,7 @@ export class FollowUpsService {
       where: { id: dto.doctorId },
       include: { clinics: true },
     });
-    if (!doctor || !doctor.clinics.some(c => c.clinicId === clinicId)) {
+    if (!doctor || !doctor.clinics.some((c) => c.clinicId === clinicId)) {
       throw new NotFoundException('Doctor not found in this clinic.');
     }
 
@@ -62,7 +63,10 @@ export class FollowUpsService {
     });
   }
 
-  async findAll(clinicId: string, query: { patientId?: string; doctorId?: string; status?: string }) {
+  async findAll(
+    clinicId: string,
+    query: { patientId?: string; doctorId?: string; status?: string },
+  ) {
     const where: any = { clinicId };
     if (query.patientId) {
       where.patientId = query.patientId;

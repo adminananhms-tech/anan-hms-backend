@@ -1,20 +1,14 @@
-import {
-  Controller,
-  Get,
-  Query,
-  Res,
-} from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { Controller, Get, Query, Res } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { Response } from 'express';
 import { ReportsService } from '../services/reports.service';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
-import { UserContext, Permission, AnalyticsPeriod } from '@clinic-management/types';
+import {
+  UserContext,
+  Permission,
+  AnalyticsPeriod,
+} from '@clinic-management/types';
 import { GetReportQueryDto } from '@clinic-management/validation';
 
 @ApiTags('Reports & Executive Analytics')
@@ -26,7 +20,9 @@ export class ReportsController {
   // 1. Executive Summary & Full Aggregated Report
   @Get('summary')
   @RequirePermissions(Permission.REPORT_VIEW)
-  @ApiOperation({ summary: 'Get full executive clinic report across all dimensions' })
+  @ApiOperation({
+    summary: 'Get full executive clinic report across all dimensions',
+  })
   async getExecutiveReport(
     @CurrentUser() user: UserContext,
     @Query() query: GetReportQueryDto,
@@ -45,10 +41,14 @@ export class ReportsController {
   // 2. CSV Data Export
   @Get('export/csv')
   @RequirePermissions(Permission.REPORT_VIEW)
-  @ApiOperation({ summary: 'Export analytical ledger data as CSV file download' })
+  @ApiOperation({
+    summary: 'Export analytical ledger data as CSV file download',
+  })
   async exportCsv(
     @CurrentUser() user: UserContext,
-    @Query('reportType') reportType: 'FINANCIALS' | 'PATIENTS' | 'APPOINTMENTS' | 'DOCTORS' | 'LEAKAGE',
+    @Query('reportType')
+    reportType:
+      'FINANCIALS' | 'PATIENTS' | 'APPOINTMENTS' | 'DOCTORS' | 'LEAKAGE',
     @Query('period') period: AnalyticsPeriod,
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,

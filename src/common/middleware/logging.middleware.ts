@@ -32,7 +32,13 @@ export class LoggingMiddleware implements NestMiddleware {
     try {
       if (req.body && typeof req.body === 'object') {
         sanitizedBody = { ...req.body };
-        const sensitiveKeys = ['password', 'refreshToken', 'token', 'secret', 'passwordHash'];
+        const sensitiveKeys = [
+          'password',
+          'refreshToken',
+          'token',
+          'secret',
+          'passwordHash',
+        ];
         for (const key of sensitiveKeys) {
           if (key in sanitizedBody) {
             sanitizedBody[key] = '[REDACTED]';
@@ -47,11 +53,13 @@ export class LoggingMiddleware implements NestMiddleware {
       try {
         const { statusCode } = res;
         const duration = Date.now() - startTime;
-        const statusIcon = statusCode >= 500 ? '❌' : statusCode >= 400 ? '⚠️' : '✅';
+        const statusIcon =
+          statusCode >= 500 ? '❌' : statusCode >= 400 ? '⚠️' : '✅';
 
-        const bodyInfo = sanitizedBody && Object.keys(sanitizedBody).length > 0
-          ? ` | Body: ${JSON.stringify(sanitizedBody)}`
-          : '';
+        const bodyInfo =
+          sanitizedBody && Object.keys(sanitizedBody).length > 0
+            ? ` | Body: ${JSON.stringify(sanitizedBody)}`
+            : '';
 
         const logMsg = `${statusIcon} [${method}] ${originalUrl} -> ${statusCode} (${duration}ms) | IP: ${ip} | UA: ${userAgent.slice(0, 45)}${bodyInfo}`;
 
@@ -70,10 +78,10 @@ export class LoggingMiddleware implements NestMiddleware {
     try {
       next();
     } catch (err: any) {
-      this.logger.error(`Error in middleware chain for [${method}] ${originalUrl}: ${err.message}`);
+      this.logger.error(
+        `Error in middleware chain for [${method}] ${originalUrl}: ${err.message}`,
+      );
       next(err);
     }
   }
 }
-
-

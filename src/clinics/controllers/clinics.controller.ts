@@ -44,15 +44,22 @@ export class ClinicsController {
 
   @Get()
   @Roles(UserRole.SUPER_ADMIN)
-  @ApiOperation({ summary: 'Super Admin: List all platform clinics with stats' })
-  @ApiResponse({ status: 200, description: 'List of clinics with tenant stats.' })
+  @ApiOperation({
+    summary: 'Super Admin: List all platform clinics with stats',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'List of clinics with tenant stats.',
+  })
   findAll(@CurrentUser() user: UserContext) {
     return this.clinicsService.findAll(user);
   }
 
   @Get('platform/summary')
   @Roles(UserRole.SUPER_ADMIN)
-  @ApiOperation({ summary: 'Super Admin: Get global platform overview metrics' })
+  @ApiOperation({
+    summary: 'Super Admin: Get global platform overview metrics',
+  })
   @ApiResponse({ status: 200, description: 'Platform summary metrics.' })
   getPlatformSummary(@CurrentUser() user: UserContext) {
     return this.clinicsService.getPlatformSummary(user);
@@ -72,7 +79,10 @@ export class ClinicsController {
    */
   @Post()
   @Roles(UserRole.SUPER_ADMIN)
-  @ApiOperation({ summary: 'Super Admin: Create a new clinic instance and provision initial Clinic Admin' })
+  @ApiOperation({
+    summary:
+      'Super Admin: Create a new clinic instance and provision initial Clinic Admin',
+  })
   @ApiResponse({ status: 201, description: 'Clinic created.' })
   create(
     @CurrentUser() user: UserContext,

@@ -49,7 +49,11 @@ describe('ConsultationsService (Unit & Clinical Charting Tests)', () => {
   describe('Doctor Consultation Initiation', () => {
     it('should allow only doctor to start consultation and link appointment', async () => {
       const clinicId = 'clinic-1';
-      const doctorContext: any = { id: 'doc-1', role: UserRole.DOCTOR, clinicId };
+      const doctorContext: any = {
+        id: 'doc-1',
+        role: UserRole.DOCTOR,
+        clinicId,
+      };
 
       prisma.patient.findUnique.mockResolvedValue({ id: 'pat-1', clinicId });
       prisma.appointment.findUnique.mockResolvedValue({
@@ -58,7 +62,9 @@ describe('ConsultationsService (Unit & Clinical Charting Tests)', () => {
         doctorId: 'doc-1',
       });
       prisma.appointment.update.mockResolvedValue({});
-      prisma.consultation.create.mockImplementation((args: any) => Promise.resolve({ id: 'cons-1', ...args.data }));
+      prisma.consultation.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'cons-1', ...args.data }),
+      );
 
       const consultation = await service.start(doctorContext, {
         patientId: 'pat-1',
@@ -75,7 +81,11 @@ describe('ConsultationsService (Unit & Clinical Charting Tests)', () => {
 
     it('should reject non-doctor staff from initiating consultation', async () => {
       const clinicId = 'clinic-1';
-      const receptionistContext: any = { id: 'reception-1', role: UserRole.RECEPTIONIST, clinicId };
+      const receptionistContext: any = {
+        id: 'reception-1',
+        role: UserRole.RECEPTIONIST,
+        clinicId,
+      };
 
       prisma.patient.findUnique.mockResolvedValue({ id: 'pat-1', clinicId });
 

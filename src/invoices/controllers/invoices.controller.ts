@@ -51,7 +51,11 @@ export class InvoicesController {
     if (!clinicId) {
       throw new Error('Clinic context is required.');
     }
-    return this.invoicesService.findAll(clinicId, { patientId, status, search });
+    return this.invoicesService.findAll(clinicId, {
+      patientId,
+      status,
+      search,
+    });
   }
 
   @Get(':id')
@@ -82,10 +86,7 @@ export class InvoicesController {
   @RequirePermissions(Permission.PAYMENT_CREATE)
   @ApiOperation({ summary: 'Process invoice refund' })
   @ApiResponse({ status: 200, description: 'Invoice refunded.' })
-  refund(
-    @Param('id') id: string,
-    @CurrentUser() user: UserContext,
-  ) {
+  refund(@Param('id') id: string, @CurrentUser() user: UserContext) {
     const clinicId = user.clinicId;
     if (!clinicId) {
       throw new Error('Clinic context is required.');

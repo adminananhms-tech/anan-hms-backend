@@ -26,13 +26,22 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   async onModuleInit() {
-    const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+    const isServerless =
+      !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
     const redisHost = this.configService.get<string>('REDIS_HOST');
-    const redisPort = Number(this.configService.get<number>('REDIS_PORT')) || 6379;
+    const redisPort =
+      Number(this.configService.get<number>('REDIS_PORT')) || 6379;
 
     // Skip BullMQ worker initialization in serverless environments or if Redis is not explicitly configured
-    if (isServerless || !redisHost || redisHost === 'localhost' || redisHost === '127.0.0.1') {
-      this.logger.log('Serverless / direct mode: BullMQ queue initialized in synchronous fallback mode.');
+    if (
+      isServerless ||
+      !redisHost ||
+      redisHost === 'localhost' ||
+      redisHost === '127.0.0.1'
+    ) {
+      this.logger.log(
+        'Serverless / direct mode: BullMQ queue initialized in synchronous fallback mode.',
+      );
       this.isRedisConnected = false;
       return;
     }
@@ -46,7 +55,9 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
     };
 
     try {
-      this.notificationQueue = new Queue('clinic-notifications', { connection });
+      this.notificationQueue = new Queue('clinic-notifications', {
+        connection,
+      });
       this.notificationQueue.on('error', (err) => {
         this.logger.warn(`Queue error (fallback enabled): ${err.message}`);
       });
@@ -74,9 +85,13 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
       });
 
       this.isRedisConnected = true;
-      this.logger.log(`⚡ BullMQ Notification Worker & Queue initialized on Redis ${redisHost}:${redisPort}`);
+      this.logger.log(
+        `⚡ BullMQ Notification Worker & Queue initialized on Redis ${redisHost}:${redisPort}`,
+      );
     } catch (err: any) {
-      this.logger.warn(`BullMQ Redis connection fallback enabled: ${err.message}`);
+      this.logger.warn(
+        `BullMQ Redis connection fallback enabled: ${err.message}`,
+      );
       this.isRedisConnected = false;
     }
   }
@@ -117,7 +132,9 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
       try {
         return await this.notificationQueue.add(name, data, opts);
       } catch (err) {
-        this.logger.warn(`Failed to push to BullMQ, executing synchronously: ${err}`);
+        this.logger.warn(
+          `Failed to push to BullMQ, executing synchronously: ${err}`,
+        );
       }
     }
     // Direct execution fallback if Redis is busy
@@ -146,7 +163,10 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
     });
 
     for (const appt of upcomingAppointments) {
-      const formattedDate = new Date(appt.appointmentDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const formattedDate = new Date(appt.appointmentDate).toLocaleTimeString(
+        [],
+        { hour: '2-digit', minute: '2-digit' },
+      );
       await this.dispatcher.dispatch({
         clinicId,
         recipientPatientId: appt.patientId,
@@ -225,7 +245,13 @@ export class NotificationQueueService implements OnModuleInit, OnModuleDestroy {
 
     if (this.notificationQueue && this.isRedisConnected) {
       try {
-        const counts = await this.notificationQueue.getJobCounts('waiting', 'active', 'delayed', 'completed', 'failed');
+        const counts = await this.notificationQueue.getJobCounts(
+          'waiting',
+          'active',
+          'delayed',
+          'completed',
+          'failed',
+        );
         waiting = counts.waiting || 0;
         active = counts.active || 0;
         delayed = counts.delayed || 0;

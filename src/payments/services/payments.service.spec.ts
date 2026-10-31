@@ -53,7 +53,9 @@ describe('PaymentsService (Unit & Payment Ledger Tests)', () => {
         status: 'ISSUED',
       });
 
-      prisma.payment.create.mockImplementation((args: any) => Promise.resolve({ id: 'pay-1', ...args.data }));
+      prisma.payment.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'pay-1', ...args.data }),
+      );
       prisma.invoice.update.mockResolvedValue({});
 
       const payment = await service.create(clinicId, invoiceId, {
@@ -87,7 +89,9 @@ describe('PaymentsService (Unit & Payment Ledger Tests)', () => {
         status: 'ISSUED',
       });
 
-      prisma.payment.create.mockImplementation((args: any) => Promise.resolve({ id: 'pay-2', ...args.data }));
+      prisma.payment.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'pay-2', ...args.data }),
+      );
       prisma.invoice.update.mockResolvedValue({});
 
       await service.create(clinicId, invoiceId, {

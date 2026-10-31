@@ -67,9 +67,7 @@ describe('Security Access & Hardening Testing (e2e)', () => {
 
   describe('Authentication & Token Security', () => {
     it('should reject unauthenticated request with 401', async () => {
-      await request(app.getHttpServer())
-        .get('/api/patients')
-        .expect(401);
+      await request(app.getHttpServer()).get('/api/patients').expect(401);
     });
 
     it('should reject request with invalid / forged JWT signature with 401', async () => {
@@ -160,4 +158,3 @@ describe('Security Access & Hardening Testing (e2e)', () => {
     });
   });
 });
-

@@ -5,7 +5,6 @@ import {
   Post,
   Param,
   Body,
-  UseGuards,
   BadRequestException,
 } from '@nestjs/common';
 import {
@@ -38,7 +37,10 @@ export class PermissionsController {
   }
 
   @Get('roles')
-  @RequirePermissions(Permission.ROLES_PERMISSIONS_VIEW, Permission.CLINIC_SETTINGS)
+  @RequirePermissions(
+    Permission.ROLES_PERMISSIONS_VIEW,
+    Permission.CLINIC_SETTINGS,
+  )
   @ApiOperation({ summary: 'Get all role permission mappings for clinic' })
   @ApiResponse({ status: 200, description: 'Role permissions returned.' })
   getAllRolePermissions(@CurrentUser() user: UserContext) {
@@ -49,7 +51,10 @@ export class PermissionsController {
   }
 
   @Get('roles/:role')
-  @RequirePermissions(Permission.ROLES_PERMISSIONS_VIEW, Permission.CLINIC_SETTINGS)
+  @RequirePermissions(
+    Permission.ROLES_PERMISSIONS_VIEW,
+    Permission.CLINIC_SETTINGS,
+  )
   @ApiOperation({ summary: 'Get permissions and scopes for a specific role' })
   @ApiResponse({ status: 200, description: 'Permissions for role returned.' })
   getRolePermissions(
@@ -64,9 +69,17 @@ export class PermissionsController {
   }
 
   @Put('roles/:role')
-  @RequirePermissions(Permission.ROLES_PERMISSIONS_MANAGE, Permission.CLINIC_SETTINGS_UPDATE)
-  @ApiOperation({ summary: 'Update permissions and scopes for a specific role' })
-  @ApiResponse({ status: 200, description: 'Permissions updated successfully.' })
+  @RequirePermissions(
+    Permission.ROLES_PERMISSIONS_MANAGE,
+    Permission.CLINIC_SETTINGS_UPDATE,
+  )
+  @ApiOperation({
+    summary: 'Update permissions and scopes for a specific role',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Permissions updated successfully.',
+  })
   updateRolePermissions(
     @Param('role') role: string,
     @CurrentUser() user: UserContext,
@@ -85,7 +98,10 @@ export class PermissionsController {
   }
 
   @Post('roles/:role/reset')
-  @RequirePermissions(Permission.ROLES_PERMISSIONS_MANAGE, Permission.CLINIC_SETTINGS_UPDATE)
+  @RequirePermissions(
+    Permission.ROLES_PERMISSIONS_MANAGE,
+    Permission.CLINIC_SETTINGS_UPDATE,
+  )
   @ApiOperation({ summary: 'Reset role permissions to system defaults' })
   @ApiResponse({ status: 200, description: 'Permissions restored to default.' })
   resetRolePermissions(

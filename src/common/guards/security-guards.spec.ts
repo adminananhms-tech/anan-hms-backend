@@ -52,7 +52,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
 
   describe('PermissionsGuard (Static Fallback)', () => {
     it('should grant access to SUPER_ADMIN without checking permissions', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.PATIENT_UPDATE]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.PATIENT_UPDATE]);
 
       const context = createMockContext({
         id: 'super-1',
@@ -63,7 +65,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
     });
 
     it('should grant access to CLINIC_ADMIN by default for administrative routes', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.ROLES_PERMISSIONS_MANAGE]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.ROLES_PERMISSIONS_MANAGE]);
 
       const context = createMockContext({
         id: 'admin-1',
@@ -75,7 +79,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
     });
 
     it('should grant access when DOCTOR has default PATIENT_VIEW permission', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.PATIENT_VIEW]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.PATIENT_VIEW]);
 
       const context = createMockContext({
         id: 'doc-1',
@@ -87,7 +93,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
     });
 
     it('should grant access when RECEPTIONIST creates appointment', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.APPOINTMENT_CREATE]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.APPOINTMENT_CREATE]);
 
       const context = createMockContext({
         id: 'rec-1',
@@ -99,7 +107,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
     });
 
     it('should grant access when LAB_STAFF views lab requests', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.LAB_VIEW]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.LAB_VIEW]);
 
       const context = createMockContext({
         id: 'lab-1',
@@ -111,7 +121,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
     });
 
     it('should reject access with ForbiddenException when role lacks permission', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.INVOICE_CREATE]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.INVOICE_CREATE]);
 
       const context = createMockContext({
         id: 'lab-1',
@@ -119,7 +131,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
         clinicId: 'clinic-1',
       });
 
-      expect(() => permissionsGuard.canActivate(context)).toThrow(ForbiddenException);
+      expect(() => permissionsGuard.canActivate(context)).toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should return true if route requires no permissions', () => {
@@ -134,7 +148,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
     });
 
     it('should return false if request has no authenticated user', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.PATIENT_VIEW]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.PATIENT_VIEW]);
 
       const context = createMockContext(null);
 
@@ -144,9 +160,13 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
 
   describe('PermissionsGuard (Dynamic DB Lookup)', () => {
     it('should allow access when permission is dynamically added in database for a role', async () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.INVOICE_CREATE]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.INVOICE_CREATE]);
 
-      (mockPermissionsService.getRolePermissions as jest.Mock).mockResolvedValue({
+      (
+        mockPermissionsService.getRolePermissions as jest.Mock
+      ).mockResolvedValue({
         role: UserRole.DOCTOR,
         permissions: [Permission.PATIENT_VIEW, Permission.INVOICE_CREATE],
         scopes: {},
@@ -161,13 +181,20 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
 
       const result = await dynamicPermissionsGuard.canActivate(context);
       expect(result).toBe(true);
-      expect(mockPermissionsService.getRolePermissions).toHaveBeenCalledWith('clinic-1', UserRole.DOCTOR);
+      expect(mockPermissionsService.getRolePermissions).toHaveBeenCalledWith(
+        'clinic-1',
+        UserRole.DOCTOR,
+      );
     });
 
     it('should block access when a permission was revoked by Clinic Admin in database', async () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([Permission.PATIENT_VIEW]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([Permission.PATIENT_VIEW]);
 
-      (mockPermissionsService.getRolePermissions as jest.Mock).mockResolvedValue({
+      (
+        mockPermissionsService.getRolePermissions as jest.Mock
+      ).mockResolvedValue({
         role: UserRole.DOCTOR,
         permissions: [Permission.CONSULTATION_VIEW], // PATIENT_VIEW revoked
         scopes: {},
@@ -180,7 +207,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
         clinicId: 'clinic-1',
       });
 
-      await expect(dynamicPermissionsGuard.canActivate(context)).rejects.toThrow(ForbiddenException);
+      await expect(
+        dynamicPermissionsGuard.canActivate(context),
+      ).rejects.toThrow(ForbiddenException);
     });
   });
 
@@ -206,7 +235,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
         { clinicId: 'clinic-B' }, // Cross-tenant target
       );
 
-      expect(() => tenantGuard.canActivate(context)).toThrow(ForbiddenException);
+      expect(() => tenantGuard.canActivate(context)).toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should allow SUPER_ADMIN to access any clinic tenant', () => {
@@ -224,7 +255,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
 
   describe('RolesGuard (Role-based access control)', () => {
     it('should allow user with matching role', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([UserRole.DOCTOR, UserRole.CLINIC_ADMIN]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([UserRole.DOCTOR, UserRole.CLINIC_ADMIN]);
 
       const context = createMockContext({
         id: 'doc-1',
@@ -236,7 +269,9 @@ describe('Security Guards (Unit & Security Access Testing)', () => {
     });
 
     it('should reject user with mismatched role', () => {
-      jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue([UserRole.CLINIC_ADMIN]);
+      jest
+        .spyOn(reflector, 'getAllAndOverride')
+        .mockReturnValue([UserRole.CLINIC_ADMIN]);
 
       const context = createMockContext({
         id: 'doc-1',

@@ -70,7 +70,11 @@ describe('RevenueControlService (Unit & Revenue Rule Tests)', () => {
           doctorId: 'doc-1',
           status: 'COMPLETED',
           createdAt: new Date(),
-          patient: { firstName: 'John', lastName: 'Doe', patientCode: 'PAT-1001' },
+          patient: {
+            firstName: 'John',
+            lastName: 'Doe',
+            patientCode: 'PAT-1001',
+          },
           doctor: { doctorProfile: { consultationFee: 120 } },
         },
       ]);
@@ -78,9 +82,13 @@ describe('RevenueControlService (Unit & Revenue Rule Tests)', () => {
       prisma.invoice.findMany.mockResolvedValue([]); // No invoices
       prisma.payment.findMany.mockResolvedValue([]);
       prisma.appointment.findMany.mockResolvedValue([]);
-      prisma.doctorProfile.findMany.mockResolvedValue([{ userId: 'doc-1', consultationFee: 120 }]);
+      prisma.doctorProfile.findMany.mockResolvedValue([
+        { userId: 'doc-1', consultationFee: 120 },
+      ]);
       prisma.revenueIssue.findMany.mockResolvedValue([]);
-      prisma.revenueIssue.create.mockImplementation((args: any) => Promise.resolve({ id: 'issue-1', ...args.data }));
+      prisma.revenueIssue.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'issue-1', ...args.data }),
+      );
 
       const result = await service.runAudit(clinicId);
 
@@ -121,7 +129,9 @@ describe('RevenueControlService (Unit & Revenue Rule Tests)', () => {
       prisma.appointment.findMany.mockResolvedValue([]);
       prisma.doctorProfile.findMany.mockResolvedValue([]);
       prisma.revenueIssue.findMany.mockResolvedValue([]);
-      prisma.revenueIssue.create.mockImplementation((args: any) => Promise.resolve({ id: 'issue-2', ...args.data }));
+      prisma.revenueIssue.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'issue-2', ...args.data }),
+      );
 
       const result = await service.runAudit(clinicId);
 
@@ -158,11 +168,15 @@ describe('RevenueControlService (Unit & Revenue Rule Tests)', () => {
           payments: [{ amount: 50, status: 'COMPLETED' }],
         },
       ]);
-      prisma.payment.findMany.mockResolvedValue([{ invoiceId: 'inv-1', amount: 50, status: 'COMPLETED' }]);
+      prisma.payment.findMany.mockResolvedValue([
+        { invoiceId: 'inv-1', amount: 50, status: 'COMPLETED' },
+      ]);
       prisma.appointment.findMany.mockResolvedValue([]);
       prisma.doctorProfile.findMany.mockResolvedValue([]);
       prisma.revenueIssue.findMany.mockResolvedValue([]);
-      prisma.revenueIssue.create.mockImplementation((args: any) => Promise.resolve({ id: 'issue-3', ...args.data }));
+      prisma.revenueIssue.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'issue-3', ...args.data }),
+      );
 
       const result = await service.runAudit(clinicId);
 
@@ -199,13 +213,19 @@ describe('RevenueControlService (Unit & Revenue Rule Tests)', () => {
           payments: [{ amount: 60, status: 'COMPLETED' }],
         },
       ]);
-      prisma.payment.findMany.mockResolvedValue([{ invoiceId: 'inv-disc', amount: 60, status: 'COMPLETED' }]);
+      prisma.payment.findMany.mockResolvedValue([
+        { invoiceId: 'inv-disc', amount: 60, status: 'COMPLETED' },
+      ]);
       prisma.appointment.findMany.mockResolvedValue([]);
       prisma.doctorProfile.findMany.mockResolvedValue([]);
       prisma.revenueIssue.findMany.mockResolvedValue([]);
-      prisma.revenueIssue.create.mockImplementation((args: any) => Promise.resolve({ id: 'issue-4', ...args.data }));
+      prisma.revenueIssue.create.mockImplementation((args: any) =>
+        Promise.resolve({ id: 'issue-4', ...args.data }),
+      );
 
-      const result = await service.runAudit(clinicId, { discountThresholdPercentage: 30 });
+      const result = await service.runAudit(clinicId, {
+        discountThresholdPercentage: 30,
+      });
 
       expect(prisma.revenueIssue.create).toHaveBeenCalledWith(
         expect.objectContaining({

@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  HttpStatus,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import {
   CreatePatientDto,
@@ -10,7 +6,7 @@ import {
   CreateDocumentDto,
 } from '@clinic-management/validation';
 import { UserContext, UserRole, TimelineEvent } from '@clinic-management/types';
-import { ERROR_CODES, SUCCESS_MESSAGES } from '@clinic-management/config';
+import { ERROR_CODES } from '@clinic-management/config';
 import {
   AppException,
   NotFoundAppException,
@@ -28,7 +24,10 @@ export class PatientsService {
     try {
       const clinicId = user.clinicId;
       if (!clinicId) {
-        throw new BadRequestAppException(ERROR_CODES.BAD_REQUEST, 'Clinic context is required.');
+        throw new BadRequestAppException(
+          ERROR_CODES.BAD_REQUEST,
+          'Clinic context is required.',
+        );
       }
 
       // Generate patient code PAT-XXXX
@@ -63,8 +62,15 @@ export class PatientsService {
       });
     } catch (error) {
       if (error instanceof AppException) throw error;
-      this.logger.error(`Error creating patient: ${error.message}`, error.stack);
-      throw new AppException(ERROR_CODES.INTERNAL_SERVER_ERROR, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      this.logger.error(
+        `Error creating patient: ${error.message}`,
+        error.stack,
+      );
+      throw new AppException(
+        ERROR_CODES.INTERNAL_SERVER_ERROR,
+        error.message,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
@@ -72,7 +78,10 @@ export class PatientsService {
     try {
       const clinicId = user.clinicId;
       if (!clinicId) {
-        throw new BadRequestAppException(ERROR_CODES.BAD_REQUEST, 'Clinic context is required.');
+        throw new BadRequestAppException(
+          ERROR_CODES.BAD_REQUEST,
+          'Clinic context is required.',
+        );
       }
 
       // If search filter is active
@@ -94,8 +103,15 @@ export class PatientsService {
       });
     } catch (error) {
       if (error instanceof AppException) throw error;
-      this.logger.error(`Error fetching patients: ${error.message}`, error.stack);
-      throw new AppException(ERROR_CODES.INTERNAL_SERVER_ERROR, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      this.logger.error(
+        `Error fetching patients: ${error.message}`,
+        error.stack,
+      );
+      throw new AppException(
+        ERROR_CODES.INTERNAL_SERVER_ERROR,
+        error.message,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
@@ -111,7 +127,10 @@ export class PatientsService {
       });
 
       if (!patient) {
-        throw new NotFoundAppException(ERROR_CODES.PATIENT_NOT_FOUND, 'The requested patient record could not be found.');
+        throw new NotFoundAppException(
+          ERROR_CODES.PATIENT_NOT_FOUND,
+          'The requested patient record could not be found.',
+        );
       }
 
       // Enforce Tenant isolation
@@ -128,8 +147,15 @@ export class PatientsService {
       return patient;
     } catch (error) {
       if (error instanceof AppException) throw error;
-      this.logger.error(`Error finding patient [${id}]: ${error.message}`, error.stack);
-      throw new AppException(ERROR_CODES.INTERNAL_SERVER_ERROR, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      this.logger.error(
+        `Error finding patient [${id}]: ${error.message}`,
+        error.stack,
+      );
+      throw new AppException(
+        ERROR_CODES.INTERNAL_SERVER_ERROR,
+        error.message,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
@@ -153,8 +179,15 @@ export class PatientsService {
       });
     } catch (error) {
       if (error instanceof AppException) throw error;
-      this.logger.error(`Error updating patient [${id}]: ${error.message}`, error.stack);
-      throw new AppException(ERROR_CODES.INTERNAL_SERVER_ERROR, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      this.logger.error(
+        `Error updating patient [${id}]: ${error.message}`,
+        error.stack,
+      );
+      throw new AppException(
+        ERROR_CODES.INTERNAL_SERVER_ERROR,
+        error.message,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
@@ -169,8 +202,15 @@ export class PatientsService {
       return { success: true, message: 'Patient record deleted successfully.' };
     } catch (error) {
       if (error instanceof AppException) throw error;
-      this.logger.error(`Error deleting patient [${id}]: ${error.message}`, error.stack);
-      throw new AppException(ERROR_CODES.INTERNAL_SERVER_ERROR, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      this.logger.error(
+        `Error deleting patient [${id}]: ${error.message}`,
+        error.stack,
+      );
+      throw new AppException(
+        ERROR_CODES.INTERNAL_SERVER_ERROR,
+        error.message,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
@@ -222,8 +262,15 @@ export class PatientsService {
       return combined;
     } catch (error) {
       if (error instanceof AppException) throw error;
-      this.logger.error(`Error fetching timeline [${id}]: ${error.message}`, error.stack);
-      throw new AppException(ERROR_CODES.INTERNAL_SERVER_ERROR, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      this.logger.error(
+        `Error fetching timeline [${id}]: ${error.message}`,
+        error.stack,
+      );
+      throw new AppException(
+        ERROR_CODES.INTERNAL_SERVER_ERROR,
+        error.message,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
@@ -244,8 +291,15 @@ export class PatientsService {
       });
     } catch (error) {
       if (error instanceof AppException) throw error;
-      this.logger.error(`Error adding document for patient [${id}]: ${error.message}`, error.stack);
-      throw new AppException(ERROR_CODES.INTERNAL_SERVER_ERROR, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      this.logger.error(
+        `Error adding document for patient [${id}]: ${error.message}`,
+        error.stack,
+      );
+      throw new AppException(
+        ERROR_CODES.INTERNAL_SERVER_ERROR,
+        error.message,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 
@@ -271,8 +325,15 @@ export class PatientsService {
       return { success: true, message: 'Document removed successfully.' };
     } catch (error) {
       if (error instanceof AppException) throw error;
-      this.logger.error(`Error removing document [${docId}]: ${error.message}`, error.stack);
-      throw new AppException(ERROR_CODES.INTERNAL_SERVER_ERROR, error.message, HttpStatus.INTERNAL_SERVER_ERROR);
+      this.logger.error(
+        `Error removing document [${docId}]: ${error.message}`,
+        error.stack,
+      );
+      throw new AppException(
+        ERROR_CODES.INTERNAL_SERVER_ERROR,
+        error.message,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 }

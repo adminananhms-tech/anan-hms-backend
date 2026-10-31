@@ -27,7 +27,9 @@ export class LabsService {
     });
 
     if (existing) {
-      throw new BadRequestException('A test with this name already exists in the catalog.');
+      throw new BadRequestException(
+        'A test with this name already exists in the catalog.',
+      );
     }
 
     return this.prisma.labTest.create({
@@ -63,7 +65,11 @@ export class LabsService {
   }
 
   // Lab Orders Queue
-  async createOrder(clinicId: string, doctorId: string, dto: CreateLabOrderDto) {
+  async createOrder(
+    clinicId: string,
+    doctorId: string,
+    dto: CreateLabOrderDto,
+  ) {
     // Validate patient
     const patient = await this.prisma.patient.findUnique({
       where: { id: dto.patientId },

@@ -31,7 +31,17 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       const resContent = exception.getResponse();
       if (typeof resContent === 'object' && resContent !== null) {
         const anyRes = resContent as any;
-        errorCode = anyRes.errorCode || (status === 404 ? ERROR_CODES.NOT_FOUND : status === 403 ? ERROR_CODES.FORBIDDEN : status === 401 ? ERROR_CODES.UNAUTHORIZED : status === 409 ? ERROR_CODES.CONFLICT : ERROR_CODES.BAD_REQUEST);
+        errorCode =
+          anyRes.errorCode ||
+          (status === 404
+            ? ERROR_CODES.NOT_FOUND
+            : status === 403
+              ? ERROR_CODES.FORBIDDEN
+              : status === 401
+                ? ERROR_CODES.UNAUTHORIZED
+                : status === 409
+                  ? ERROR_CODES.CONFLICT
+                  : ERROR_CODES.BAD_REQUEST);
         message = anyRes.message || exception.message;
         details = anyRes.details;
         errors = Array.isArray(anyRes.message)
@@ -47,14 +57,16 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         case 'P2002': // Unique constraint failed
           status = HttpStatus.CONFLICT;
           errorCode = ERROR_CODES.CONFLICT;
-          message = 'A resource with these unique parameters already exists in the clinic database.';
+          message =
+            'A resource with these unique parameters already exists in the clinic database.';
           const target = (exception.meta?.target as string[]) || [];
           errors = target.map((field) => `${field} must be unique`);
           break;
         case 'P2025': // Record not found
           status = HttpStatus.NOT_FOUND;
           errorCode = ERROR_CODES.NOT_FOUND;
-          message = 'The requested database record does not exist or has been removed.';
+          message =
+            'The requested database record does not exist or has been removed.';
           break;
         case 'P2003': // Foreign key constraint failed
           status = HttpStatus.BAD_REQUEST;
@@ -81,7 +93,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
     // Structured logging with full error trace for Vercel/Cloud log monitors
     try {
-      const isProduction = process.env.NODE_ENV === 'production';
       const logPayload = {
         timestamp: new Date().toISOString(),
         method: request.method,
@@ -96,7 +107,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       if (status >= 500) {
         this.logger.error(
           `💥 [API ERROR 500] ${request.method} ${request.url} | Code: ${errorCode} | Message: ${exception?.message || message} | Details: ${JSON.stringify(logPayload)}`,
-          exception?.stack || (exception instanceof Error ? exception.stack : undefined),
+          exception?.stack ||
+            (exception instanceof Error ? exception.stack : undefined),
         );
       } else {
         this.logger.warn(
@@ -125,7 +137,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         stack: !isProduction && status >= 500 ? exception?.stack : undefined,
       });
     } catch (sendErr: any) {
-      this.logger.error(`Critical: Failed to send error response: ${sendErr.message}`);
+      this.logger.error(
+        `Critical: Failed to send error response: ${sendErr.message}`,
+      );
       response.status(500).json({
         success: false,
         statusCode: 500,

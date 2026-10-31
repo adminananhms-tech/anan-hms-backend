@@ -73,7 +73,10 @@ export class InvoicesService {
     });
   }
 
-  async findAll(clinicId: string, query: { patientId?: string; status?: string; search?: string }) {
+  async findAll(
+    clinicId: string,
+    query: { patientId?: string; status?: string; search?: string },
+  ) {
     const where: any = { clinicId };
     if (query.patientId) {
       where.patientId = query.patientId;
@@ -169,7 +172,9 @@ export class InvoicesService {
   async refund(id: string, clinicId: string) {
     const invoice = await this.findOne(id, clinicId);
     if (invoice.status !== 'PAID' && invoice.status !== 'PARTIALLY_PAID') {
-      throw new BadRequestException('Only paid or partially paid invoices can be refunded.');
+      throw new BadRequestException(
+        'Only paid or partially paid invoices can be refunded.',
+      );
     }
 
     return this.prisma.invoice.update({

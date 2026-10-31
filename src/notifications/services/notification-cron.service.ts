@@ -15,7 +15,9 @@ export class NotificationCronService {
   // 1. Daily 08:00 AM - Batch Appointment Reminders
   @Cron(CronExpression.EVERY_DAY_AT_8AM)
   async triggerDailyAppointmentReminders() {
-    this.logger.log('⏰ [CRON] Triggering scheduled appointment reminders batch for all active clinics...');
+    this.logger.log(
+      '⏰ [CRON] Triggering scheduled appointment reminders batch for all active clinics...',
+    );
     const clinics = await this.prisma.clinic.findMany({ select: { id: true } });
 
     for (const clinic of clinics) {
@@ -29,7 +31,9 @@ export class NotificationCronService {
   // 2. Daily 09:00 AM - Batch Follow-up Reminders
   @Cron(CronExpression.EVERY_DAY_AT_9AM)
   async triggerDailyFollowupReminders() {
-    this.logger.log('⏰ [CRON] Triggering scheduled follow-up checkup reminders...');
+    this.logger.log(
+      '⏰ [CRON] Triggering scheduled follow-up checkup reminders...',
+    );
     const clinics = await this.prisma.clinic.findMany({ select: { id: true } });
 
     for (const clinic of clinics) {
@@ -43,7 +47,9 @@ export class NotificationCronService {
   // 3. Daily 10:00 AM - Outstanding Payment Reminders
   @Cron(CronExpression.EVERY_DAY_AT_10AM)
   async triggerDailyPaymentReminders() {
-    this.logger.log('⏰ [CRON] Triggering scheduled invoice payment reminders...');
+    this.logger.log(
+      '⏰ [CRON] Triggering scheduled invoice payment reminders...',
+    );
     const clinics = await this.prisma.clinic.findMany({ select: { id: true } });
 
     for (const clinic of clinics) {
@@ -55,8 +61,13 @@ export class NotificationCronService {
   }
 
   // Manual Trigger for On-Demand Testing
-  async runManualBatch(clinicId: string, batchType: 'APPOINTMENTS' | 'FOLLOWUPS' | 'PAYMENTS') {
-    this.logger.log(`Manual trigger requested for batch [${batchType}] on clinic ${clinicId}`);
+  async runManualBatch(
+    clinicId: string,
+    batchType: 'APPOINTMENTS' | 'FOLLOWUPS' | 'PAYMENTS',
+  ) {
+    this.logger.log(
+      `Manual trigger requested for batch [${batchType}] on clinic ${clinicId}`,
+    );
 
     if (batchType === 'APPOINTMENTS') {
       return this.queueService.handleAppointmentRemindersBatch(clinicId);

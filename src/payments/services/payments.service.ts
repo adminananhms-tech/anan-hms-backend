@@ -5,7 +5,10 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
-import { CreatePaymentDto, VerifyPaymentDto } from '@clinic-management/validation';
+import {
+  CreatePaymentDto,
+  VerifyPaymentDto,
+} from '@clinic-management/validation';
 import * as crypto from 'crypto';
 
 const WEBHOOK_SECRET = 'mock_secret_webhook_signature_key_902143';
@@ -28,7 +31,9 @@ export class PaymentsService {
     }
 
     if (invoice.status === 'CANCELLED' || invoice.status === 'PAID') {
-      throw new BadRequestException('Cannot record payment against this invoice status.');
+      throw new BadRequestException(
+        'Cannot record payment against this invoice status.',
+      );
     }
 
     const amount = Number(dto.amount) || 0;
@@ -43,7 +48,9 @@ export class PaymentsService {
         amount,
         method: dto.method,
         status: 'COMPLETED',
-        transactionId: dto.transactionId || `TXN-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        transactionId:
+          dto.transactionId ||
+          `TXN-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
       },
     });
 
@@ -108,26 +115,7 @@ export class PaymentsService {
 
     // 3. Process database updates inside transaction context
     return this.prisma.$transaction(async (tx) => {
-      // Find order/invoice
-      const invoice = await tx.invoice.findFirst({
-        where: {
-          outstanding: {
-            gt: 0,
-          },
-          // Just fetch outstanding matching amount or locate invoice from metadata
-          // In real webhook we pass invoiceId or search for session
-        },
-      });
-
-      // Wait, we need to make sure we find the exact invoice. 
-      // The payload will contain orderId, and in a real system we store orderId on the Invoice, or we can look it up.
-      // Let's look up the Invoice by ID first. Wait! Can we pass the invoiceId as part of metadata or query?
-      // Since it's a simulated environment, let's pass a custom metadata object or just let the simulator send the invoiceId,
-      // or we can search for the invoice using the paymentSessionId which we can simulate or pass.
-      // Wait, let's look at the parameters of VerifyPaymentDto:
-      // orderId, paymentSessionId, status, amount, signature.
-      // We can make the paymentSessionId contain the invoiceId! E.g. `session_<invoiceId>_<timestamp>`!
-      // This is a brilliant way to extract the invoiceId securely!
+      // Extract invoiceId from session format: `session_<invoiceId>_<timestamp>`
       const parts = dto.paymentSessionId.split('_');
       const invoiceId = parts[1];
       if (!invoiceId) {
@@ -166,7 +154,8 @@ export class PaymentsService {
       // Update invoice calculations
       const updatedPaid = activeInvoice.paid + dto.amount;
       const updatedOutstanding = Math.max(0, activeInvoice.total - updatedPaid);
-      const updatedStatus = updatedOutstanding === 0 ? 'PAID' : 'PARTIALLY_PAID';
+      const updatedStatus =
+        updatedOutstanding === 0 ? 'PAID' : 'PARTIALLY_PAID';
 
       await tx.invoice.update({
         where: { id: activeInvoice.id },
