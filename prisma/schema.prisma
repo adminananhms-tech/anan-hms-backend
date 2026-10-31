@@ -66,6 +66,7 @@ model Clinic {
   insuranceClaims      InsuranceClaim[]
   otRooms              OtRoom[]
   otBookings           OtBooking[]
+  emergencyEncounters  EmergencyEncounter[]
 
   @@map("clinics")
 }
@@ -121,6 +122,8 @@ model User {
   incomingHandovers   NurseShiftHandover[] @relation("IncomingNurse")
   surgeriesAsLead     OtBooking[]          @relation("LeadSurgeon")
   surgeriesAsAnaesthetist OtBooking[]      @relation("Anaesthetist")
+  emergencyEncountersAsDoctor EmergencyEncounter[] @relation("EmergencyDoctor")
+  emergencyEncountersAsNurse  EmergencyEncounter[] @relation("EmergencyNurse")
 
   @@map("users")
 }
@@ -193,6 +196,7 @@ model Patient {
   pharmacyDispenses PharmacyDispense[]
   insuranceClaims  InsuranceClaim[]
   otBookings       OtBooking[]
+  emergencyEncounters EmergencyEncounter[]
 
   @@unique([clinicId, patientCode])
   @@map("patients")
@@ -981,6 +985,45 @@ model OtChecklist {
 
   @@map("ot_checklists")
 }
+
+// WHY: Immediate intake, Emergency Severity Index (ESI 1 to 5) triage categorization,
+// rapid vital sign logging, and Medico-Legal Case (MLC) police intimation.
+// Business rule: ESI Level 1 (Resuscitation) triggers red-flag crash cart priority;
+// Medico-legal trauma requires police station & constable badge documentation.
+model EmergencyEncounter {
+  id                   String    @id @default(uuid())
+  clinicId             String    @map("clinic_id")
+  encounterNumber      String    @map("encounter_number")
+  patientId            String    @map("patient_id")
+  doctorId             String?   @map("doctor_id")
+  nurseId              String?   @map("nurse_id")
+  bedNumber            String?   @map("bed_number")
+  esiLevel             Int       @default(3) @map("esi_level") // 1: Immediate Resuscitation, 2: Emergent, 3: Urgent, 4: Less Urgent, 5: Non-Urgent
+  chiefComplaint       String    @map("chief_complaint")
+  arrivalMode          String    @default("WALK_IN") @map("arrival_mode") // WALK_IN, AMBULANCE, POLICE, TRANSFER
+  arrivalVitals        Json?     @map("arrival_vitals") // { temperatureF, pulseBpm, bpSystolic, bpDiastolic, spo2, gcs, painScore }
+  isMlc                Boolean   @default(false) @map("is_mlc") // Medico-Legal Case
+  mlcNumber            String?   @map("mlc_number")
+  policeStationName    String?   @map("police_station_name")
+  constableBadgeNumber String?   @map("constable_badge_number")
+  mlcDetails           String?   @map("mlc_details") // Injury marks, weapon used, circumstance
+  disposition          String    @default("UNDER_TREATMENT") // UNDER_TREATMENT, ADMITTED_IPD, TRANSFERRED, DISCHARGED_AMA, DISCHARGED_HOME, DECEASED
+  dispositionNotes     String?   @map("disposition_notes")
+  dispositionTime      DateTime? @map("disposition_time")
+  triageTime           DateTime  @default(now()) @map("triage_time")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  clinic               Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient              Patient   @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor               User?     @relation("EmergencyDoctor", fields: [doctorId], references: [id], onDelete: SetNull)
+  nurse                User?     @relation("EmergencyNurse", fields: [nurseId], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, encounterNumber])
+  @@index([clinicId, esiLevel, disposition])
+  @@map("emergency_encounters")
+}
+
 
 
 

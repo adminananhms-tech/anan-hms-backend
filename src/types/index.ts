@@ -162,6 +162,11 @@ export enum Permission {
   OT_VIEW = 'OT_VIEW',
   OT_SCHEDULE_MANAGE = 'OT_SCHEDULE_MANAGE',
   OT_SURGERY_RECORD = 'OT_SURGERY_RECORD',
+
+  // Emergency & Trauma Care (ESI & MLC)
+  EMERGENCY_VIEW = 'EMERGENCY_VIEW',
+  EMERGENCY_TRIAGE_CREATE = 'EMERGENCY_TRIAGE_CREATE',
+  EMERGENCY_MLC_MANAGE = 'EMERGENCY_MLC_MANAGE',
 }
 
 export type PermissionType = 'MENU' | 'SCREEN' | 'ACTION' | 'DATA_SCOPE';
@@ -784,6 +789,29 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     description: 'Complete WHO Surgical Safety Checklist (Sign-in, Time-out, Sign-out) and record intra-op notes',
     type: 'ACTION',
   },
+
+  // Emergency & Trauma Care (ESI & MLC)
+  {
+    key: Permission.EMERGENCY_VIEW,
+    name: 'View Emergency & Trauma Hub',
+    module: 'Emergency',
+    description: 'Access live emergency triage board, ESI queues, and MLC trauma roster',
+    type: 'MENU',
+  },
+  {
+    key: Permission.EMERGENCY_TRIAGE_CREATE,
+    name: 'Create Emergency Triage & Vitals',
+    module: 'Emergency',
+    description: 'Perform rapid intake (<30s), assess ESI 1-5 triage severity, and log crash vitals',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.EMERGENCY_MLC_MANAGE,
+    name: 'Manage Medico-Legal Cases (MLC)',
+    module: 'Emergency',
+    description: 'Record police station intimation, constable badge, injury descriptions, and legal dispositions',
+    type: 'ACTION',
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -829,6 +857,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.OT_VIEW,
     Permission.OT_SCHEDULE_MANAGE,
     Permission.OT_SURGERY_RECORD,
+    Permission.EMERGENCY_VIEW,
+    Permission.EMERGENCY_TRIAGE_CREATE,
+    Permission.EMERGENCY_MLC_MANAGE,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -868,6 +899,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.INSURANCE_SETTLEMENT,
     Permission.OT_VIEW,
     Permission.OT_SCHEDULE_MANAGE,
+    Permission.EMERGENCY_VIEW,
+    Permission.EMERGENCY_TRIAGE_CREATE,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
