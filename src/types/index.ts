@@ -157,6 +157,11 @@ export enum Permission {
   INSURANCE_VIEW = 'INSURANCE_VIEW',
   INSURANCE_CLAIM_MANAGE = 'INSURANCE_CLAIM_MANAGE',
   INSURANCE_SETTLEMENT = 'INSURANCE_SETTLEMENT',
+
+  // Operation Theatre (OT) & Anaesthesia
+  OT_VIEW = 'OT_VIEW',
+  OT_SCHEDULE_MANAGE = 'OT_SCHEDULE_MANAGE',
+  OT_SURGERY_RECORD = 'OT_SURGERY_RECORD',
 }
 
 export type PermissionType = 'MENU' | 'SCREEN' | 'ACTION' | 'DATA_SCOPE';
@@ -756,6 +761,29 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     description: 'Authorize final approved amounts, log insurer deductions, and finalize patient co-pay split',
     type: 'ACTION',
   },
+
+  // Operation Theatre (OT) & Anaesthesia
+  {
+    key: Permission.OT_VIEW,
+    name: 'View Operation Theatre (OT)',
+    module: 'Operation Theatre',
+    description: 'Access OT calendar, operating room status, and surgery rosters',
+    type: 'MENU',
+  },
+  {
+    key: Permission.OT_SCHEDULE_MANAGE,
+    name: 'Manage OT Schedules & Tables',
+    module: 'Operation Theatre',
+    description: 'Book OT rooms, assign lead surgeons, anaesthetists, and schedule procedure slots',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.OT_SURGERY_RECORD,
+    name: 'Document Surgery & WHO Checklist',
+    module: 'Operation Theatre',
+    description: 'Complete WHO Surgical Safety Checklist (Sign-in, Time-out, Sign-out) and record intra-op notes',
+    type: 'ACTION',
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -798,6 +826,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.NURSE_MAR_VIEW,
     Permission.NURSE_MAR_ADMINISTER,
     Permission.NURSE_HANDOVER,
+    Permission.OT_VIEW,
+    Permission.OT_SCHEDULE_MANAGE,
+    Permission.OT_SURGERY_RECORD,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -835,6 +866,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.INSURANCE_VIEW,
     Permission.INSURANCE_CLAIM_MANAGE,
     Permission.INSURANCE_SETTLEMENT,
+    Permission.OT_VIEW,
+    Permission.OT_SCHEDULE_MANAGE,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,

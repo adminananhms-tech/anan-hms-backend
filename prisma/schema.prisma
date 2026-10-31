@@ -64,6 +64,8 @@ model Clinic {
   nurseShiftHandovers  NurseShiftHandover[]
   insuranceProviders   InsuranceProvider[]
   insuranceClaims      InsuranceClaim[]
+  otRooms              OtRoom[]
+  otBookings           OtBooking[]
 
   @@map("clinics")
 }
@@ -117,6 +119,8 @@ model User {
   administeredDoses   MedicationSchedule[] @relation("AdministeredByNurse")
   outgoingHandovers   NurseShiftHandover[] @relation("OutgoingNurse")
   incomingHandovers   NurseShiftHandover[] @relation("IncomingNurse")
+  surgeriesAsLead     OtBooking[]          @relation("LeadSurgeon")
+  surgeriesAsAnaesthetist OtBooking[]      @relation("Anaesthetist")
 
   @@map("users")
 }
@@ -188,6 +192,7 @@ model Patient {
   notifications    Notification[]
   pharmacyDispenses PharmacyDispense[]
   insuranceClaims  InsuranceClaim[]
+  otBookings       OtBooking[]
 
   @@unique([clinicId, patientCode])
   @@map("patients")
@@ -513,6 +518,7 @@ model Admission {
   dischargeSummary  DischargeSummary?
   medicationSchedules MedicationSchedule[]
   insuranceClaims     InsuranceClaim[]
+  otBookings          OtBooking[]
 
   @@unique([clinicId, admissionNumber])
   @@map("admissions")
@@ -900,6 +906,82 @@ model InsuranceClaim {
   @@unique([clinicId, claimNumber])
   @@map("insurance_claims")
 }
+
+// WHY: Operation Theatre physical suite directory (e.g. Major OT 1, Cardiac OT, Laparoscopy Suite)
+// Business rule: Enforces OT room capabilities and prevents scheduling clashes on the same table.
+model OtRoom {
+  id             String      @id @default(uuid())
+  clinicId       String      @map("clinic_id")
+  name           String
+  roomType       String      @default("MAJOR") @map("room_type") // MAJOR, MINOR, CARDIAC, ORTHO, OPHTHALMIC
+  hasVentilator  Boolean     @default(true) @map("has_ventilator")
+  hasCArm        Boolean     @default(false) @map("has_c_arm")
+  isActive       Boolean     @default(true) @map("is_active")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  clinic         Clinic      @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  bookings       OtBooking[]
+
+  @@unique([clinicId, name])
+  @@map("ot_rooms")
+}
+
+// WHY: Surgical appointment booking, scheduling lead surgeon, anaesthetist, procedure timings,
+// and recovery progression.
+// Business rule: Prevents double-booking of surgical suites or lead surgeons across overlapping time slots.
+model OtBooking {
+  id               String       @id @default(uuid())
+  clinicId         String       @map("clinic_id")
+  bookingNumber    String       @map("booking_number")
+  otRoomId         String       @map("ot_room_id")
+  patientId        String       @map("patient_id")
+  admissionId      String?      @map("admission_id")
+  leadSurgeonId    String       @map("lead_surgeon_id")
+  anaesthetistId   String?      @map("anaesthetist_id")
+  procedureName    String       @map("procedure_name")
+  surgeryType      String       @default("ELECTIVE") @map("surgery_type") // ELECTIVE, EMERGENCY
+  scheduledDate    DateTime     @map("scheduled_date")
+  startTime        String       @map("start_time") // "09:00"
+  endTime          String       @map("end_time") // "11:30"
+  status           String       @default("SCHEDULED") // SCHEDULED, IN_SURGERY, RECOVERY, COMPLETED, CANCELLED
+  anaesthesiaType  String?      @default("GENERAL") @map("anaesthesia_type") // GENERAL, SPINAL, EPIDURAL, LOCAL, SEDATION
+  preOpNotes       String?      @map("pre_op_notes")
+  postOpNotes      String?      @map("post_op_notes")
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  clinic           Clinic       @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  otRoom           OtRoom       @relation(fields: [otRoomId], references: [id], onDelete: Restrict)
+  patient          Patient      @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  admission        Admission?   @relation(fields: [admissionId], references: [id], onDelete: SetNull)
+  leadSurgeon      User         @relation("LeadSurgeon", fields: [leadSurgeonId], references: [id], onDelete: Restrict)
+  anaesthetist     User?        @relation("Anaesthetist", fields: [anaesthetistId], references: [id], onDelete: SetNull)
+  checklist        OtChecklist?
+
+  @@unique([clinicId, bookingNumber])
+  @@map("ot_bookings")
+}
+
+// WHY: WHO 3-stage Surgical Safety Checklist (Sign-in, Time-out, Sign-out)
+// Business rule: NABH and JCI accreditation mandate digital verification before incision.
+model OtChecklist {
+  id                String    @id @default(uuid())
+  bookingId         String    @unique @map("booking_id")
+  signInCompleted   Boolean   @default(false) @map("sign_in_completed")
+  timeOutCompleted  Boolean   @default(false) @map("time_out_completed")
+  signOutCompleted  Boolean   @default(false) @map("sign_out_completed")
+  notes             String?
+  verifiedBy        String?   @map("verified_by")
+  verifiedAt        DateTime? @map("verified_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  booking           OtBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@map("ot_checklists")
+}
+
 
 
 

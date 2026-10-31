@@ -23,6 +23,7 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { PharmacyModule } from './pharmacy/pharmacy.module';
 import { NursingModule } from './nursing/nursing.module';
 import { InsuranceModule } from './insurance/insurance.module';
+import { OtModule } from './ot/ot.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
@@ -68,6 +69,7 @@ import { LoggingMiddleware } from './common/middleware/logging.middleware';
     PharmacyModule,
     NursingModule,
     InsuranceModule,
+    OtModule,
   ],
   controllers: [AppController],
   providers: [
