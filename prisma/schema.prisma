@@ -56,6 +56,10 @@ model Clinic {
   auditLogs            AuditLog[]
   rolePermissions      ClinicRolePermission[]
   tags                 Tag[]
+  pharmacySuppliers    PharmacySupplier[]
+  pharmacyItems        PharmacyItem[]
+  pharmacyBatches      PharmacyBatch[]
+  pharmacyDispenses    PharmacyDispense[]
 
   @@map("clinics")
 }
@@ -105,6 +109,7 @@ model User {
   notifications       Notification[]
   auditLogs           AuditLog[]
   tags                UserTag[]
+  dispensedMedicines  PharmacyDispense[]  @relation("DispensedByUser")
 
   @@map("users")
 }
@@ -174,6 +179,7 @@ model Patient {
   admissions       Admission[]
   revenueIssues    RevenueIssue[]
   notifications    Notification[]
+  pharmacyDispenses PharmacyDispense[]
 
   @@unique([clinicId, patientCode])
   @@map("patients")
@@ -643,6 +649,133 @@ model UserTag {
   @@unique([userId, tagId])
   @@map("user_tags")
 }
+
+// ==========================================
+// HOSPITAL PHARMACY & INVENTORY MANAGEMENT
+// ==========================================
+
+// WHY: Master supplier directory for pharmaceutical vendors, wholesalers, and manufacturers.
+// Business rule: Clinics track Drug License (DL) numbers and GSTIN for regulatory procurement compliance.
+model PharmacySupplier {
+  id          String   @id @default(uuid())
+  clinicId    String   @map("clinic_id")
+  name        String
+  contactName String?  @map("contact_name")
+  dlNumber    String?  @map("dl_number") // Drug License Number
+  gstin       String?
+  phone       String
+  email       String?
+  address     String?
+  creditDays  Int      @default(30) @map("credit_days")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  clinic      Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  batches     PharmacyBatch[]
+
+  @@unique([clinicId, name])
+  @@map("pharmacy_suppliers")
+}
+
+// WHY: Core formulary catalog for medicines, injectables, ointments, and medical consumables.
+// Business rule: Tracks schedule types (Schedule H, H1, X, Narcotics) to enforce prescription mandates.
+model PharmacyItem {
+  id             String   @id @default(uuid())
+  clinicId       String   @map("clinic_id")
+  name           String
+  genericName    String   @map("generic_name")
+  category       String   @default("TABLET") // TABLET, CAPSULE, SYRUP, INJECTION, OINTMENT, CONSUMABLE, IV_FLUID
+  hsnCode        String?  @map("hsn_code")
+  scheduleType   String?  @default("NORMAL") @map("schedule_type") // NORMAL, SCHEDULE_H, SCHEDULE_H1, SCHEDULE_X, NARCOTIC
+  unit           String   @default("STRIP") // STRIP, VIAL, BOTTLE, PIECE, TUBE
+  unitsPerPack   Int      @default(1) @map("units_per_pack")
+  reorderLevel   Int      @default(20) @map("reorder_level")
+  taxRatePercent Float    @default(0) @map("tax_rate_percent")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  clinic         Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  batches        PharmacyBatch[]
+  dispenseItems  PharmacyDispenseItem[]
+
+  @@unique([clinicId, name])
+  @@map("pharmacy_items")
+}
+
+// WHY: Distinct physical batch tracking with strict expiry dates and purchase/MRP price points.
+// Business rule: Enforces FEFO (First-Expiry, First-Out) dispensing to prevent dispensing expired stock.
+model PharmacyBatch {
+  id             String    @id @default(uuid())
+  clinicId       String    @map("clinic_id")
+  itemId         String    @map("item_id")
+  supplierId     String?   @map("supplier_id")
+  batchNumber    String    @map("batch_number")
+  expiryDate     DateTime  @map("expiry_date")
+  purchaseRate   Float     @map("purchase_rate")
+  mrp            Float
+  salePrice      Float     @map("sale_price")
+  currentStock   Int       @default(0) @map("current_stock")
+  barcode        String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  clinic         Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  item           PharmacyItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  supplier       PharmacySupplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  dispenseItems  PharmacyDispenseItem[]
+
+  @@unique([clinicId, itemId, batchNumber])
+  @@map("pharmacy_batches")
+}
+
+// WHY: Records pharmacy sales/dispensations against doctor consultations, inpatient beds, or retail walk-ins.
+// Business rule: Cannot dispense expired batches; deducting stock is atomic within a database transaction.
+model PharmacyDispense {
+  id             String   @id @default(uuid())
+  clinicId       String   @map("clinic_id")
+  dispenseNumber String   @map("dispense_number")
+  patientId      String?  @map("patient_id")
+  consultationId String?  @map("consultation_id")
+  admissionId    String?  @map("admission_id")
+  dispensedById  String   @map("dispensed_by_id")
+  totalAmount    Float    @map("total_amount")
+  discountAmount Float    @default(0) @map("discount_amount")
+  netAmount      Float    @map("net_amount")
+  status         String   @default("DISPENSED") // DRAFT, DISPENSED, RETURNED, CANCELLED
+  invoiceId      String?  @map("invoice_id")
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  clinic         Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient        Patient? @relation(fields: [patientId], references: [id], onDelete: SetNull)
+  dispensedByUser User    @relation("DispensedByUser", fields: [dispensedById], references: [id], onDelete: Restrict)
+  items          PharmacyDispenseItem[]
+
+  @@unique([clinicId, dispenseNumber])
+  @@map("pharmacy_dispenses")
+}
+
+// WHY: Line item detail of individual medicines, quantities, batch allocations, and unit prices for a dispense.
+model PharmacyDispenseItem {
+  id         String   @id @default(uuid())
+  dispenseId String   @map("dispense_id")
+  itemId     String   @map("item_id")
+  batchId    String   @map("batch_id")
+  quantity   Int
+  unitPrice  Float    @map("unit_price")
+  taxPercent Float    @default(0) @map("tax_percent")
+  totalPrice Float    @map("total_price")
+
+  dispense   PharmacyDispense @relation(fields: [dispenseId], references: [id], onDelete: Cascade)
+  item       PharmacyItem     @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  batch      PharmacyBatch    @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@map("pharmacy_dispense_items")
+}
+
 
 
 

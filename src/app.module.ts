@@ -20,6 +20,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { ReportsModule } from './reports/reports.module';
 import { AuditLogsModule } from './audit-logs/audit-logs.module';
 import { PermissionsModule } from './permissions/permissions.module';
+import { PharmacyModule } from './pharmacy/pharmacy.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
@@ -62,6 +63,7 @@ import { LoggingMiddleware } from './common/middleware/logging.middleware';
     ReportsModule,
     AuditLogsModule,
     PermissionsModule,
+    PharmacyModule,
   ],
   controllers: [AppController],
   providers: [

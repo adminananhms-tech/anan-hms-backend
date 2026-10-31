@@ -141,6 +141,12 @@ export enum Permission {
 
   // Patient Portal
   PORTAL_ACCESS_MANAGE = 'PORTAL_ACCESS_MANAGE',
+
+  // Hospital Pharmacy & Stock
+  PHARMACY_VIEW = 'PHARMACY_VIEW',
+  PHARMACY_INVENTORY_MANAGE = 'PHARMACY_INVENTORY_MANAGE',
+  PHARMACY_DISPENSE = 'PHARMACY_DISPENSE',
+  PHARMACY_PURCHASE_ORDER = 'PHARMACY_PURCHASE_ORDER',
 }
 
 export type PermissionType = 'MENU' | 'SCREEN' | 'ACTION' | 'DATA_SCOPE';
@@ -664,6 +670,36 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     description: 'Terminate sessions and configure auth rules',
     type: 'ACTION',
   },
+
+  // Hospital Pharmacy & Stock
+  {
+    key: Permission.PHARMACY_VIEW,
+    name: 'View Pharmacy & Formulary',
+    module: 'Pharmacy',
+    description: 'View medicine catalog, batch stock, and dispense history',
+    type: 'MENU',
+  },
+  {
+    key: Permission.PHARMACY_INVENTORY_MANAGE,
+    name: 'Manage Pharmacy Inventory',
+    module: 'Pharmacy',
+    description: 'Add new items, stock batches, and update prices',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PHARMACY_DISPENSE,
+    name: 'Dispense Medications',
+    module: 'Pharmacy',
+    description: 'Dispense medicines against prescriptions with FEFO stock deduction',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.PHARMACY_PURCHASE_ORDER,
+    name: 'Manage Pharmacy Suppliers & POs',
+    module: 'Pharmacy',
+    description: 'Create purchase orders, manage vendors, and log inward stock (GRN)',
+    type: 'ACTION',
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -702,6 +738,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.IPD_DAILY_LOG,
     Permission.IPD_DISCHARGE,
     Permission.NOTIFICATION_VIEW,
+    Permission.PHARMACY_VIEW,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -732,6 +769,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.IPD_ADMIT,
     Permission.IPD_BED_ASSIGN,
     Permission.NOTIFICATION_VIEW,
+    Permission.PHARMACY_VIEW,
+    Permission.PHARMACY_DISPENSE,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
