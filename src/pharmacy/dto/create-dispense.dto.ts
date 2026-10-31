@@ -69,3 +69,4 @@ export class CreateDispenseDto {
   @IsOptional()
   notes?: string;
 }
+

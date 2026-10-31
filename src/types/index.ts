@@ -147,6 +147,11 @@ export enum Permission {
   PHARMACY_INVENTORY_MANAGE = 'PHARMACY_INVENTORY_MANAGE',
   PHARMACY_DISPENSE = 'PHARMACY_DISPENSE',
   PHARMACY_PURCHASE_ORDER = 'PHARMACY_PURCHASE_ORDER',
+
+  // Nursing Station & MAR
+  NURSE_MAR_VIEW = 'NURSE_MAR_VIEW',
+  NURSE_MAR_ADMINISTER = 'NURSE_MAR_ADMINISTER',
+  NURSE_HANDOVER = 'NURSE_HANDOVER',
 }
 
 export type PermissionType = 'MENU' | 'SCREEN' | 'ACTION' | 'DATA_SCOPE';
@@ -700,6 +705,29 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     description: 'Create purchase orders, manage vendors, and log inward stock (GRN)',
     type: 'ACTION',
   },
+
+  // Nursing Station & MAR
+  {
+    key: Permission.NURSE_MAR_VIEW,
+    name: 'View Nursing MAR & Vitals',
+    module: 'Nursing',
+    description: 'Access patient medication schedules, TPR vitals curves, and ward shift rosters',
+    type: 'MENU',
+  },
+  {
+    key: Permission.NURSE_MAR_ADMINISTER,
+    name: 'Administer Scheduled Medication',
+    module: 'Nursing',
+    description: 'Sign off medication doses as administered, held, or refused with clinical remarks',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.NURSE_HANDOVER,
+    name: 'Nurse Shift Handover',
+    module: 'Nursing',
+    description: 'Submit and acknowledge structured SBAR ward shift handover notes',
+    type: 'ACTION',
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -739,6 +767,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.IPD_DISCHARGE,
     Permission.NOTIFICATION_VIEW,
     Permission.PHARMACY_VIEW,
+    Permission.NURSE_MAR_VIEW,
+    Permission.NURSE_MAR_ADMINISTER,
+    Permission.NURSE_HANDOVER,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -771,6 +802,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.NOTIFICATION_VIEW,
     Permission.PHARMACY_VIEW,
     Permission.PHARMACY_DISPENSE,
+    Permission.NURSE_MAR_VIEW,
+    Permission.NURSE_HANDOVER,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,

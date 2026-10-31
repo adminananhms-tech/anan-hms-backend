@@ -58,3 +58,4 @@ export class CreatePharmacyItemDto {
   @IsOptional()
   taxRatePercent?: number = 0;
 }
+

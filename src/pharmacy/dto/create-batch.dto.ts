@@ -55,3 +55,4 @@ export class CreateBatchDto {
   @IsOptional()
   barcode?: string;
 }
+

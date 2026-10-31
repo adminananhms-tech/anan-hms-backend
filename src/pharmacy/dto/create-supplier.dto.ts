@@ -52,3 +52,4 @@ export class CreateSupplierDto {
   @IsOptional()
   creditDays?: number = 30;
 }
+
