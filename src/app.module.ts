@@ -25,6 +25,7 @@ import { NursingModule } from './nursing/nursing.module';
 import { InsuranceModule } from './insurance/insurance.module';
 import { OtModule } from './ot/ot.module';
 import { EmergencyModule } from './emergency/emergency.module';
+import { AbdmModule } from './abdm/abdm.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
@@ -72,6 +73,7 @@ import { LoggingMiddleware } from './common/middleware/logging.middleware';
     InsuranceModule,
     OtModule,
     EmergencyModule,
+    AbdmModule,
   ],
   controllers: [AppController],
   providers: [

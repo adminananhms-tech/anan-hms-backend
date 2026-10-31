@@ -167,6 +167,11 @@ export enum Permission {
   EMERGENCY_VIEW = 'EMERGENCY_VIEW',
   EMERGENCY_TRIAGE_CREATE = 'EMERGENCY_TRIAGE_CREATE',
   EMERGENCY_MLC_MANAGE = 'EMERGENCY_MLC_MANAGE',
+
+  // ABDM (Ayushman Bharat Digital Mission) & HL7 FHIR Interoperability
+  ABDM_PROFILE_VIEW = 'ABDM_PROFILE_VIEW',
+  ABDM_LINK_MANAGE = 'ABDM_LINK_MANAGE',
+  FHIR_BUNDLE_EXPORT = 'FHIR_BUNDLE_EXPORT',
 }
 
 export type PermissionType = 'MENU' | 'SCREEN' | 'ACTION' | 'DATA_SCOPE';
@@ -812,6 +817,29 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     description: 'Record police station intimation, constable badge, injury descriptions, and legal dispositions',
     type: 'ACTION',
   },
+
+  // ABDM & HL7 FHIR Interoperability Gateway
+  {
+    key: Permission.ABDM_PROFILE_VIEW,
+    name: 'View ABDM Profiles & Records',
+    module: 'ABDM & FHIR Gateway',
+    description: 'Access patient ABHA health identifiers, KYC status, and linked records',
+    type: 'MENU',
+  },
+  {
+    key: Permission.ABDM_LINK_MANAGE,
+    name: 'Generate / Link ABHA & Consent',
+    module: 'ABDM & FHIR Gateway',
+    description: 'Enroll citizens, generate 14-digit ABHA ID, verify OTP, and manage patient consent',
+    type: 'ACTION',
+  },
+  {
+    key: Permission.FHIR_BUNDLE_EXPORT,
+    name: 'Generate & Export HL7 FHIR Bundles',
+    module: 'ABDM & FHIR Gateway',
+    description: 'Convert clinical consultations, prescriptions, and summaries into compliant HL7 FHIR R4 JSON bundles',
+    type: 'ACTION',
+  },
 ];
 
 export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -860,6 +888,9 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.EMERGENCY_VIEW,
     Permission.EMERGENCY_TRIAGE_CREATE,
     Permission.EMERGENCY_MLC_MANAGE,
+    Permission.ABDM_PROFILE_VIEW,
+    Permission.ABDM_LINK_MANAGE,
+    Permission.FHIR_BUNDLE_EXPORT,
   ],
   [UserRole.RECEPTIONIST]: [
     Permission.DASHBOARD_VIEW,
@@ -901,6 +932,8 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.OT_SCHEDULE_MANAGE,
     Permission.EMERGENCY_VIEW,
     Permission.EMERGENCY_TRIAGE_CREATE,
+    Permission.ABDM_PROFILE_VIEW,
+    Permission.ABDM_LINK_MANAGE,
   ],
   [UserRole.LAB_STAFF]: [
     Permission.DASHBOARD_VIEW,
@@ -925,6 +958,7 @@ export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.PAYMENT_VIEW,
     Permission.FOLLOWUP_VIEW,
     Permission.IPD_VIEW,
+    Permission.ABDM_PROFILE_VIEW,
   ],
 };
 

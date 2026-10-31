@@ -67,6 +67,8 @@ model Clinic {
   otRooms              OtRoom[]
   otBookings           OtBooking[]
   emergencyEncounters  EmergencyEncounter[]
+  abhaProfiles         AbhaProfile[]
+  fhirBundles          FhirBundle[]
 
   @@map("clinics")
 }
@@ -197,6 +199,8 @@ model Patient {
   insuranceClaims  InsuranceClaim[]
   otBookings       OtBooking[]
   emergencyEncounters EmergencyEncounter[]
+  abhaProfile      AbhaProfile?
+  fhirBundles      FhirBundle[]
 
   @@unique([clinicId, patientCode])
   @@map("patients")
@@ -1022,6 +1026,61 @@ model EmergencyEncounter {
   @@unique([clinicId, encounterNumber])
   @@index([clinicId, esiLevel, disposition])
   @@map("emergency_encounters")
+}
+
+// -------------------------------------------------------------
+// ABDM (Ayushman Bharat Digital Mission) & HL7 FHIR Gateway
+// -------------------------------------------------------------
+
+// Why: Enables national healthcare interoperability, longitudinal electronic health
+// records (EHR), and patient-mediated consent flows mandated by ABDM Milestones (M1, M2, M3).
+// Business rule: Every citizen is assigned a 14-digit ABHA ID and a personal ABHA address
+// (@abdm). Health Information Provider (HIP) and Health Information User (HIU) require
+// explicit consent tokens before record discovery and push.
+model AbhaProfile {
+  id                 String   @id @default(uuid())
+  clinicId           String   @map("clinic_id")
+  patientId          String   @unique @map("patient_id")
+  abhaNumber         String?  @map("abha_number") // 14-digit e.g., "14-8921-3456-7890"
+  abhaAddress        String?  @map("abha_address") // e.g., "rahul.sharma@abdm"
+  healthIdNumber     String?  @map("health_id_number")
+  kycVerified        Boolean  @default(false) @map("kyc_verified")
+  verificationMethod String?  @default("AADHAAR_OTP") @map("verification_method") // AADHAAR_OTP, MOBILE_OTP, DEMOGRAPHICS
+  consentStatus      String   @default("GRANTED") @map("consent_status") // GRANTED, REVOKED, EXPIRED, REQUESTED
+  linkToken          String?  @map("link_token")
+  hipId              String?  @map("hip_id")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  clinic             Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient            Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, abhaNumber])
+  @@index([clinicId, abhaAddress])
+  @@map("abha_profiles")
+}
+
+// Why: Stores HL7 FHIR R4 standardized JSON bundles for OPD consultations, IPD discharge
+// summaries, diagnostic reports, and e-prescriptions.
+// Business rule: Standard HL7 FHIR R4 resource bundles must be compliant with NRCeS (National
+// Resource Center for EHR Standards) profiles to enable inter-hospital data exchange.
+model FhirBundle {
+  id           String   @id @default(uuid())
+  clinicId     String   @map("clinic_id")
+  patientId    String   @map("patient_id")
+  bundleType   String   @default("OPD_CONSULT") @map("bundle_type") // OPD_CONSULT, DISCHARGE_SUMMARY, LAB_REPORT, PRESCRIPTION
+  fhirVersion  String   @default("R4") @map("fhir_version")
+  bundleJson   Json     @map("bundle_json") // HL7 FHIR R4 Bundle with Composition, Patient, Encounter, Condition, etc.
+  status       String   @default("PUBLISHED") // DRAFT, PUBLISHED, REVOKED
+  exportUrl    String?  @map("export_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  clinic       Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  patient      Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([clinicId, patientId, bundleType])
+  @@map("fhir_bundles")
 }
 
 
