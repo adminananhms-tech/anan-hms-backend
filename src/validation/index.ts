@@ -9,6 +9,7 @@ import {
   IsNumber,
   IsEnum,
   IsArray,
+  Matches,
 } from 'class-validator';
 import { UserRole, VisitType, VisitReasonCode } from '../types';
 
@@ -44,6 +45,25 @@ export class RegisterClinicDto {
   @IsString()
   @IsNotEmpty({ message: 'Last name is required' })
   lastName!: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-zA-Z0-9._-]+$/, {
+    message: 'Username may only contain letters, numbers, periods, dashes, and underscores',
+  })
+  username?: string;
+
+  @IsOptional()
+  @IsString()
+  dateOfBirth?: string;
+
+  @IsOptional()
+  @IsNumber()
+  age?: number;
+
+  @IsOptional()
+  @IsString()
+  gender?: string;
 }
 
 export class RefreshTokenDto {
@@ -180,6 +200,25 @@ export class CreateUserDto {
   @IsNotEmpty({ message: 'Last name is required' })
   lastName!: string;
 
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-zA-Z0-9._-]+$/, {
+    message: 'Username may only contain letters, numbers, periods, dashes, and underscores',
+  })
+  username?: string;
+
+  @IsOptional()
+  @IsString()
+  dateOfBirth?: string;
+
+  @IsOptional()
+  @IsNumber()
+  age?: number;
+
+  @IsOptional()
+  @IsString()
+  gender?: string;
+
   @IsEnum(UserRole, { message: 'Invalid user role' })
   @IsNotEmpty({ message: 'Role is required' })
   role!: UserRole;
@@ -225,6 +264,25 @@ export class CreateUserDto {
 // WHY: Structured payload for administrative user modification.
 // Enforces that only permitted fields can be modified.
 export class UpdateUserDto {
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-zA-Z0-9._-]+$/, {
+    message: 'Username may only contain letters, numbers, periods, dashes, and underscores',
+  })
+  username?: string;
+
+  @IsOptional()
+  @IsString()
+  dateOfBirth?: string;
+
+  @IsOptional()
+  @IsNumber()
+  age?: number;
+
+  @IsOptional()
+  @IsString()
+  gender?: string;
+
   @IsOptional()
   @IsString()
   firstName?: string;
@@ -313,6 +371,25 @@ export class AcceptInviteDto {
   @IsString()
   @IsNotEmpty({ message: 'Last name is required' })
   lastName!: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-zA-Z0-9._-]+$/, {
+    message: 'Username may only contain letters, numbers, periods, dashes, and underscores',
+  })
+  username?: string;
+
+  @IsOptional()
+  @IsString()
+  dateOfBirth?: string;
+
+  @IsOptional()
+  @IsNumber()
+  age?: number;
+
+  @IsOptional()
+  @IsString()
+  gender?: string;
 }
 
 export class UpdateDoctorProfileDto {

@@ -61,3 +61,4 @@ export class CreateAbhaDto {
   @IsOptional()
   verificationMethod?: AbhaVerificationMethod = AbhaVerificationMethod.AADHAAR_OTP;
 }
+

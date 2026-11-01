@@ -303,9 +303,13 @@ export class UsersService {
           select: {
             id: true,
             email: true,
+            username: true,
             firstName: true,
             lastName: true,
             phone: true,
+            dateOfBirth: true,
+            age: true,
+            gender: true,
             avatarUrl: true,
             isActive: true,
             createdAt: true,
@@ -333,6 +337,7 @@ export class UsersService {
           const match =
             u.firstName?.toLowerCase().includes(s) ||
             u.lastName?.toLowerCase().includes(s) ||
+            u.username?.toLowerCase().includes(s) ||
             u.email?.toLowerCase().includes(s) ||
             u.phone?.toLowerCase().includes(s);
           if (!match) return null;
@@ -362,9 +367,13 @@ export class UsersService {
         return {
           id: u.id,
           email: u.email,
+          username: u.username,
           firstName: u.firstName,
           lastName: u.lastName,
           phone: u.phone,
+          dateOfBirth: u.dateOfBirth,
+          age: u.age,
+          gender: u.gender,
           avatarUrl: u.avatarUrl,
           isActive: u.isActive,
           role: cu.role,
@@ -438,9 +447,13 @@ export class UsersService {
     return {
       id: user.id,
       email: user.email,
+      username: user.username,
       firstName: user.firstName,
       lastName: user.lastName,
       phone: user.phone,
+      dateOfBirth: user.dateOfBirth,
+      age: user.age,
+      gender: user.gender,
       avatarUrl: user.avatarUrl,
       isActive: user.isActive,
       role: (primaryClinic?.role as unknown as UserRole) || UserRole.PATIENT,
@@ -510,6 +523,33 @@ export class UsersService {
       );
     }
 
+    if (dto.username) {
+      const cleanUsername = dto.username.trim().toLowerCase();
+      const existingByUsername = await this.prisma.user.findFirst({
+        where: { username: { equals: cleanUsername, mode: 'insensitive' } },
+      });
+      if (existingByUsername) {
+        throw new ConflictException(
+          `The username "${dto.username}" is already taken. Please choose another.`,
+        );
+      }
+    }
+
+    // Business rule: Normalize and cross-calculate Date of Birth and Age
+    let calculatedAge =
+      dto.age !== undefined && dto.age !== null ? Number(dto.age) : undefined;
+    let parsedDob: Date | undefined = undefined;
+    if (dto.dateOfBirth) {
+      parsedDob = new Date(dto.dateOfBirth);
+      if (calculatedAge === undefined && !isNaN(parsedDob.getTime())) {
+        const diffMs = Date.now() - parsedDob.getTime();
+        calculatedAge = Math.floor(diffMs / (1000 * 60 * 60 * 24 * 365.25));
+      }
+    } else if (calculatedAge !== undefined && calculatedAge >= 0) {
+      const approxYear = new Date().getFullYear() - calculatedAge;
+      parsedDob = new Date(`${approxYear}-01-01T00:00:00.000Z`);
+    }
+
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.password, salt);
 
@@ -529,10 +569,14 @@ export class UsersService {
       const newUser = await tx.user.create({
         data: {
           email: dto.email,
+          username: dto.username ? dto.username.trim() : null,
           passwordHash,
           firstName: dto.firstName,
           lastName: dto.lastName,
           phone: dto.phone || null,
+          dateOfBirth: parsedDob || null,
+          age: calculatedAge ?? null,
+          gender: dto.gender || null,
           isActive: dto.isActive !== undefined ? dto.isActive : true,
         },
       });
@@ -606,8 +650,12 @@ export class UsersService {
             userAgent: 'System/UserManagement',
             newValue: {
               email: newUser.email,
+              username: newUser.username,
               firstName: newUser.firstName,
               lastName: newUser.lastName,
+              dateOfBirth: newUser.dateOfBirth,
+              age: newUser.age,
+              gender: newUser.gender,
               role: dto.role,
               tags: dto.tags,
               isActive: newUser.isActive,
@@ -619,8 +667,12 @@ export class UsersService {
       return {
         id: newUser.id,
         email: newUser.email,
+        username: newUser.username,
         firstName: newUser.firstName,
         lastName: newUser.lastName,
+        dateOfBirth: newUser.dateOfBirth,
+        age: newUser.age,
+        gender: newUser.gender,
         role: dto.role,
         clinicId: targetClinicId,
         isActive: newUser.isActive,
@@ -706,11 +758,48 @@ export class UsersService {
     return this.prisma.$transaction(async (tx) => {
       // 1. Update core demographic and status fields
       const userUpdateData: any = {};
+      if (dto.username !== undefined) {
+        if (dto.username) {
+          const cleanUsername = dto.username.trim().toLowerCase();
+          const existingUsername = await this.prisma.user.findFirst({
+            where: {
+              username: { equals: cleanUsername, mode: 'insensitive' },
+              NOT: { id: targetUserId },
+            },
+          });
+          if (existingUsername) {
+            throw new ConflictException(
+              `The username "${dto.username}" is already taken by another account.`,
+            );
+          }
+          userUpdateData.username = dto.username.trim();
+        } else {
+          userUpdateData.username = null;
+        }
+      }
       if (dto.firstName !== undefined)
         userUpdateData.firstName = dto.firstName.trim();
       if (dto.lastName !== undefined)
         userUpdateData.lastName = dto.lastName.trim();
       if (dto.phone !== undefined) userUpdateData.phone = dto.phone.trim();
+      if (dto.gender !== undefined) userUpdateData.gender = dto.gender;
+      if (dto.dateOfBirth !== undefined) {
+        if (dto.dateOfBirth) {
+          const dob = new Date(dto.dateOfBirth);
+          userUpdateData.dateOfBirth = dob;
+          if (dto.age === undefined && !isNaN(dob.getTime())) {
+            const diffMs = Date.now() - dob.getTime();
+            userUpdateData.age = Math.floor(
+              diffMs / (1000 * 60 * 60 * 24 * 365.25),
+            );
+          }
+        } else {
+          userUpdateData.dateOfBirth = null;
+        }
+      }
+      if (dto.age !== undefined) {
+        userUpdateData.age = dto.age !== null ? Number(dto.age) : null;
+      }
       if (dto.isActive !== undefined) userUpdateData.isActive = dto.isActive;
 
       let updatedUser: any = existingUser;

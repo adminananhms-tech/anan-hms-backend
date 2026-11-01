@@ -156,6 +156,33 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
       );
     });
 
+    it('should login successfully when providing an exact custom username as identifier', async () => {
+      const mockUsernameUser = {
+        ...mockUser,
+        username: 'dr_watson',
+      };
+      prisma.user.findFirst.mockResolvedValue(mockUsernameUser);
+      jest.spyOn(bcrypt, 'compare').mockImplementation(async () => true);
+      prisma.clinicRolePermission.findMany.mockResolvedValue([]);
+      prisma.refreshToken.create.mockResolvedValue({ id: 'rt-1' });
+
+      const response = await service.login({
+        email: 'dr_watson',
+        password: 'Password123!',
+      });
+
+      expect(response.accessToken).toBe('mocked_jwt_token');
+      expect(prisma.user.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            OR: expect.arrayContaining([
+              expect.objectContaining({ username: { equals: 'dr_watson', mode: 'insensitive' } }),
+            ]),
+          }),
+        }),
+      );
+    });
+
     it('should throw UnauthorizedException if password does not match', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
       prisma.user.findFirst.mockResolvedValue(mockUser);

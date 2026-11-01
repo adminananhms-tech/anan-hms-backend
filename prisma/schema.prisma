@@ -92,12 +92,14 @@ model ClinicRolePermission {
 model User {
   id                  String               @id @default(uuid())
   email               String               @unique
+  username            String?              @unique
   passwordHash        String               @map("password_hash")
   firstName           String               @map("first_name")
   lastName            String               @map("last_name")
   phone               String?              @map("phone")
   avatarUrl           String?              @map("avatar_url")
   dateOfBirth         DateTime?            @map("date_of_birth")
+  age                 Int?
   gender              String?              @map("gender")
   address             String?              @map("address")
   isActive            Boolean              @default(true) @map("is_active")

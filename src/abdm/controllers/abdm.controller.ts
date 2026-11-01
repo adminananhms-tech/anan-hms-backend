@@ -238,3 +238,4 @@ export class AbdmController {
     return this.abdmService.updateConsentStatus(clinicId, patientId, dto, user);
   }
 }
+

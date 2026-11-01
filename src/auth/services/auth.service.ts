@@ -42,6 +42,25 @@ export class AuthService {
       throw new ConflictException('A user with this email already exists.');
     }
 
+    if (dto.username) {
+      const existingUsername = await this.prisma.user.findUnique({
+        where: { username: dto.username },
+      });
+      if (existingUsername) {
+        throw new ConflictException('This username is already taken. Please choose another.');
+      }
+    }
+
+    let calculatedAge = dto.age;
+    let parsedDob: Date | undefined = undefined;
+    if (dto.dateOfBirth) {
+      parsedDob = new Date(dto.dateOfBirth);
+      if (!calculatedAge && !isNaN(parsedDob.getTime())) {
+        const diffMs = Date.now() - parsedDob.getTime();
+        calculatedAge = Math.floor(diffMs / (1000 * 60 * 60 * 24 * 365.25));
+      }
+    }
+
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.adminPassword, salt);
 
@@ -54,9 +73,13 @@ export class AuthService {
         const user = await tx.user.create({
           data: {
             email: dto.adminEmail,
+            username: dto.username || null,
             passwordHash,
             firstName: dto.firstName,
             lastName: dto.lastName,
+            dateOfBirth: parsedDob,
+            age: calculatedAge ?? null,
+            gender: dto.gender ?? null,
             isActive: true,
           },
         });
@@ -137,13 +160,15 @@ export class AuthService {
       digitsOnly.length >= 10 ? digitsOnly.slice(-10) : digitsOnly;
 
     // WHY: Flexible identifier lookup allows users to sign in using:
-    // 1. Full email address (case-insensitive)
-    // 2. Short ID prefix (e.g. "admin.anan.hms")
-    // 3. User UUID
-    // 4. Registered mobile phone number (formatted, unformatted, or with country code)
+    // 1. Explicit unique username (case-insensitive)
+    // 2. Full email address (case-insensitive)
+    // 3. Short ID prefix (e.g. "admin.anan.hms")
+    // 4. User UUID
+    // 5. Registered mobile phone number (formatted, unformatted, or with country code)
     const user = await this.prisma.user.findFirst({
       where: {
         OR: [
+          { username: { equals: rawIdentifier, mode: 'insensitive' } },
           { email: { equals: rawIdentifier, mode: 'insensitive' } },
           { email: { startsWith: `${rawIdentifier}@`, mode: 'insensitive' } },
           { id: rawIdentifier },
@@ -601,6 +626,32 @@ export class AuthService {
       );
     }
 
+    if (dto.username) {
+      const cleanUsername = dto.username.trim().toLowerCase();
+      const existingUsername = await this.prisma.user.findFirst({
+        where: { username: { equals: cleanUsername, mode: 'insensitive' } },
+      });
+      if (existingUsername && existingUsername.email !== invite.email) {
+        throw new ConflictException(
+          `The username "${dto.username}" is already taken. Please choose another.`,
+        );
+      }
+    }
+
+    let calculatedAge =
+      dto.age !== undefined && dto.age !== null ? Number(dto.age) : undefined;
+    let parsedDob: Date | undefined = undefined;
+    if (dto.dateOfBirth) {
+      parsedDob = new Date(dto.dateOfBirth);
+      if (calculatedAge === undefined && !isNaN(parsedDob.getTime())) {
+        const diffMs = Date.now() - parsedDob.getTime();
+        calculatedAge = Math.floor(diffMs / (1000 * 60 * 60 * 24 * 365.25));
+      }
+    } else if (calculatedAge !== undefined && calculatedAge >= 0) {
+      const approxYear = new Date().getFullYear() - calculatedAge;
+      parsedDob = new Date(`${approxYear}-01-01T00:00:00.000Z`);
+    }
+
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.password, salt);
 
@@ -615,9 +666,13 @@ export class AuthService {
         user = await tx.user.create({
           data: {
             email: invite.email,
+            username: dto.username ? dto.username.trim() : null,
             passwordHash,
             firstName: dto.firstName,
             lastName: dto.lastName,
+            dateOfBirth: parsedDob || null,
+            age: calculatedAge ?? null,
+            gender: dto.gender || null,
             isActive: true,
           },
         });
@@ -626,9 +681,13 @@ export class AuthService {
         await tx.user.update({
           where: { id: user.id },
           data: {
+            username: dto.username ? dto.username.trim() : user.username,
             passwordHash,
             firstName: dto.firstName,
             lastName: dto.lastName,
+            dateOfBirth: parsedDob || user.dateOfBirth,
+            age: calculatedAge ?? user.age,
+            gender: dto.gender || user.gender,
             isActive: true,
           },
         });

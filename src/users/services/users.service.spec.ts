@@ -35,6 +35,7 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
   const mockPrismaService: any = {
     user: {
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       findMany: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
@@ -330,6 +331,65 @@ describe('UsersService (Exhaustive Flow & Security Tests)', () => {
           role: UserRole.DOCTOR,
         }),
       ).rejects.toThrow(BadRequestException);
+    });
+
+    it('Flow 8: Successfully persists custom username, dateOfBirth, and calculates age', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.findFirst.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue({
+        id: 'user-dob-1',
+        email: 'nurse.joy@clinic.com',
+        username: 'nurse_joy',
+        firstName: 'Joy',
+        lastName: 'Nurse',
+        dateOfBirth: new Date('1995-05-15'),
+        age: 31,
+        gender: 'FEMALE',
+        isActive: true,
+      });
+      prisma.clinicUser.create.mockResolvedValue({});
+      prisma.staffProfile.create.mockResolvedValue({});
+
+      const result = await service.createUser(clinicAdminContext, {
+        firstName: 'Joy',
+        lastName: 'Nurse',
+        username: 'nurse_joy',
+        email: 'nurse.joy@clinic.com',
+        password: 'password123',
+        role: UserRole.RECEPTIONIST,
+        dateOfBirth: '1995-05-15',
+        gender: 'FEMALE',
+      });
+
+      expect(result).toBeDefined();
+      expect(result.username).toBe('nurse_joy');
+      expect(result.dateOfBirth).toBeDefined();
+      expect(result.age).toBeDefined();
+      expect(prisma.user.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          username: 'nurse_joy',
+          gender: 'FEMALE',
+        }),
+      });
+    });
+
+    it('Flow 9: Rejects creation when custom username is already taken', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.findFirst.mockResolvedValue({
+        id: 'other-user',
+        username: 'taken_user',
+      });
+
+      await expect(
+        service.createUser(clinicAdminContext, {
+          firstName: 'Another',
+          lastName: 'User',
+          username: 'taken_user',
+          email: 'another@clinic.com',
+          password: 'password123',
+          role: UserRole.RECEPTIONIST,
+        }),
+      ).rejects.toThrow(ConflictException);
     });
   });
 

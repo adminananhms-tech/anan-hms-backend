@@ -35,3 +35,4 @@ export class UpdateConsentDto {
   @IsNotEmpty()
   consentStatus: AbhaConsentStatus;
 }
+
