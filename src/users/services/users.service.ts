@@ -257,7 +257,7 @@ export class UsersService {
       });
 
       // Backward compatibility: If mocked Prisma returned raw mock objects without clinics array, return as is
-      return users.map((u: any) => {
+      const mappedSuperUsers = users.map((u: any) => {
         if (!u.clinics) return u;
         const primaryClinic = u.clinics[0];
         return {
@@ -284,6 +284,76 @@ export class UsersService {
           updatedAt: u.updatedAt,
         };
       });
+
+      // WHY: If role filter is 'ALL' or 'PATIENT', include registered patient master records
+      let superAdminPatients: any[] = [];
+      if (
+        (!query?.role || query?.role === 'ALL' || query?.role === 'PATIENT') &&
+        this.prisma.patient?.findMany
+      ) {
+        const wherePatient: any = {};
+        if (targetClinicId) wherePatient.clinicId = targetClinicId;
+        if (query?.status === 'INACTIVE') wherePatient.id = 'none';
+        if (query?.search) {
+          const s = query.search.trim();
+          wherePatient.OR = [
+            { firstName: { contains: s, mode: 'insensitive' } },
+            { lastName: { contains: s, mode: 'insensitive' } },
+            { phone: { contains: s, mode: 'insensitive' } },
+            { email: { contains: s, mode: 'insensitive' } },
+            { patientCode: { contains: s, mode: 'insensitive' } },
+          ];
+        }
+
+        const patients = await this.prisma.patient.findMany({
+          where: Object.keys(wherePatient).length > 0 ? wherePatient : undefined,
+          include: { clinic: true },
+          orderBy: { createdAt: 'desc' },
+        });
+
+        superAdminPatients = patients.map((p: any) => {
+          let age: number | null = null;
+          if (p.dateOfBirth) {
+            const birth = new Date(p.dateOfBirth);
+            if (!isNaN(birth.getTime())) {
+              age = Math.max(0, new Date().getFullYear() - birth.getFullYear());
+            }
+          }
+          return {
+            id: p.id,
+            email: p.email || `${p.patientCode.toLowerCase()}@patient.clinic`,
+            username: p.patientCode,
+            firstName: p.firstName,
+            lastName: p.lastName,
+            phone: p.phone,
+            dateOfBirth: p.dateOfBirth,
+            age,
+            gender: p.gender,
+            avatarUrl: null,
+            isActive: true,
+            role: UserRole.PATIENT,
+            clinicId: p.clinicId,
+            clinicName: p.clinic?.name || null,
+            tags: [
+              {
+                id: 'predefined-patient',
+                name: 'Patient Record',
+                color: '#10B981',
+                isPredefined: true,
+              },
+            ],
+            doctorProfile: null,
+            staffProfile: null,
+            createdAt: p.createdAt,
+            updatedAt: p.updatedAt,
+          };
+        });
+      }
+
+      if (query?.role === 'PATIENT') {
+        return superAdminPatients;
+      }
+      return [...mappedSuperUsers, ...superAdminPatients];
     }
 
     if (!user.clinicId) {
@@ -394,7 +464,80 @@ export class UsersService {
       }),
     );
 
-    return mapped.filter(Boolean);
+    // WHY: When querying users for a clinic with role = 'ALL' or role = 'PATIENT',
+    // include registered patients from the patient table so administrators can see
+    // all users and patients in one unified directory.
+    let mappedPatients: any[] = [];
+    if (
+      (!query?.role || query?.role === 'ALL' || query?.role === 'PATIENT') &&
+      this.prisma.patient?.findMany
+    ) {
+      const wherePatient: any = { clinicId: user.clinicId };
+      if (query?.status === 'INACTIVE') {
+        wherePatient.id = 'none'; // Patients are active
+      }
+      if (query?.search) {
+        const s = query.search.trim();
+        wherePatient.OR = [
+          { firstName: { contains: s, mode: 'insensitive' } },
+          { lastName: { contains: s, mode: 'insensitive' } },
+          { phone: { contains: s, mode: 'insensitive' } },
+          { email: { contains: s, mode: 'insensitive' } },
+          { patientCode: { contains: s, mode: 'insensitive' } },
+        ];
+      }
+
+      const patients = await this.prisma.patient.findMany({
+        where: wherePatient,
+        include: { clinic: true },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      mappedPatients = patients.map((p: any) => {
+        let age: number | null = null;
+        if (p.dateOfBirth) {
+          const birth = new Date(p.dateOfBirth);
+          if (!isNaN(birth.getTime())) {
+            age = Math.max(0, new Date().getFullYear() - birth.getFullYear());
+          }
+        }
+        return {
+          id: p.id,
+          email: p.email || `${p.patientCode.toLowerCase()}@patient.clinic`,
+          username: p.patientCode,
+          firstName: p.firstName,
+          lastName: p.lastName,
+          phone: p.phone,
+          dateOfBirth: p.dateOfBirth,
+          age,
+          gender: p.gender,
+          avatarUrl: null,
+          isActive: true,
+          role: UserRole.PATIENT,
+          clinicId: p.clinicId,
+          clinicName: p.clinic?.name || null,
+          tags: [
+            {
+              id: 'predefined-patient',
+              name: 'Patient Record',
+              color: '#10B981',
+              isPredefined: true,
+            },
+          ],
+          doctorProfile: null,
+          staffProfile: null,
+          createdAt: p.createdAt,
+          updatedAt: p.updatedAt,
+        };
+      });
+    }
+
+    if (query?.role === 'PATIENT') {
+      return mappedPatients;
+    }
+
+    const staffUsers = mapped.filter(Boolean);
+    return [...staffUsers, ...mappedPatients];
   }
 
   /**
@@ -425,6 +568,60 @@ export class UsersService {
     });
 
     if (!user) {
+      // Check if target is a registered patient record
+      if (this.prisma.patient?.findUnique) {
+        const patient = await this.prisma.patient.findUnique({
+          where: { id: targetUserId },
+          include: { clinic: true },
+        });
+
+        if (patient) {
+          if (
+            userContext.role !== UserRole.SUPER_ADMIN &&
+            patient.clinicId !== userContext.clinicId
+          ) {
+            throw new ForbiddenException(
+              'Security Policy: You do not have permission to view users from another clinic.',
+            );
+          }
+          let age: number | null = null;
+          if (patient.dateOfBirth) {
+            const birth = new Date(patient.dateOfBirth);
+            if (!isNaN(birth.getTime())) {
+              age = Math.max(0, new Date().getFullYear() - birth.getFullYear());
+            }
+          }
+          return {
+            id: patient.id,
+            email: patient.email || `${patient.patientCode.toLowerCase()}@patient.clinic`,
+            username: patient.patientCode,
+            firstName: patient.firstName,
+            lastName: patient.lastName,
+            phone: patient.phone,
+            dateOfBirth: patient.dateOfBirth,
+            age,
+            gender: patient.gender,
+            avatarUrl: null,
+            isActive: true,
+            role: UserRole.PATIENT,
+            clinicId: patient.clinicId,
+            clinicName: patient.clinic?.name || null,
+            tags: [
+              {
+                id: 'predefined-patient',
+                name: 'Patient Record',
+                color: '#10B981',
+                isPredefined: true,
+              },
+            ],
+            doctorProfile: null,
+            staffProfile: null,
+            createdAt: patient.createdAt,
+            updatedAt: patient.updatedAt,
+          } as ManagedUser;
+        }
+      }
+
       throw new NotFoundException('User not found.');
     }
 
