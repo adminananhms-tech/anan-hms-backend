@@ -69,6 +69,8 @@ model Clinic {
   emergencyEncounters  EmergencyEncounter[]
   abhaProfiles         AbhaProfile[]
   fhirBundles          FhirBundle[]
+  staffDutyStatuses    StaffDutyStatus[]
+  staffTasks           StaffTask[]
 
   @@map("clinics")
 }
@@ -128,6 +130,9 @@ model User {
   surgeriesAsAnaesthetist OtBooking[]      @relation("Anaesthetist")
   emergencyEncountersAsDoctor EmergencyEncounter[] @relation("EmergencyDoctor")
   emergencyEncountersAsNurse  EmergencyEncounter[] @relation("EmergencyNurse")
+  dutyStatuses         StaffDutyStatus[]
+  assignedStaffTasks   StaffTask[]          @relation("AssignedStaffTasks")
+  createdStaffTasks    StaffTask[]          @relation("CreatedStaffTasks")
 
   @@map("users")
 }
@@ -1083,6 +1088,63 @@ model FhirBundle {
 
   @@index([clinicId, patientId, bundleType])
   @@map("fhir_bundles")
+}
+
+// -------------------------------------------------------------
+// Infield Hospital Operations: Staff Duty & Task Dispatch
+// -------------------------------------------------------------
+
+// WHY: Tracks real-time duty state (AVAILABLE, IN_PROCEDURE, ON_BREAK, OFF_DUTY, ON_CALL)
+// and current active station/department for all medical and auxiliary staff.
+// Business rule: Emergency triage and code alerts query active AVAILABLE staff for rapid dispatch.
+model StaffDutyStatus {
+  id         String   @id @default(uuid())
+  clinicId   String   @map("clinic_id")
+  userId     String   @map("user_id")
+  status     String   @default("OFF_DUTY") // AVAILABLE, IN_PROCEDURE, ON_BREAK, OFF_DUTY, ON_CALL
+  department String?  // EMERGENCY, ICU, OPD, IPD, OT, LAB, PHARMACY, HOUSEKEEPING, TRANSPORT
+  station    String?  // e.g. "Triage Bay 1", "Floor 2 General Ward", "ICU Pod A"
+  phone      String?
+  notes      String?
+  lastActive DateTime @default(now()) @map("last_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, userId])
+  @@index([clinicId, status, department])
+  @@map("staff_duty_statuses")
+}
+
+// WHY: Enables automated and manual task dispatching for hospital auxiliary and clinical staff
+// (Ward boys, Housekeeping, Phlebotomists, Nursing assistants, OT technicians).
+// Business rule: Discharge triggers bed sanitization task; ESI-1 triggers emergency dispatch.
+model StaffTask {
+  id           String    @id @default(uuid())
+  clinicId     String    @map("clinic_id")
+  taskNumber   String    @map("task_number")
+  title        String
+  description  String?
+  category     String    @default("GENERAL") // EMERGENCY_DISPATCH, PATIENT_TRANSPORT, BED_CLEANING, LAB_SAMPLE_COLLECTION, PHARMACY_DELIVERY
+  priority     String    @default("ROUTINE") // CRITICAL, URGENT, ROUTINE
+  status       String    @default("PENDING") // PENDING, ACCEPTED, IN_PROGRESS, COMPLETED, CANCELLED
+  location     String?   // e.g. "Bed 104", "Emergency Bay 2", "Radiology / CT"
+  assignedToId String?   @map("assigned_to_id")
+  createdById  String?   @map("created_by_id")
+  referenceId  String?   @map("reference_id") // ID of emergency encounter, IPD bed, lab order, etc.
+  completedAt  DateTime? @map("completed_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  clinic     Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  assignedTo User?  @relation("AssignedStaffTasks", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy  User?  @relation("CreatedStaffTasks", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([clinicId, taskNumber])
+  @@index([clinicId, status, priority])
+  @@map("staff_tasks")
 }
 
 

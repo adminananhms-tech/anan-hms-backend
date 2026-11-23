@@ -5,6 +5,7 @@ import {
   Post,
   Param,
   Body,
+  Query,
   BadRequestException,
 } from '@nestjs/common';
 import {
@@ -43,11 +44,18 @@ export class PermissionsController {
   )
   @ApiOperation({ summary: 'Get all role permission mappings for clinic' })
   @ApiResponse({ status: 200, description: 'Role permissions returned.' })
-  getAllRolePermissions(@CurrentUser() user: UserContext) {
-    if (!user.clinicId) {
+  getAllRolePermissions(
+    @CurrentUser() user: UserContext,
+    @Query('clinicId') clinicId?: string,
+  ) {
+    const targetClinicId =
+      user.role === UserRole.SUPER_ADMIN && clinicId
+        ? clinicId
+        : user.clinicId;
+    if (!targetClinicId) {
       throw new BadRequestException('Clinic context is required.');
     }
-    return this.permissionsService.getAllRolePermissions(user.clinicId);
+    return this.permissionsService.getAllRolePermissions(targetClinicId);
   }
 
   @Get('roles/:role')
@@ -60,12 +68,17 @@ export class PermissionsController {
   getRolePermissions(
     @Param('role') role: string,
     @CurrentUser() user: UserContext,
+    @Query('clinicId') clinicId?: string,
   ) {
-    if (!user.clinicId) {
+    const targetClinicId =
+      user.role === UserRole.SUPER_ADMIN && clinicId
+        ? clinicId
+        : user.clinicId;
+    if (!targetClinicId) {
       throw new BadRequestException('Clinic context is required.');
     }
     const roleEnum = role.toUpperCase() as UserRole;
-    return this.permissionsService.getRolePermissions(user.clinicId, roleEnum);
+    return this.permissionsService.getRolePermissions(targetClinicId, roleEnum);
   }
 
   @Put('roles/:role')
@@ -84,13 +97,18 @@ export class PermissionsController {
     @Param('role') role: string,
     @CurrentUser() user: UserContext,
     @Body() dto: UpdateRolePermissionsDto,
+    @Query('clinicId') clinicId?: string,
   ) {
-    if (!user.clinicId) {
+    const targetClinicId =
+      user.role === UserRole.SUPER_ADMIN && clinicId
+        ? clinicId
+        : user.clinicId;
+    if (!targetClinicId) {
       throw new BadRequestException('Clinic context is required.');
     }
     const roleEnum = role.toUpperCase() as UserRole;
     return this.permissionsService.updateRolePermissions(
-      user.clinicId,
+      targetClinicId,
       roleEnum,
       user,
       dto,
@@ -107,13 +125,18 @@ export class PermissionsController {
   resetRolePermissions(
     @Param('role') role: string,
     @CurrentUser() user: UserContext,
+    @Query('clinicId') clinicId?: string,
   ) {
-    if (!user.clinicId) {
+    const targetClinicId =
+      user.role === UserRole.SUPER_ADMIN && clinicId
+        ? clinicId
+        : user.clinicId;
+    if (!targetClinicId) {
       throw new BadRequestException('Clinic context is required.');
     }
     const roleEnum = role.toUpperCase() as UserRole;
     return this.permissionsService.resetRolePermissions(
-      user.clinicId,
+      targetClinicId,
       roleEnum,
       user,
     );

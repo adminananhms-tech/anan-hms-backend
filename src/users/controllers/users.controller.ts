@@ -138,6 +138,8 @@ export class UsersController {
     @Query('tag') tag?: string,
     @Query('status') status?: string,
     @Query('clinicId') clinicId?: string,
+    @Query('staffOnly') staffOnly?: string,
+    @Query('excludePatients') excludePatients?: string,
   ) {
     return this.usersService.findAll(user, {
       search,
@@ -145,6 +147,12 @@ export class UsersController {
       tag,
       status,
       clinicId,
+      staffOnly: staffOnly === 'true' || staffOnly === '1',
+      excludePatients:
+        excludePatients === 'true' ||
+        excludePatients === '1' ||
+        staffOnly === 'true' ||
+        staffOnly === '1',
     });
   }
 

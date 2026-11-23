@@ -43,9 +43,8 @@ export class ClinicsController {
   constructor(private clinicsService: ClinicsService) {}
 
   @Get()
-  @Roles(UserRole.SUPER_ADMIN)
   @ApiOperation({
-    summary: 'Super Admin: List all platform clinics with stats',
+    summary: 'List clinics accessible to the current user (all clinics for Super Admin)',
   })
   @ApiResponse({
     status: 200,

@@ -208,13 +208,30 @@ export class UsersService {
       tag?: string;
       status?: string;
       clinicId?: string;
+      staffOnly?: boolean;
+      excludePatients?: boolean;
     },
   ) {
     if (user.role === UserRole.SUPER_ADMIN) {
       const targetClinicId = query?.clinicId;
       const whereClause: any = {};
       if (targetClinicId) {
-        whereClause.clinics = { some: { clinicId: targetClinicId } };
+        if (query?.staffOnly) {
+          whereClause.clinics = {
+            some: {
+              clinicId: targetClinicId,
+              role: { in: ['CLINIC_ADMIN', 'DOCTOR', 'RECEPTIONIST', 'LAB_STAFF'] },
+            },
+          };
+        } else {
+          whereClause.clinics = { some: { clinicId: targetClinicId } };
+        }
+      } else if (query?.staffOnly) {
+        whereClause.clinics = {
+          some: {
+            role: { in: ['CLINIC_ADMIN', 'DOCTOR', 'RECEPTIONIST', 'LAB_STAFF'] },
+          },
+        };
       }
       if (query?.role) {
         whereClause.clinics = {
@@ -257,37 +274,50 @@ export class UsersService {
       });
 
       // Backward compatibility: If mocked Prisma returned raw mock objects without clinics array, return as is
-      const mappedSuperUsers = users.map((u: any) => {
-        if (!u.clinics) return u;
-        const primaryClinic = u.clinics[0];
-        return {
-          id: u.id,
-          email: u.email,
-          firstName: u.firstName,
-          lastName: u.lastName,
-          phone: u.phone,
-          avatarUrl: u.avatarUrl,
-          isActive: u.isActive,
-          role: primaryClinic?.role || UserRole.SUPER_ADMIN,
-          clinicId: primaryClinic?.clinicId || null,
-          clinicName: primaryClinic?.clinic?.name || null,
-          tags: (u.tags || []).map((ut: any) => ({
-            id: ut.tag.id,
-            name: ut.tag.name,
-            color: ut.tag.color,
-            isPredefined: ut.tag.isPredefined,
-            clinicId: ut.tag.clinicId,
-          })),
-          doctorProfile: u.doctorProfile,
-          staffProfile: u.staffProfile,
-          createdAt: u.createdAt,
-          updatedAt: u.updatedAt,
-        };
-      });
+      const mappedSuperUsers = users
+        .map((u: any) => {
+          if (!u.clinics) return u;
+          const primaryClinic = targetClinicId
+            ? u.clinics.find((c: any) => c.clinicId === targetClinicId) || u.clinics[0]
+            : u.clinics[0];
+
+          // WHY: Exclude Super Admin from staff roster if staffOnly is requested or clinic-scoped
+          if (query?.staffOnly && primaryClinic?.role === UserRole.SUPER_ADMIN) {
+            return null;
+          }
+
+          return {
+            id: u.id,
+            email: u.email,
+            firstName: u.firstName,
+            lastName: u.lastName,
+            phone: u.phone,
+            avatarUrl: u.avatarUrl,
+            isActive: u.isActive,
+            role: primaryClinic?.role || UserRole.SUPER_ADMIN,
+            clinicId: primaryClinic?.clinicId || null,
+            clinicName: primaryClinic?.clinic?.name || null,
+            tags: (u.tags || []).map((ut: any) => ({
+              id: ut.tag.id,
+              name: ut.tag.name,
+              color: ut.tag.color,
+              isPredefined: ut.tag.isPredefined,
+              clinicId: ut.tag.clinicId,
+            })),
+            doctorProfile: u.doctorProfile,
+            staffProfile: u.staffProfile,
+            createdAt: u.createdAt,
+            updatedAt: u.updatedAt,
+          };
+        })
+        .filter(Boolean);
 
       // WHY: If role filter is 'ALL' or 'PATIENT', include registered patient master records
+      // unless excludePatients or staffOnly is specified.
       let superAdminPatients: any[] = [];
       if (
+        !query?.excludePatients &&
+        !query?.staffOnly &&
         (!query?.role || query?.role === 'ALL' || query?.role === 'PATIENT') &&
         this.prisma.patient?.findMany
       ) {
@@ -363,6 +393,15 @@ export class UsersService {
     const whereClinicUser: any = { clinicId: user.clinicId };
     if (query?.role) {
       whereClinicUser.role = RoleMapper(query.role as UserRole);
+    } else if (query?.staffOnly) {
+      whereClinicUser.role = {
+        in: [
+          UserRole.CLINIC_ADMIN,
+          UserRole.DOCTOR,
+          UserRole.RECEPTIONIST,
+          UserRole.LAB_STAFF,
+        ],
+      };
     }
 
     const clinicUsers = await this.prisma.clinicUser.findMany({
@@ -466,9 +505,11 @@ export class UsersService {
 
     // WHY: When querying users for a clinic with role = 'ALL' or role = 'PATIENT',
     // include registered patients from the patient table so administrators can see
-    // all users and patients in one unified directory.
+    // all users and patients in one unified directory (unless staffOnly or excludePatients is set).
     let mappedPatients: any[] = [];
     if (
+      !query?.excludePatients &&
+      !query?.staffOnly &&
       (!query?.role || query?.role === 'ALL' || query?.role === 'PATIENT') &&
       this.prisma.patient?.findMany
     ) {

@@ -38,41 +38,57 @@ export class ClinicsService {
    * Provides Super Administrators with a platform-wide overview of all registered tenant clinics and operational metrics.
    *
    * Business rule:
-   * Only Super Administrators can view the cross-tenant clinic registry.
+   * - Super Administrators can view the cross-tenant clinic registry with full platform operational metrics.
+   * - Regular staff and Clinic Admins can list the clinics to which their user account is assigned.
    *
    * Important / Constraints:
-   * Never expose without SUPER_ADMIN authorization.
+   * - Non-super-admins only receive clinics they are explicitly associated with via ClinicUser relations.
    *
    * Side effects / Dependencies:
-   * Queries `clinics` table with aggregated counts for patients, appointments, invoices, and users.
+   * Queries `clinics` table with aggregated counts for Super Admin, or filtered by user association.
    */
   async findAll(user: UserContext) {
-    if (user.role !== UserRole.SUPER_ADMIN) {
-      throw new ForbiddenException('Super Admin privilege required.');
-    }
-
-    const clinics = await this.prisma.clinic.findMany({
-      include: {
-        _count: {
-          select: {
-            patients: true,
-            appointments: true,
-            invoices: true,
-            doctorProfiles: true,
-            users: true,
+    if (user.role === UserRole.SUPER_ADMIN) {
+      const clinics = await this.prisma.clinic.findMany({
+        include: {
+          _count: {
+            select: {
+              patients: true,
+              appointments: true,
+              invoices: true,
+              doctorProfiles: true,
+              users: true,
+            },
           },
         },
+        orderBy: { createdAt: 'desc' },
+      });
+
+      return clinics.map((c) => ({
+        ...c,
+        patientsCount: c._count.patients,
+        appointmentsCount: c._count.appointments,
+        invoicesCount: c._count.invoices,
+        doctorsCount: c._count.doctorProfiles,
+        usersCount: c._count.users,
+      }));
+    }
+
+    // WHY: Non-super administrators should only retrieve clinics they belong to, enabling clinic switching if assigned to multiple.
+    const clinics = await this.prisma.clinic.findMany({
+      where: {
+        users: { some: { userId: user.id } },
       },
       orderBy: { createdAt: 'desc' },
     });
 
     return clinics.map((c) => ({
       ...c,
-      patientsCount: c._count.patients,
-      appointmentsCount: c._count.appointments,
-      invoicesCount: c._count.invoices,
-      doctorsCount: c._count.doctorProfiles,
-      usersCount: c._count.users,
+      patientsCount: 0,
+      appointmentsCount: 0,
+      invoicesCount: 0,
+      doctorsCount: 0,
+      usersCount: 0,
     }));
   }
 
