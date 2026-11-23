@@ -70,16 +70,16 @@ async function main() {
   await prisma.clinic.deleteMany({});
 
   // 1. Create Primary Clinic
-  console.log('Creating Anan Health Medical Center clinic...');
+  console.log('Creating Apex Multispecialty Hospital clinic...');
   const clinic = await prisma.clinic.create({
     data: {
-      name: 'Anan Health Medical Center',
-      address: '108 Healthcare Blvd, Medical District',
-      phone: '+91-9876543210',
-      email: 'admin.anan.hms@gmail.com',
-      timezone: 'UTC',
+      name: 'Apex Multispecialty Hospital & Research Center',
+      address: 'Plot 42, Healthcare Enclave, Sector 18, Gurugram',
+      phone: '+91 98200 11223',
+      email: 'contact@apexhealth.org',
+      timezone: 'Asia/Kolkata',
       consultationSettings: { defaultDurationMinutes: 15 },
-      invoiceSettings: { taxRate: 5, currency: 'USD' },
+      invoiceSettings: { taxRate: 5, currency: 'INR' },
       prescriptionSettings: { printHeader: true },
     },
   });

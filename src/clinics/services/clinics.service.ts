@@ -64,14 +64,22 @@ export class ClinicsService {
         orderBy: { createdAt: 'desc' },
       });
 
-      return clinics.map((c) => ({
-        ...c,
-        patientsCount: c._count.patients,
-        appointmentsCount: c._count.appointments,
-        invoicesCount: c._count.invoices,
-        doctorsCount: c._count.doctorProfiles,
-        usersCount: c._count.users,
-      }));
+      return clinics.map((c) => {
+        const slug = c.name
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '')
+          .slice(0, 15);
+        return {
+          ...c,
+          subdomain: slug || 'clinic',
+          isActive: true,
+          patientsCount: c._count.patients,
+          appointmentsCount: c._count.appointments,
+          invoicesCount: c._count.invoices,
+          doctorsCount: c._count.doctorProfiles,
+          usersCount: c._count.users,
+        };
+      });
     }
 
     // WHY: Non-super administrators should only retrieve clinics they belong to, enabling clinic switching if assigned to multiple.
