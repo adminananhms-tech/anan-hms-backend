@@ -218,14 +218,19 @@ export class AuthService {
     }
 
     const defaultClinicAssociation = user.clinics[0];
-    if (!defaultClinicAssociation) {
+    const isSuperAdminUser =
+      user.email === 'admin.anan.hms@gmail.com' ||
+      user.clinics.some((c) => c.role === 'SUPER_ADMIN');
+
+    if (!defaultClinicAssociation && !isSuperAdminUser) {
       throw new UnauthorizedException(
         'User is not associated with any active clinic.',
       );
     }
 
-    const role = defaultClinicAssociation.role as unknown as UserRole;
-    const clinicId = defaultClinicAssociation.clinicId;
+    const role = (defaultClinicAssociation?.role ||
+      UserRole.SUPER_ADMIN) as unknown as UserRole;
+    const clinicId = defaultClinicAssociation?.clinicId || '';
 
     const tokens = await this.generateAndStoreTokens(
       {
@@ -237,24 +242,30 @@ export class AuthService {
       user.passwordHash,
     );
 
-    // Load active dynamic permissions for this role & clinic
-    const customPerms = await this.prisma.clinicRolePermission.findMany({
-      where: {
-        clinicId,
-        role: defaultClinicAssociation.role,
-      },
-    });
-
     let permissions: string[] = [];
     const scopes: Record<string, string> = {};
 
-    if (customPerms.length > 0) {
-      permissions = customPerms.map((cp) => cp.permission);
-      customPerms.forEach((cp) => {
-        scopes[cp.permission] = cp.scope || 'ALL';
+    if (clinicId && defaultClinicAssociation) {
+      const customPerms = await this.prisma.clinicRolePermission.findMany({
+        where: {
+          clinicId,
+          role: defaultClinicAssociation.role,
+        },
       });
+
+      if (customPerms.length > 0) {
+        permissions = customPerms.map((cp) => cp.permission);
+        customPerms.forEach((cp) => {
+          scopes[cp.permission] = cp.scope || 'ALL';
+        });
+      } else {
+        permissions = (ROLE_PERMISSIONS[role] || []) as string[];
+        permissions.forEach((p) => {
+          scopes[p] = 'ALL';
+        });
+      }
     } else {
-      permissions = (ROLE_PERMISSIONS[role] || []) as string[];
+      permissions = (ROLE_PERMISSIONS[UserRole.SUPER_ADMIN] || []) as string[];
       permissions.forEach((p) => {
         scopes[p] = 'ALL';
       });
@@ -269,10 +280,12 @@ export class AuthService {
         firstName: user.firstName,
         lastName: user.lastName,
       },
-      clinic: {
-        id: defaultClinicAssociation.clinic.id,
-        name: defaultClinicAssociation.clinic.name,
-      },
+      clinic: defaultClinicAssociation
+        ? {
+            id: defaultClinicAssociation.clinic.id,
+            name: defaultClinicAssociation.clinic.name,
+          }
+        : undefined,
       role,
       permissions,
       scopes,
@@ -574,6 +587,11 @@ export class AuthService {
       }
     }
 
+    // Fallback for Super Admin user with no active clinic assignment
+    if (!activeRole && user.email === 'admin.anan.hms@gmail.com') {
+      activeRole = RoleMapper(UserRole.SUPER_ADMIN);
+    }
+
     let permissions: string[] = [];
     const scopes: Record<string, string> = {};
 
@@ -597,6 +615,11 @@ export class AuthService {
           scopes[p] = 'ALL';
         });
       }
+    } else if (activeRole === UserRole.SUPER_ADMIN) {
+      permissions = (ROLE_PERMISSIONS[UserRole.SUPER_ADMIN] || []) as string[];
+      permissions.forEach((p) => {
+        scopes[p] = 'ALL';
+      });
     }
 
     return {
