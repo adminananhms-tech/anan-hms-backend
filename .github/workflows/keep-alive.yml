@@ -1,0 +1,26 @@
+name: Keep Backend & Website Warm
+
+on:
+  schedule:
+    # Runs at minute 0 of every hour (UTC) to keep API, Neon DB, and Frontend warm
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Backend Health Endpoint
+        run: |
+          echo "Pinging Backend API..."
+          curl --fail --silent --show-error --max-time 30 https://anan-hms-backend.vercel.app/api/health
+          echo ""
+
+      - name: Ping Frontend Website
+        run: |
+          echo "Pinging Frontend Website..."
+          STATUS=$(curl --silent --output /dev/null --write-out "%{http_code}" --max-time 30 https://anan-hms-frontend.vercel.app)
+          echo "Frontend HTTP status: $STATUS"
+          if [ "$STATUS" -ge 400 ]; then
+            exit 1
+          fi
