@@ -23,4 +23,3 @@ import { DatabaseModule } from '../database/database.module';
   exports: [NursingService],
 })
 export class NursingModule {}
-

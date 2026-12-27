@@ -16,7 +16,15 @@
  * Pharmacy Inwarding (GRN), Batch Expiry Alerts, FEFO Dispensing Queue
  */
 
-import { IsString, IsNotEmpty, IsOptional, IsNumber, IsInt, IsDateString, Min } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsNumber,
+  IsInt,
+  IsDateString,
+  Min,
+} from 'class-validator';
 
 export class CreateBatchDto {
   @IsString()
@@ -55,4 +63,3 @@ export class CreateBatchDto {
   @IsOptional()
   barcode?: string;
 }
-

@@ -47,7 +47,9 @@ export class AuthService {
         where: { username: dto.username },
       });
       if (existingUsername) {
-        throw new ConflictException('This username is already taken. Please choose another.');
+        throw new ConflictException(
+          'This username is already taken. Please choose another.',
+        );
       }
     }
 

@@ -19,11 +19,7 @@
  * Emergency Department (ER) Board, IPD Bed Transfers, Police Intimation Slips, Medico-Legal Audits.
  */
 
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateEmergencyEncounterDto } from '../dto/create-emergency-encounter.dto';
 import { UpdateEmergencyTriageDto } from '../dto/update-emergency-triage.dto';
@@ -97,7 +93,9 @@ export class EmergencyService {
         esiLevel: dto.esiLevel,
         chiefComplaint: dto.chiefComplaint.trim(),
         arrivalMode: dto.arrivalMode ?? 'WALK_IN',
-        arrivalVitals: dto.arrivalVitals ? (dto.arrivalVitals as any) : undefined,
+        arrivalVitals: dto.arrivalVitals
+          ? (dto.arrivalVitals as any)
+          : undefined,
         isMlc: dto.isMlc ?? false,
         mlcNumber,
         policeStationName: dto.policeStationName?.trim(),
@@ -107,7 +105,15 @@ export class EmergencyService {
       },
       include: {
         patient: {
-          select: { id: true, firstName: true, lastName: true, patientCode: true, phone: true, dateOfBirth: true, gender: true },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+            phone: true,
+            dateOfBirth: true,
+            gender: true,
+          },
         },
         doctor: {
           select: { id: true, firstName: true, lastName: true },
@@ -147,7 +153,14 @@ export class EmergencyService {
       where,
       include: {
         patient: {
-          select: { id: true, firstName: true, lastName: true, patientCode: true, phone: true, gender: true },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+            phone: true,
+            gender: true,
+          },
         },
         doctor: {
           select: { id: true, firstName: true, lastName: true },
@@ -183,13 +196,19 @@ export class EmergencyService {
             emergencyContact: true,
           },
         },
-        doctor: { select: { id: true, firstName: true, lastName: true, email: true } },
-        nurse: { select: { id: true, firstName: true, lastName: true, email: true } },
+        doctor: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        nurse: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
       },
     });
 
     if (!encounter) {
-      throw new NotFoundException(`Emergency encounter with ID "${encounterId}" not found.`);
+      throw new NotFoundException(
+        `Emergency encounter with ID "${encounterId}" not found.`,
+      );
     }
 
     return encounter;
@@ -204,13 +223,19 @@ export class EmergencyService {
    * Business rule:
    * ESI level changes immediately update patient queue positioning.
    */
-  async updateTriage(clinicId: string, encounterId: string, dto: UpdateEmergencyTriageDto) {
+  async updateTriage(
+    clinicId: string,
+    encounterId: string,
+    dto: UpdateEmergencyTriageDto,
+  ) {
     const encounter = await this.prisma.emergencyEncounter.findFirst({
       where: { id: encounterId, clinicId },
     });
 
     if (!encounter) {
-      throw new NotFoundException(`Emergency encounter with ID "${encounterId}" not found.`);
+      throw new NotFoundException(
+        `Emergency encounter with ID "${encounterId}" not found.`,
+      );
     }
 
     return this.prisma.emergencyEncounter.update({
@@ -220,10 +245,19 @@ export class EmergencyService {
         doctorId: dto.doctorId ?? encounter.doctorId,
         nurseId: dto.nurseId ?? encounter.nurseId,
         bedNumber: dto.bedNumber ?? encounter.bedNumber,
-        arrivalVitals: dto.arrivalVitals ? (dto.arrivalVitals as any) : encounter.arrivalVitals,
+        arrivalVitals: dto.arrivalVitals
+          ? (dto.arrivalVitals as any)
+          : encounter.arrivalVitals,
       },
       include: {
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true } },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+          },
+        },
         doctor: { select: { id: true, firstName: true, lastName: true } },
         nurse: { select: { id: true, firstName: true, lastName: true } },
       },
@@ -242,13 +276,19 @@ export class EmergencyService {
    * Side effects / Dependencies:
    * Updates `emergency_encounters` status.
    */
-  async updateDisposition(clinicId: string, encounterId: string, dto: UpdateDispositionDto) {
+  async updateDisposition(
+    clinicId: string,
+    encounterId: string,
+    dto: UpdateDispositionDto,
+  ) {
     const encounter = await this.prisma.emergencyEncounter.findFirst({
       where: { id: encounterId, clinicId },
     });
 
     if (!encounter) {
-      throw new NotFoundException(`Emergency encounter with ID "${encounterId}" not found.`);
+      throw new NotFoundException(
+        `Emergency encounter with ID "${encounterId}" not found.`,
+      );
     }
 
     // WARNING: Finalizing disposition ends active ER tracking for this visit.
@@ -260,7 +300,14 @@ export class EmergencyService {
         dispositionTime: new Date(),
       },
       include: {
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true } },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+          },
+        },
       },
     });
   }
@@ -274,13 +321,19 @@ export class EmergencyService {
    * Business rule:
    * Automatically allocates an MLC number if transitioning an existing encounter to Medico-Legal.
    */
-  async updateMlcDetails(clinicId: string, encounterId: string, dto: UpdateMlcDetailsDto) {
+  async updateMlcDetails(
+    clinicId: string,
+    encounterId: string,
+    dto: UpdateMlcDetailsDto,
+  ) {
     const encounter = await this.prisma.emergencyEncounter.findFirst({
       where: { id: encounterId, clinicId },
     });
 
     if (!encounter) {
-      throw new NotFoundException(`Emergency encounter with ID "${encounterId}" not found.`);
+      throw new NotFoundException(
+        `Emergency encounter with ID "${encounterId}" not found.`,
+      );
     }
 
     let mlcNumber = encounter.mlcNumber;
@@ -293,12 +346,21 @@ export class EmergencyService {
       data: {
         isMlc: dto.isMlc,
         mlcNumber,
-        policeStationName: dto.policeStationName?.trim() ?? encounter.policeStationName,
-        constableBadgeNumber: dto.constableBadgeNumber?.trim() ?? encounter.constableBadgeNumber,
+        policeStationName:
+          dto.policeStationName?.trim() ?? encounter.policeStationName,
+        constableBadgeNumber:
+          dto.constableBadgeNumber?.trim() ?? encounter.constableBadgeNumber,
         mlcDetails: dto.mlcDetails?.trim() ?? encounter.mlcDetails,
       },
       include: {
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true } },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+          },
+        },
       },
     });
   }

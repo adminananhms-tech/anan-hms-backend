@@ -19,7 +19,11 @@
  * In-House Pharmacy, Consultation E-Prescribing, IPD Medication Charts, Billing Ledger
  */
 
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { CreatePharmacyItemDto } from '../dto/create-pharmacy-item.dto';
 import { CreateBatchDto } from '../dto/create-batch.dto';
@@ -70,7 +74,10 @@ export class PharmacyService {
     });
 
     return items.map((item) => {
-      const totalStock = item.batches.reduce((sum, b) => sum + b.currentStock, 0);
+      const totalStock = item.batches.reduce(
+        (sum, b) => sum + b.currentStock,
+        0,
+      );
       return {
         ...item,
         totalStock,
@@ -96,7 +103,9 @@ export class PharmacyService {
       where: { clinicId, name: { equals: dto.name, mode: 'insensitive' } },
     });
     if (existing) {
-      throw new BadRequestException(`An item named "${dto.name}" already exists in the formulary.`);
+      throw new BadRequestException(
+        `An item named "${dto.name}" already exists in the formulary.`,
+      );
     }
 
     return this.prisma.pharmacyItem.create({
@@ -152,7 +161,15 @@ export class PharmacyService {
     const batches = await this.prisma.pharmacyBatch.findMany({
       where,
       include: {
-        item: { select: { id: true, name: true, genericName: true, unit: true, scheduleType: true } },
+        item: {
+          select: {
+            id: true,
+            name: true,
+            genericName: true,
+            unit: true,
+            scheduleType: true,
+          },
+        },
         supplier: { select: { id: true, name: true } },
       },
       orderBy: { expiryDate: 'asc' },
@@ -160,7 +177,8 @@ export class PharmacyService {
 
     return batches.map((batch) => {
       const isExpired = batch.expiryDate <= now;
-      const isExpiringSoon = !isExpired && batch.expiryDate <= ninetyDaysFromNow;
+      const isExpiringSoon =
+        !isExpired && batch.expiryDate <= ninetyDaysFromNow;
       return {
         ...batch,
         isExpired,
@@ -205,7 +223,11 @@ export class PharmacyService {
     }
 
     const existingBatch = await this.prisma.pharmacyBatch.findFirst({
-      where: { clinicId, itemId: dto.itemId, batchNumber: dto.batchNumber.trim() },
+      where: {
+        clinicId,
+        itemId: dto.itemId,
+        batchNumber: dto.batchNumber.trim(),
+      },
     });
     if (existingBatch) {
       throw new BadRequestException(
@@ -293,7 +315,9 @@ export class PharmacyService {
    */
   async dispense(clinicId: string, userId: string, dto: CreateDispenseDto) {
     if (!dto.items || dto.items.length === 0) {
-      throw new BadRequestException('At least one medication item must be specified for dispensing.');
+      throw new BadRequestException(
+        'At least one medication item must be specified for dispensing.',
+      );
     }
 
     const now = new Date();
@@ -317,7 +341,9 @@ export class PharmacyService {
         });
 
         if (!batch) {
-          throw new NotFoundException(`Batch not found for item ${itemDto.itemId}`);
+          throw new NotFoundException(
+            `Batch not found for item ${itemDto.itemId}`,
+          );
         }
 
         // WARNING: Critical safety check. Under no circumstances may an expired batch be dispensed.
@@ -398,12 +424,26 @@ export class PharmacyService {
         include: {
           items: {
             include: {
-              item: { select: { id: true, name: true, genericName: true, unit: true } },
-              batch: { select: { id: true, batchNumber: true, expiryDate: true } },
+              item: {
+                select: { id: true, name: true, genericName: true, unit: true },
+              },
+              batch: {
+                select: { id: true, batchNumber: true, expiryDate: true },
+              },
             },
           },
-          patient: { select: { id: true, patientCode: true, firstName: true, lastName: true, phone: true } },
-          dispensedByUser: { select: { id: true, firstName: true, lastName: true, email: true } },
+          patient: {
+            select: {
+              id: true,
+              patientCode: true,
+              firstName: true,
+              lastName: true,
+              phone: true,
+            },
+          },
+          dispensedByUser: {
+            select: { id: true, firstName: true, lastName: true, email: true },
+          },
         },
       });
 
@@ -423,12 +463,26 @@ export class PharmacyService {
       include: {
         items: {
           include: {
-            item: { select: { id: true, name: true, genericName: true, unit: true } },
-            batch: { select: { id: true, batchNumber: true, expiryDate: true } },
+            item: {
+              select: { id: true, name: true, genericName: true, unit: true },
+            },
+            batch: {
+              select: { id: true, batchNumber: true, expiryDate: true },
+            },
           },
         },
-        patient: { select: { id: true, patientCode: true, firstName: true, lastName: true, phone: true } },
-        dispensedByUser: { select: { id: true, firstName: true, lastName: true } },
+        patient: {
+          select: {
+            id: true,
+            patientCode: true,
+            firstName: true,
+            lastName: true,
+            phone: true,
+          },
+        },
+        dispensedByUser: {
+          select: { id: true, firstName: true, lastName: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
       take: limit,
@@ -453,7 +507,15 @@ export class PharmacyService {
         prescription: { not: null as any },
       },
       include: {
-        patient: { select: { id: true, patientCode: true, firstName: true, lastName: true, phone: true } },
+        patient: {
+          select: {
+            id: true,
+            patientCode: true,
+            firstName: true,
+            lastName: true,
+            phone: true,
+          },
+        },
         doctor: { select: { id: true, firstName: true, lastName: true } },
       },
       orderBy: { createdAt: 'desc' },
@@ -470,7 +532,9 @@ export class PharmacyService {
       select: { consultationId: true },
     });
 
-    const dispensedConsultationIdSet = new Set(existingDispenses.map((d) => d.consultationId));
+    const dispensedConsultationIdSet = new Set(
+      existingDispenses.map((d) => d.consultationId),
+    );
 
     return consultations
       .filter((c) => !dispensedConsultationIdSet.has(c.id))
@@ -483,4 +547,3 @@ export class PharmacyService {
       }));
   }
 }
-

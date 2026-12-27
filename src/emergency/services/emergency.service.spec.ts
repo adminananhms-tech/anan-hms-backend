@@ -65,7 +65,13 @@ describe('EmergencyService', () => {
       esiLevel: 1,
       chiefComplaint: 'Severe polytrauma with active arterial bleeding',
       arrivalMode: 'AMBULANCE',
-      arrivalVitals: { pulseBpm: 140, bpSystolic: 80, bpDiastolic: 50, spo2: 88, gcs: 8 },
+      arrivalVitals: {
+        pulseBpm: 140,
+        bpSystolic: 80,
+        bpDiastolic: 50,
+        spo2: 88,
+        gcs: 8,
+      },
       isMlc: true,
       policeStationName: 'Central Police Station',
       constableBadgeNumber: 'CONST-9021',
@@ -97,18 +103,18 @@ describe('EmergencyService', () => {
     it('should throw NotFoundException if patient does not exist', async () => {
       db.patient.findFirst.mockResolvedValue(null);
 
-      await expect(service.createEncounter(mockClinicId, encounterDto)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.createEncounter(mockClinicId, encounterDto),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw NotFoundException if assigned doctor does not exist', async () => {
       db.patient.findFirst.mockResolvedValue({ id: 'pat-1' });
       db.user.findFirst.mockResolvedValue(null);
 
-      await expect(service.createEncounter(mockClinicId, encounterDto)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.createEncounter(mockClinicId, encounterDto),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw NotFoundException if assigned nurse does not exist', async () => {
@@ -117,9 +123,9 @@ describe('EmergencyService', () => {
         .mockResolvedValueOnce({ id: 'doc-1' }) // doctor found
         .mockResolvedValueOnce(null); // nurse not found
 
-      await expect(service.createEncounter(mockClinicId, encounterDto)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.createEncounter(mockClinicId, encounterDto),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -136,7 +142,10 @@ describe('EmergencyService', () => {
     });
 
     it('should return encounter by ID', async () => {
-      db.emergencyEncounter.findFirst.mockResolvedValue({ id: 'er-1', encounterNumber: 'ER-101' });
+      db.emergencyEncounter.findFirst.mockResolvedValue({
+        id: 'er-1',
+        encounterNumber: 'ER-101',
+      });
 
       const result = await service.getEncounterById(mockClinicId, 'er-1');
       expect(result.id).toBe('er-1');
@@ -145,9 +154,9 @@ describe('EmergencyService', () => {
     it('should throw NotFoundException if encounter not found', async () => {
       db.emergencyEncounter.findFirst.mockResolvedValue(null);
 
-      await expect(service.getEncounterById(mockClinicId, 'missing')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.getEncounterById(mockClinicId, 'missing'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 

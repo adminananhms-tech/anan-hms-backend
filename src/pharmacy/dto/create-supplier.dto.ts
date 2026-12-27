@@ -16,7 +16,14 @@
  * Hospital Pharmacy Procurement, Batch Inwarding, Supplier Ledger
  */
 
-import { IsString, IsNotEmpty, IsOptional, IsEmail, IsInt, Min } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsEmail,
+  IsInt,
+  Min,
+} from 'class-validator';
 
 export class CreateSupplierDto {
   @IsString()
@@ -52,4 +59,3 @@ export class CreateSupplierDto {
   @IsOptional()
   creditDays?: number = 30;
 }
-

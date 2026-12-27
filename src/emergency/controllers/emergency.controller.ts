@@ -56,7 +56,9 @@ export class EmergencyController {
    */
   private getClinicId(user: UserContext): string {
     if (!user.clinicId) {
-      throw new BadRequestException('Clinic context is required for Emergency operations.');
+      throw new BadRequestException(
+        'Clinic context is required for Emergency operations.',
+      );
     }
     return user.clinicId;
   }
@@ -69,7 +71,9 @@ export class EmergencyController {
    */
   @Post('encounters')
   @RequirePermissions(Permission.EMERGENCY_TRIAGE_CREATE)
-  @ApiOperation({ summary: 'Register new emergency room patient with ESI triage level' })
+  @ApiOperation({
+    summary: 'Register new emergency room patient with ESI triage level',
+  })
   @ApiResponse({ status: 201, description: 'Emergency encounter created.' })
   async createEncounter(
     @CurrentUser() user: UserContext,
@@ -137,7 +141,9 @@ export class EmergencyController {
    */
   @Patch('encounters/:id/triage')
   @RequirePermissions(Permission.EMERGENCY_TRIAGE_CREATE)
-  @ApiOperation({ summary: 'Re-triage emergency patient or update crash vitals' })
+  @ApiOperation({
+    summary: 'Re-triage emergency patient or update crash vitals',
+  })
   async updateTriage(
     @CurrentUser() user: UserContext,
     @Param('id') id: string,
@@ -160,7 +166,11 @@ export class EmergencyController {
     @Param('id') id: string,
     @Body() dto: UpdateDispositionDto,
   ) {
-    return this.emergencyService.updateDisposition(this.getClinicId(user), id, dto);
+    return this.emergencyService.updateDisposition(
+      this.getClinicId(user),
+      id,
+      dto,
+    );
   }
 
   /**
@@ -171,12 +181,18 @@ export class EmergencyController {
    */
   @Patch('encounters/:id/mlc')
   @RequirePermissions(Permission.EMERGENCY_MLC_MANAGE)
-  @ApiOperation({ summary: 'Update Medico-Legal Case (MLC) police documentation' })
+  @ApiOperation({
+    summary: 'Update Medico-Legal Case (MLC) police documentation',
+  })
   async updateMlcDetails(
     @CurrentUser() user: UserContext,
     @Param('id') id: string,
     @Body() dto: UpdateMlcDetailsDto,
   ) {
-    return this.emergencyService.updateMlcDetails(this.getClinicId(user), id, dto);
+    return this.emergencyService.updateMlcDetails(
+      this.getClinicId(user),
+      id,
+      dto,
+    );
   }
 }

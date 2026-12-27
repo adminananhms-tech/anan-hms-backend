@@ -56,7 +56,9 @@ export class OtController {
    */
   private getClinicId(user: UserContext): string {
     if (!user.clinicId) {
-      throw new BadRequestException('Clinic context is required for OT operations.');
+      throw new BadRequestException(
+        'Clinic context is required for OT operations.',
+      );
     }
     return user.clinicId;
   }
@@ -99,7 +101,9 @@ export class OtController {
    */
   @Get('summary')
   @RequirePermissions(Permission.OT_VIEW)
-  @ApiOperation({ summary: 'Get aggregate OT occupancy and surgical workload summary' })
+  @ApiOperation({
+    summary: 'Get aggregate OT occupancy and surgical workload summary',
+  })
   async getOtSummary(@CurrentUser() user: UserContext) {
     return this.otService.getOtSummary(this.getClinicId(user));
   }
@@ -169,7 +173,9 @@ export class OtController {
    */
   @Patch('bookings/:id')
   @RequirePermissions(Permission.OT_SCHEDULE_MANAGE)
-  @ApiOperation({ summary: 'Update surgical progression status and clinical notes' })
+  @ApiOperation({
+    summary: 'Update surgical progression status and clinical notes',
+  })
   async updateBooking(
     @CurrentUser() user: UserContext,
     @Param('id') id: string,
@@ -193,6 +199,11 @@ export class OtController {
     @Body() dto: UpdateOtChecklistDto,
   ) {
     const verifierName = `${user.email}`;
-    return this.otService.updateChecklist(this.getClinicId(user), id, dto, verifierName);
+    return this.otService.updateChecklist(
+      this.getClinicId(user),
+      id,
+      dto,
+      verifierName,
+    );
   }
 }

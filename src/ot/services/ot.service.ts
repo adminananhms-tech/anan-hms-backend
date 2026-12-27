@@ -61,7 +61,9 @@ export class OtService {
     });
 
     if (existing) {
-      throw new ConflictException(`OT room "${dto.name}" already exists in this hospital.`);
+      throw new ConflictException(
+        `OT room "${dto.name}" already exists in this hospital.`,
+      );
     }
 
     return this.prisma.otRoom.create({
@@ -123,7 +125,9 @@ export class OtService {
       throw new NotFoundException('Operation theatre suite not found.');
     }
     if (!room.isActive) {
-      throw new BadRequestException('Selected OT suite is currently marked inactive.');
+      throw new BadRequestException(
+        'Selected OT suite is currently marked inactive.',
+      );
     }
 
     // 2. Validate Patient
@@ -144,7 +148,9 @@ export class OtService {
 
     // 4. Validate Time Window
     if (dto.startTime >= dto.endTime) {
-      throw new BadRequestException('Surgery start time must precede end time.');
+      throw new BadRequestException(
+        'Surgery start time must precede end time.',
+      );
     }
 
     const scheduledDateObj = new Date(dto.scheduledDate);
@@ -202,7 +208,14 @@ export class OtService {
       },
       include: {
         otRoom: { select: { id: true, name: true, roomType: true } },
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true } },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+          },
+        },
         leadSurgeon: { select: { id: true, firstName: true, lastName: true } },
         anaesthetist: { select: { id: true, firstName: true, lastName: true } },
         checklist: true,
@@ -221,7 +234,12 @@ export class OtService {
    */
   async getBookings(
     clinicId: string,
-    filter?: { otRoomId?: string; date?: string; status?: string; leadSurgeonId?: string },
+    filter?: {
+      otRoomId?: string;
+      date?: string;
+      status?: string;
+      leadSurgeonId?: string;
+    },
   ) {
     const where: any = { clinicId };
     if (filter?.otRoomId) {
@@ -245,11 +263,29 @@ export class OtService {
     return this.prisma.otBooking.findMany({
       where,
       include: {
-        otRoom: { select: { id: true, name: true, roomType: true, hasVentilator: true, hasCArm: true } },
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true, phone: true } },
+        otRoom: {
+          select: {
+            id: true,
+            name: true,
+            roomType: true,
+            hasVentilator: true,
+            hasCArm: true,
+          },
+        },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+            phone: true,
+          },
+        },
         leadSurgeon: { select: { id: true, firstName: true, lastName: true } },
         anaesthetist: { select: { id: true, firstName: true, lastName: true } },
-        admission: { select: { id: true, admissionNumber: true, status: true } },
+        admission: {
+          select: { id: true, admissionNumber: true, status: true },
+        },
         checklist: true,
       },
       orderBy: [{ scheduledDate: 'desc' }, { startTime: 'asc' }],
@@ -267,16 +303,34 @@ export class OtService {
       where: { id: bookingId, clinicId },
       include: {
         otRoom: true,
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true, phone: true, dateOfBirth: true, gender: true } },
-        leadSurgeon: { select: { id: true, firstName: true, lastName: true, email: true } },
-        anaesthetist: { select: { id: true, firstName: true, lastName: true, email: true } },
-        admission: { select: { id: true, admissionNumber: true, status: true } },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+            phone: true,
+            dateOfBirth: true,
+            gender: true,
+          },
+        },
+        leadSurgeon: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        anaesthetist: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        admission: {
+          select: { id: true, admissionNumber: true, status: true },
+        },
         checklist: true,
       },
     });
 
     if (!booking) {
-      throw new NotFoundException(`Operation theatre booking with ID "${bookingId}" not found.`);
+      throw new NotFoundException(
+        `Operation theatre booking with ID "${bookingId}" not found.`,
+      );
     }
 
     return booking;
@@ -294,13 +348,19 @@ export class OtService {
    * Side effects / Dependencies:
    * Updates `ot_bookings` record.
    */
-  async updateBooking(clinicId: string, bookingId: string, dto: UpdateOtBookingDto) {
+  async updateBooking(
+    clinicId: string,
+    bookingId: string,
+    dto: UpdateOtBookingDto,
+  ) {
     const booking = await this.prisma.otBooking.findFirst({
       where: { id: bookingId, clinicId },
     });
 
     if (!booking) {
-      throw new NotFoundException(`Operation theatre booking with ID "${bookingId}" not found.`);
+      throw new NotFoundException(
+        `Operation theatre booking with ID "${bookingId}" not found.`,
+      );
     }
 
     return this.prisma.otBooking.update({
@@ -313,7 +373,14 @@ export class OtService {
       },
       include: {
         otRoom: { select: { id: true, name: true } },
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true } },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+          },
+        },
         leadSurgeon: { select: { id: true, firstName: true, lastName: true } },
         checklist: true,
       },
@@ -344,7 +411,9 @@ export class OtService {
     });
 
     if (!booking) {
-      throw new NotFoundException(`Operation theatre booking with ID "${bookingId}" not found.`);
+      throw new NotFoundException(
+        `Operation theatre booking with ID "${bookingId}" not found.`,
+      );
     }
 
     if (!booking.checklist) {
@@ -365,9 +434,18 @@ export class OtService {
     return this.prisma.otChecklist.update({
       where: { bookingId },
       data: {
-        signInCompleted: dto.signInCompleted !== undefined ? dto.signInCompleted : booking.checklist.signInCompleted,
-        timeOutCompleted: dto.timeOutCompleted !== undefined ? dto.timeOutCompleted : booking.checklist.timeOutCompleted,
-        signOutCompleted: dto.signOutCompleted !== undefined ? dto.signOutCompleted : booking.checklist.signOutCompleted,
+        signInCompleted:
+          dto.signInCompleted !== undefined
+            ? dto.signInCompleted
+            : booking.checklist.signInCompleted,
+        timeOutCompleted:
+          dto.timeOutCompleted !== undefined
+            ? dto.timeOutCompleted
+            : booking.checklist.timeOutCompleted,
+        signOutCompleted:
+          dto.signOutCompleted !== undefined
+            ? dto.signOutCompleted
+            : booking.checklist.signOutCompleted,
         notes: dto.notes ?? booking.checklist.notes,
         verifiedBy: verifierName,
         verifiedAt: new Date(),

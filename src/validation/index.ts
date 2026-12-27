@@ -49,7 +49,8 @@ export class RegisterClinicDto {
   @IsOptional()
   @IsString()
   @Matches(/^[a-zA-Z0-9._-]+$/, {
-    message: 'Username may only contain letters, numbers, periods, dashes, and underscores',
+    message:
+      'Username may only contain letters, numbers, periods, dashes, and underscores',
   })
   username?: string;
 
@@ -203,7 +204,8 @@ export class CreateUserDto {
   @IsOptional()
   @IsString()
   @Matches(/^[a-zA-Z0-9._-]+$/, {
-    message: 'Username may only contain letters, numbers, periods, dashes, and underscores',
+    message:
+      'Username may only contain letters, numbers, periods, dashes, and underscores',
   })
   username?: string;
 
@@ -267,7 +269,8 @@ export class UpdateUserDto {
   @IsOptional()
   @IsString()
   @Matches(/^[a-zA-Z0-9._-]+$/, {
-    message: 'Username may only contain letters, numbers, periods, dashes, and underscores',
+    message:
+      'Username may only contain letters, numbers, periods, dashes, and underscores',
   })
   username?: string;
 
@@ -375,7 +378,8 @@ export class AcceptInviteDto {
   @IsOptional()
   @IsString()
   @Matches(/^[a-zA-Z0-9._-]+$/, {
-    message: 'Username may only contain letters, numbers, periods, dashes, and underscores',
+    message:
+      'Username may only contain letters, numbers, periods, dashes, and underscores',
   })
   username?: string;
 

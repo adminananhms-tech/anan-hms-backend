@@ -17,7 +17,11 @@
  */
 
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InsuranceService } from './insurance.service';
 import { PrismaService } from '../../database/prisma.service';
 
@@ -86,7 +90,9 @@ describe('InsuranceService', () => {
     });
 
     it('should throw ConflictException if provider name already exists in clinic', async () => {
-      db.insuranceProvider.findUnique.mockResolvedValue({ id: 'prov-existing' });
+      db.insuranceProvider.findUnique.mockResolvedValue({
+        id: 'prov-existing',
+      });
 
       await expect(
         service.createProvider(mockClinicId, { name: 'Star Health Allied' }),
@@ -118,7 +124,10 @@ describe('InsuranceService', () => {
     it('should create a cashless claim with PRE_AUTH_PENDING status', async () => {
       db.admission.findFirst.mockResolvedValue({ id: 'adm-1' });
       db.patient.findFirst.mockResolvedValue({ id: 'pat-1' });
-      db.insuranceProvider.findFirst.mockResolvedValue({ id: 'prov-1', isActive: true });
+      db.insuranceProvider.findFirst.mockResolvedValue({
+        id: 'prov-1',
+        isActive: true,
+      });
       db.insuranceClaim.create.mockResolvedValue({
         id: 'clm-1',
         claimNumber: 'CLM-123456-789',
@@ -136,14 +145,18 @@ describe('InsuranceService', () => {
     it('should throw NotFoundException if admission record does not exist', async () => {
       db.admission.findFirst.mockResolvedValue(null);
 
-      await expect(service.createClaim(mockClinicId, claimDto)).rejects.toThrow(NotFoundException);
+      await expect(service.createClaim(mockClinicId, claimDto)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw NotFoundException if patient does not exist', async () => {
       db.admission.findFirst.mockResolvedValue({ id: 'adm-1' });
       db.patient.findFirst.mockResolvedValue(null);
 
-      await expect(service.createClaim(mockClinicId, claimDto)).rejects.toThrow(NotFoundException);
+      await expect(service.createClaim(mockClinicId, claimDto)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw NotFoundException if provider does not exist', async () => {
@@ -151,23 +164,34 @@ describe('InsuranceService', () => {
       db.patient.findFirst.mockResolvedValue({ id: 'pat-1' });
       db.insuranceProvider.findFirst.mockResolvedValue(null);
 
-      await expect(service.createClaim(mockClinicId, claimDto)).rejects.toThrow(NotFoundException);
+      await expect(service.createClaim(mockClinicId, claimDto)).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw BadRequestException if provider is inactive', async () => {
       db.admission.findFirst.mockResolvedValue({ id: 'adm-1' });
       db.patient.findFirst.mockResolvedValue({ id: 'pat-1' });
-      db.insuranceProvider.findFirst.mockResolvedValue({ id: 'prov-1', isActive: false });
+      db.insuranceProvider.findFirst.mockResolvedValue({
+        id: 'prov-1',
+        isActive: false,
+      });
 
-      await expect(service.createClaim(mockClinicId, claimDto)).rejects.toThrow(BadRequestException);
+      await expect(service.createClaim(mockClinicId, claimDto)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
   describe('getClaims and getClaimById', () => {
     it('should list claims with filters', async () => {
-      db.insuranceClaim.findMany.mockResolvedValue([{ id: 'clm-1', status: 'PRE_AUTH_PENDING' }]);
+      db.insuranceClaim.findMany.mockResolvedValue([
+        { id: 'clm-1', status: 'PRE_AUTH_PENDING' },
+      ]);
 
-      const result = await service.getClaims(mockClinicId, { status: 'PRE_AUTH_PENDING' });
+      const result = await service.getClaims(mockClinicId, {
+        status: 'PRE_AUTH_PENDING',
+      });
       expect(result).toHaveLength(1);
     });
 
@@ -181,7 +205,9 @@ describe('InsuranceService', () => {
     it('should throw NotFoundException if claim id not found', async () => {
       db.insuranceClaim.findFirst.mockResolvedValue(null);
 
-      await expect(service.getClaimById(mockClinicId, 'non-existent')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.getClaimById(mockClinicId, 'non-existent'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -214,7 +240,9 @@ describe('InsuranceService', () => {
       });
 
       await expect(
-        service.updateClaim(mockClinicId, 'clm-1', { status: 'ENHANCEMENT_REQUESTED' }),
+        service.updateClaim(mockClinicId, 'clm-1', {
+          status: 'ENHANCEMENT_REQUESTED',
+        }),
       ).rejects.toThrow(BadRequestException);
     });
   });

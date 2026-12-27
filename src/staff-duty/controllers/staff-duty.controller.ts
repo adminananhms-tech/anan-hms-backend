@@ -50,7 +50,10 @@ export class StaffDutyController {
   @ApiOperation({
     summary: 'Get live staff duty board and presence statuses for the clinic',
   })
-  @ApiResponse({ status: 200, description: 'List of staff members with duty status.' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of staff members with duty status.',
+  })
   getAllStaffDutyStatuses(
     @CurrentUser() user: UserContext,
     @Query('department') department?: string,
@@ -68,7 +71,8 @@ export class StaffDutyController {
 
   @Patch('my-status')
   @ApiOperation({
-    summary: 'Update duty presence status (Available, In Procedure, On Break, Off Duty) for current logged-in user',
+    summary:
+      'Update duty presence status (Available, In Procedure, On Break, Off Duty) for current logged-in user',
   })
   @ApiResponse({ status: 200, description: 'Duty status updated.' })
   updateMyDutyStatus(
@@ -81,9 +85,13 @@ export class StaffDutyController {
 
   @Get('emergency-available')
   @ApiOperation({
-    summary: 'Get available on-duty doctors and nurses for emergency crash response',
+    summary:
+      'Get available on-duty doctors and nurses for emergency crash response',
   })
-  @ApiResponse({ status: 200, description: 'Available emergency responders returned.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Available emergency responders returned.',
+  })
   getEmergencyAvailableStaff(
     @CurrentUser() user: UserContext,
     @Query('clinicId') clinicId?: string,
@@ -93,9 +101,13 @@ export class StaffDutyController {
 
   @Post('dispatch-emergency')
   @ApiOperation({
-    summary: '1-Click Code Blue / Emergency Team Dispatch: alerts available on-duty clinicians and binds to encounter',
+    summary:
+      '1-Click Code Blue / Emergency Team Dispatch: alerts available on-duty clinicians and binds to encounter',
   })
-  @ApiResponse({ status: 201, description: 'Emergency team dispatched successfully.' })
+  @ApiResponse({
+    status: 201,
+    description: 'Emergency team dispatched successfully.',
+  })
   dispatchEmergencyTeam(
     @CurrentUser() user: UserContext,
     @Body() dto: EmergencyDispatchDto,
@@ -106,7 +118,8 @@ export class StaffDutyController {
 
   @Get('tasks')
   @ApiOperation({
-    summary: 'List hospital staff auxiliary tasks (transport, cleaning, sample collection)',
+    summary:
+      'List hospital staff auxiliary tasks (transport, cleaning, sample collection)',
   })
   @ApiResponse({ status: 200, description: 'List of tasks returned.' })
   getAllTasks(
@@ -126,7 +139,8 @@ export class StaffDutyController {
 
   @Post('tasks')
   @ApiOperation({
-    summary: 'Dispatch a new staff task (bed cleaning, patient transport, lab sample)',
+    summary:
+      'Dispatch a new staff task (bed cleaning, patient transport, lab sample)',
   })
   @ApiResponse({ status: 201, description: 'Task created and dispatched.' })
   createTask(
@@ -139,13 +153,15 @@ export class StaffDutyController {
 
   @Patch('tasks/:id/status')
   @ApiOperation({
-    summary: 'Update task progress status (Accepted, In Progress, Completed, Cancelled)',
+    summary:
+      'Update task progress status (Accepted, In Progress, Completed, Cancelled)',
   })
   @ApiResponse({ status: 200, description: 'Task status updated.' })
   updateTaskStatus(
     @Param('id') id: string,
     @CurrentUser() user: UserContext,
-    @Body() body: { status: 'ACCEPTED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' },
+    @Body()
+    body: { status: 'ACCEPTED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' },
   ) {
     return this.staffDutyService.updateTaskStatus(id, user, body.status);
   }

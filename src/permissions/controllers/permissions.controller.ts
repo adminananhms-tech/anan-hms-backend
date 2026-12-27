@@ -49,9 +49,7 @@ export class PermissionsController {
     @Query('clinicId') clinicId?: string,
   ) {
     const targetClinicId =
-      user.role === UserRole.SUPER_ADMIN && clinicId
-        ? clinicId
-        : user.clinicId;
+      user.role === UserRole.SUPER_ADMIN && clinicId ? clinicId : user.clinicId;
     if (!targetClinicId) {
       throw new BadRequestException('Clinic context is required.');
     }
@@ -71,9 +69,7 @@ export class PermissionsController {
     @Query('clinicId') clinicId?: string,
   ) {
     const targetClinicId =
-      user.role === UserRole.SUPER_ADMIN && clinicId
-        ? clinicId
-        : user.clinicId;
+      user.role === UserRole.SUPER_ADMIN && clinicId ? clinicId : user.clinicId;
     if (!targetClinicId) {
       throw new BadRequestException('Clinic context is required.');
     }
@@ -100,9 +96,7 @@ export class PermissionsController {
     @Query('clinicId') clinicId?: string,
   ) {
     const targetClinicId =
-      user.role === UserRole.SUPER_ADMIN && clinicId
-        ? clinicId
-        : user.clinicId;
+      user.role === UserRole.SUPER_ADMIN && clinicId ? clinicId : user.clinicId;
     if (!targetClinicId) {
       throw new BadRequestException('Clinic context is required.');
     }
@@ -128,9 +122,7 @@ export class PermissionsController {
     @Query('clinicId') clinicId?: string,
   ) {
     const targetClinicId =
-      user.role === UserRole.SUPER_ADMIN && clinicId
-        ? clinicId
-        : user.clinicId;
+      user.role === UserRole.SUPER_ADMIN && clinicId ? clinicId : user.clinicId;
     if (!targetClinicId) {
       throw new BadRequestException('Clinic context is required.');
     }

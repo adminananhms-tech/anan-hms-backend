@@ -129,7 +129,9 @@ export class InsuranceService {
       where: { id: dto.admissionId, clinicId },
     });
     if (!admission) {
-      throw new NotFoundException('Inpatient admission record not found for this clinic.');
+      throw new NotFoundException(
+        'Inpatient admission record not found for this clinic.',
+      );
     }
 
     // 2. Validate Patient context
@@ -145,10 +147,14 @@ export class InsuranceService {
       where: { id: dto.providerId, clinicId },
     });
     if (!provider) {
-      throw new NotFoundException('Empanelled insurance provider not found for this clinic.');
+      throw new NotFoundException(
+        'Empanelled insurance provider not found for this clinic.',
+      );
     }
     if (!provider.isActive) {
-      throw new BadRequestException('Selected insurance provider is currently marked inactive.');
+      throw new BadRequestException(
+        'Selected insurance provider is currently marked inactive.',
+      );
     }
 
     // Generate unique human-readable claim number: CLM-<timestamp_suffix>-<random3>
@@ -171,7 +177,13 @@ export class InsuranceService {
       },
       include: {
         patient: {
-          select: { id: true, firstName: true, lastName: true, patientCode: true, phone: true },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+            phone: true,
+          },
         },
         provider: {
           select: { id: true, name: true, code: true, tpaEmail: true },
@@ -227,10 +239,22 @@ export class InsuranceService {
       where,
       include: {
         patient: {
-          select: { id: true, firstName: true, lastName: true, patientCode: true, phone: true },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+            phone: true,
+          },
         },
         provider: {
-          select: { id: true, name: true, code: true, tpaEmail: true, tollFreeNumber: true },
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            tpaEmail: true,
+            tollFreeNumber: true,
+          },
         },
         admission: {
           select: {
@@ -282,7 +306,14 @@ export class InsuranceService {
           },
         },
         provider: {
-          select: { id: true, name: true, code: true, tpaEmail: true, tpaPortalUrl: true, tollFreeNumber: true },
+          select: {
+            id: true,
+            name: true,
+            code: true,
+            tpaEmail: true,
+            tpaPortalUrl: true,
+            tollFreeNumber: true,
+          },
         },
         admission: {
           select: {
@@ -302,7 +333,9 @@ export class InsuranceService {
     });
 
     if (!claim) {
-      throw new NotFoundException(`Insurance claim with ID "${claimId}" not found.`);
+      throw new NotFoundException(
+        `Insurance claim with ID "${claimId}" not found.`,
+      );
     }
 
     return claim;
@@ -329,23 +362,37 @@ export class InsuranceService {
     });
 
     if (!claim) {
-      throw new NotFoundException(`Insurance claim with ID "${claimId}" not found.`);
+      throw new NotFoundException(
+        `Insurance claim with ID "${claimId}" not found.`,
+      );
     }
 
     if (claim.status === 'SETTLED') {
-      throw new BadRequestException('Cannot modify an already settled cashless claim.');
+      throw new BadRequestException(
+        'Cannot modify an already settled cashless claim.',
+      );
     }
 
     return this.prisma.insuranceClaim.update({
       where: { id: claimId },
       data: {
         status: dto.status ?? claim.status,
-        preAuthAmountAppr: dto.preAuthAmountAppr !== undefined ? dto.preAuthAmountAppr : claim.preAuthAmountAppr,
+        preAuthAmountAppr:
+          dto.preAuthAmountAppr !== undefined
+            ? dto.preAuthAmountAppr
+            : claim.preAuthAmountAppr,
         documentsBundleUrl: dto.documentsBundleUrl ?? claim.documentsBundleUrl,
         deductionReason: dto.deductionReason ?? claim.deductionReason,
       },
       include: {
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true } },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+          },
+        },
         provider: { select: { id: true, name: true, code: true } },
       },
     });
@@ -372,11 +419,15 @@ export class InsuranceService {
     });
 
     if (!claim) {
-      throw new NotFoundException(`Insurance claim with ID "${claimId}" not found.`);
+      throw new NotFoundException(
+        `Insurance claim with ID "${claimId}" not found.`,
+      );
     }
 
     // WHY: Validate split-billing balance: finalClaimAmount should equal approved + copay + deduction
-    const totalSplit = Number((dto.approvedAmount + dto.coPayAmount + dto.deductionAmount).toFixed(2));
+    const totalSplit = Number(
+      (dto.approvedAmount + dto.coPayAmount + dto.deductionAmount).toFixed(2),
+    );
     const expectedTotal = Number(dto.finalClaimAmount.toFixed(2));
 
     if (Math.abs(totalSplit - expectedTotal) > 0.05) {
@@ -398,7 +449,14 @@ export class InsuranceService {
         settledAt: new Date(),
       },
       include: {
-        patient: { select: { id: true, firstName: true, lastName: true, patientCode: true } },
+        patient: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            patientCode: true,
+          },
+        },
         provider: { select: { id: true, name: true, code: true } },
         admission: { select: { id: true, admissionNumber: true } },
       },
@@ -447,7 +505,8 @@ export class InsuranceService {
 
     for (const c of claims) {
       totalPreAuthRequested += c.preAuthAmountReq;
-      totalApprovedValue += c.approvedAmount > 0 ? c.approvedAmount : c.preAuthAmountAppr;
+      totalApprovedValue +=
+        c.approvedAmount > 0 ? c.approvedAmount : c.preAuthAmountAppr;
       totalCoPayValue += c.coPayAmount;
       totalDeductions += c.deductionAmount;
 

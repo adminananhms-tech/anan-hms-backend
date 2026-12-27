@@ -113,7 +113,12 @@ describe('AbdmService', () => {
       prisma.abhaProfile.findMany.mockResolvedValue([mockAbhaProfile]);
       prisma.abhaProfile.count.mockResolvedValue(1);
 
-      const result = await service.getAbhaProfiles(mockClinicId, 'Rahul', 1, 20);
+      const result = await service.getAbhaProfiles(
+        mockClinicId,
+        'Rahul',
+        1,
+        20,
+      );
 
       expect(prisma.abhaProfile.findMany).toHaveBeenCalled();
       expect(prisma.abhaProfile.count).toHaveBeenCalled();
@@ -136,7 +141,10 @@ describe('AbdmService', () => {
     it('should return profile for existing patient', async () => {
       prisma.abhaProfile.findFirst.mockResolvedValue(mockAbhaProfile);
 
-      const result = await service.getAbhaByPatient(mockClinicId, mockPatient.id);
+      const result = await service.getAbhaByPatient(
+        mockClinicId,
+        mockPatient.id,
+      );
       expect(result).toEqual(mockAbhaProfile);
       expect(prisma.abhaProfile.findFirst).toHaveBeenCalledWith({
         where: { clinicId: mockClinicId, patientId: mockPatient.id },
@@ -147,7 +155,10 @@ describe('AbdmService', () => {
     it('should return null when patient has no ABHA profile', async () => {
       prisma.abhaProfile.findFirst.mockResolvedValue(null);
 
-      const result = await service.getAbhaByPatient(mockClinicId, 'non-existent');
+      const result = await service.getAbhaByPatient(
+        mockClinicId,
+        'non-existent',
+      );
       expect(result).toBeNull();
     });
   });
@@ -190,12 +201,10 @@ describe('AbdmService', () => {
   describe('verifyOtpAndLinkAbha', () => {
     it('should throw BadRequestException if txnId is invalid and otp is not 123456', async () => {
       await expect(
-        service.verifyOtpAndLinkAbha(
-          mockClinicId,
-          mockPatient.id,
-          { txnId: 'invalid-txn', otp: '999999' },
-          mockUser,
-        ),
+        service.verifyOtpAndLinkAbha(mockClinicId, mockPatient.id, {
+          txnId: 'invalid-txn',
+          otp: '999999',
+        }),
       ).rejects.toThrow(BadRequestException);
     });
 
@@ -203,12 +212,10 @@ describe('AbdmService', () => {
       prisma.patient.findFirst.mockResolvedValue(null);
 
       await expect(
-        service.verifyOtpAndLinkAbha(
-          mockClinicId,
-          'non-existent',
-          { txnId: 'mock-txn', otp: '123456' },
-          mockUser,
-        ),
+        service.verifyOtpAndLinkAbha(mockClinicId, 'non-existent', {
+          txnId: 'mock-txn',
+          otp: '123456',
+        }),
       ).rejects.toThrow(NotFoundException);
     });
 
@@ -220,7 +227,6 @@ describe('AbdmService', () => {
         mockClinicId,
         mockPatient.id,
         { txnId: 'mock-txn', otp: '123456' },
-        mockUser,
       );
 
       expect(result).toEqual(mockAbhaProfile);
@@ -306,13 +312,17 @@ describe('AbdmService', () => {
             type: 'document',
             entry: expect.arrayContaining([
               expect.objectContaining({
-                resource: expect.objectContaining({ resourceType: 'Composition' }),
+                resource: expect.objectContaining({
+                  resourceType: 'Composition',
+                }),
               }),
               expect.objectContaining({
                 resource: expect.objectContaining({ resourceType: 'Patient' }),
               }),
               expect.objectContaining({
-                resource: expect.objectContaining({ resourceType: 'Organization' }),
+                resource: expect.objectContaining({
+                  resourceType: 'Organization',
+                }),
               }),
             ]),
           }),
@@ -338,7 +348,13 @@ describe('AbdmService', () => {
       prisma.fhirBundle.findMany.mockResolvedValue([mockBundle]);
       prisma.fhirBundle.count.mockResolvedValue(1);
 
-      const result = await service.getFhirBundles(mockClinicId, mockPatient.id, FhirBundleType.OPD_CONSULT, 1, 10);
+      const result = await service.getFhirBundles(
+        mockClinicId,
+        mockPatient.id,
+        FhirBundleType.OPD_CONSULT,
+        1,
+        10,
+      );
       expect(result.data).toHaveLength(1);
       expect(result.meta.total).toBe(1);
     });
@@ -354,7 +370,10 @@ describe('AbdmService', () => {
     it('should return single bundle when found', async () => {
       prisma.fhirBundle.findFirst.mockResolvedValue(mockBundle);
 
-      const result = await service.getFhirBundleById(mockClinicId, 'bundle-123');
+      const result = await service.getFhirBundleById(
+        mockClinicId,
+        'bundle-123',
+      );
       expect(result).toEqual(mockBundle);
     });
   });
@@ -413,7 +432,10 @@ describe('AbdmService', () => {
       expect(summary.totalFhirBundles).toBe(120);
       expect(summary.activeConsents).toBe(48);
       expect(summary.bundleBreakdown).toHaveLength(2);
-      expect(summary.bundleBreakdown[0]).toEqual({ type: 'OPD_CONSULT', count: 80 });
+      expect(summary.bundleBreakdown[0]).toEqual({
+        type: 'OPD_CONSULT',
+        count: 80,
+      });
     });
   });
 });

@@ -220,7 +220,9 @@ export class UsersService {
           whereClause.clinics = {
             some: {
               clinicId: targetClinicId,
-              role: { in: ['CLINIC_ADMIN', 'DOCTOR', 'RECEPTIONIST', 'LAB_STAFF'] },
+              role: {
+                in: ['CLINIC_ADMIN', 'DOCTOR', 'RECEPTIONIST', 'LAB_STAFF'],
+              },
             },
           };
         } else {
@@ -229,7 +231,9 @@ export class UsersService {
       } else if (query?.staffOnly) {
         whereClause.clinics = {
           some: {
-            role: { in: ['CLINIC_ADMIN', 'DOCTOR', 'RECEPTIONIST', 'LAB_STAFF'] },
+            role: {
+              in: ['CLINIC_ADMIN', 'DOCTOR', 'RECEPTIONIST', 'LAB_STAFF'],
+            },
           },
         };
       }
@@ -278,11 +282,15 @@ export class UsersService {
         .map((u: any) => {
           if (!u.clinics) return u;
           const primaryClinic = targetClinicId
-            ? u.clinics.find((c: any) => c.clinicId === targetClinicId) || u.clinics[0]
+            ? u.clinics.find((c: any) => c.clinicId === targetClinicId) ||
+              u.clinics[0]
             : u.clinics[0];
 
           // WHY: Exclude Super Admin from staff roster if staffOnly is requested or clinic-scoped
-          if (query?.staffOnly && primaryClinic?.role === UserRole.SUPER_ADMIN) {
+          if (
+            query?.staffOnly &&
+            primaryClinic?.role === UserRole.SUPER_ADMIN
+          ) {
             return null;
           }
 
@@ -336,7 +344,8 @@ export class UsersService {
         }
 
         const patients = await this.prisma.patient.findMany({
-          where: Object.keys(wherePatient).length > 0 ? wherePatient : undefined,
+          where:
+            Object.keys(wherePatient).length > 0 ? wherePatient : undefined,
           include: { clinic: true },
           orderBy: { createdAt: 'desc' },
         });
@@ -634,7 +643,9 @@ export class UsersService {
           }
           return {
             id: patient.id,
-            email: patient.email || `${patient.patientCode.toLowerCase()}@patient.clinic`,
+            email:
+              patient.email ||
+              `${patient.patientCode.toLowerCase()}@patient.clinic`,
             username: patient.patientCode,
             firstName: patient.firstName,
             lastName: patient.lastName,

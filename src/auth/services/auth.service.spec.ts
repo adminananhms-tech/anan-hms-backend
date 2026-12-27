@@ -176,7 +176,9 @@ describe('AuthService (Dynamic Permissions & Authentication Testing)', () => {
         expect.objectContaining({
           where: expect.objectContaining({
             OR: expect.arrayContaining([
-              expect.objectContaining({ username: { equals: 'dr_watson', mode: 'insensitive' } }),
+              expect.objectContaining({
+                username: { equals: 'dr_watson', mode: 'insensitive' },
+              }),
             ]),
           }),
         }),

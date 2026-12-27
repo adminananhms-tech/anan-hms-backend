@@ -12,7 +12,14 @@
  * Graphic TPR Trend Charts, Early Warning Scores, Daily IPD Logs
  */
 
-import { IsString, IsNotEmpty, IsOptional, IsNumber, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsNumber,
+  Min,
+  Max,
+} from 'class-validator';
 
 export class RecordTprVitalsDto {
   @IsString()
@@ -54,4 +61,3 @@ export class RecordTprVitalsDto {
   @IsOptional()
   clinicalNotes?: string;
 }
-

@@ -17,7 +17,11 @@
  */
 
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { OtService } from './ot.service';
 import { PrismaService } from '../../database/prisma.service';
 
@@ -122,7 +126,11 @@ describe('OtService', () => {
     };
 
     it('should create surgical booking and WHO checklist successfully', async () => {
-      db.otRoom.findFirst.mockResolvedValue({ id: 'room-1', name: 'Major OT 1', isActive: true });
+      db.otRoom.findFirst.mockResolvedValue({
+        id: 'room-1',
+        name: 'Major OT 1',
+        isActive: true,
+      });
       db.patient.findFirst.mockResolvedValue({ id: 'pat-1' });
       db.user.findFirst.mockResolvedValue({ id: 'doc-1' });
       db.otBooking.findMany.mockResolvedValue([]); // No conflicting bookings
@@ -140,20 +148,26 @@ describe('OtService', () => {
     it('should throw NotFoundException if OT room does not exist', async () => {
       db.otRoom.findFirst.mockResolvedValue(null);
 
-      await expect(service.createBooking(mockClinicId, bookingDto)).rejects.toThrow(NotFoundException);
+      await expect(
+        service.createBooking(mockClinicId, bookingDto),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException if OT room is inactive', async () => {
       db.otRoom.findFirst.mockResolvedValue({ id: 'room-1', isActive: false });
 
-      await expect(service.createBooking(mockClinicId, bookingDto)).rejects.toThrow(BadRequestException);
+      await expect(
+        service.createBooking(mockClinicId, bookingDto),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw NotFoundException if patient does not exist', async () => {
       db.otRoom.findFirst.mockResolvedValue({ id: 'room-1', isActive: true });
       db.patient.findFirst.mockResolvedValue(null);
 
-      await expect(service.createBooking(mockClinicId, bookingDto)).rejects.toThrow(NotFoundException);
+      await expect(
+        service.createBooking(mockClinicId, bookingDto),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw NotFoundException if surgeon does not exist', async () => {
@@ -161,7 +175,9 @@ describe('OtService', () => {
       db.patient.findFirst.mockResolvedValue({ id: 'pat-1' });
       db.user.findFirst.mockResolvedValue(null);
 
-      await expect(service.createBooking(mockClinicId, bookingDto)).rejects.toThrow(NotFoundException);
+      await expect(
+        service.createBooking(mockClinicId, bookingDto),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException if startTime >= endTime', async () => {
@@ -179,7 +195,11 @@ describe('OtService', () => {
     });
 
     it('should throw ConflictException if time overlaps with existing booking in same room', async () => {
-      db.otRoom.findFirst.mockResolvedValue({ id: 'room-1', name: 'Major OT 1', isActive: true });
+      db.otRoom.findFirst.mockResolvedValue({
+        id: 'room-1',
+        name: 'Major OT 1',
+        isActive: true,
+      });
       db.patient.findFirst.mockResolvedValue({ id: 'pat-1' });
       db.user.findFirst.mockResolvedValue({ id: 'doc-1' });
       // Existing booking from 10:00 to 12:00 clashes with 09:00 to 11:00
@@ -187,13 +207,17 @@ describe('OtService', () => {
         { id: 'b-existing', startTime: '10:00', endTime: '12:00' },
       ]);
 
-      await expect(service.createBooking(mockClinicId, bookingDto)).rejects.toThrow(ConflictException);
+      await expect(
+        service.createBooking(mockClinicId, bookingDto),
+      ).rejects.toThrow(ConflictException);
     });
   });
 
   describe('getBookings and getBookingById', () => {
     it('should list bookings with date/status filters', async () => {
-      db.otBooking.findMany.mockResolvedValue([{ id: 'b-1', status: 'SCHEDULED' }]);
+      db.otBooking.findMany.mockResolvedValue([
+        { id: 'b-1', status: 'SCHEDULED' },
+      ]);
 
       const result = await service.getBookings(mockClinicId, {
         date: '2026-11-05',
@@ -203,7 +227,10 @@ describe('OtService', () => {
     });
 
     it('should return a single booking by ID', async () => {
-      db.otBooking.findFirst.mockResolvedValue({ id: 'b-1', bookingNumber: 'OT-101' });
+      db.otBooking.findFirst.mockResolvedValue({
+        id: 'b-1',
+        bookingNumber: 'OT-101',
+      });
 
       const result = await service.getBookingById(mockClinicId, 'b-1');
       expect(result.id).toBe('b-1');
@@ -212,7 +239,9 @@ describe('OtService', () => {
     it('should throw NotFoundException if booking not found', async () => {
       db.otBooking.findFirst.mockResolvedValue(null);
 
-      await expect(service.getBookingById(mockClinicId, 'non-existent')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.getBookingById(mockClinicId, 'non-existent'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 

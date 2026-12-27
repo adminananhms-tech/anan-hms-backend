@@ -16,7 +16,13 @@
  * IPD Bed Management, Cashless Desk, Pre-Authorization Submission.
  */
 
-import { IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Min } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+} from 'class-validator';
 
 export class CreateClaimDto {
   @IsString()

@@ -70,7 +70,11 @@ export class PharmacyController {
     @Query('search') search?: string,
     @Query('category') category?: string,
   ) {
-    return this.pharmacyService.getItems(this.getClinicId(user), search, category);
+    return this.pharmacyService.getItems(
+      this.getClinicId(user),
+      search,
+      category,
+    );
   }
 
   /**
@@ -86,7 +90,10 @@ export class PharmacyController {
   @ApiOperation({ summary: 'Create new pharmacy item' })
   @ApiResponse({ status: 201, description: 'Item created successfully' })
   @RequirePermissions(Permission.PHARMACY_INVENTORY_MANAGE)
-  async createItem(@CurrentUser() user: UserContext, @Body() dto: CreatePharmacyItemDto) {
+  async createItem(
+    @CurrentUser() user: UserContext,
+    @Body() dto: CreatePharmacyItemDto,
+  ) {
     return this.pharmacyService.createItem(this.getClinicId(user), dto);
   }
 
@@ -101,14 +108,21 @@ export class PharmacyController {
    */
   @Get('batches')
   @ApiOperation({ summary: 'Get batches ordered by FEFO' })
-  @ApiResponse({ status: 200, description: 'List of batches with expiry flags' })
+  @ApiResponse({
+    status: 200,
+    description: 'List of batches with expiry flags',
+  })
   @RequirePermissions(Permission.PHARMACY_VIEW)
   async getBatches(
     @CurrentUser() user: UserContext,
     @Query('itemId') itemId?: string,
     @Query('status') status?: 'all' | 'active' | 'expiring_soon' | 'expired',
   ) {
-    return this.pharmacyService.getBatches(this.getClinicId(user), itemId, status);
+    return this.pharmacyService.getBatches(
+      this.getClinicId(user),
+      itemId,
+      status,
+    );
   }
 
   /**
@@ -124,7 +138,10 @@ export class PharmacyController {
   @ApiOperation({ summary: 'Inward a new stock batch' })
   @ApiResponse({ status: 201, description: 'Batch created successfully' })
   @RequirePermissions(Permission.PHARMACY_INVENTORY_MANAGE)
-  async createBatch(@CurrentUser() user: UserContext, @Body() dto: CreateBatchDto) {
+  async createBatch(
+    @CurrentUser() user: UserContext,
+    @Body() dto: CreateBatchDto,
+  ) {
     return this.pharmacyService.createBatch(this.getClinicId(user), dto);
   }
 
@@ -158,7 +175,10 @@ export class PharmacyController {
   @ApiOperation({ summary: 'Register a pharmaceutical supplier' })
   @ApiResponse({ status: 201, description: 'Supplier registered' })
   @RequirePermissions(Permission.PHARMACY_PURCHASE_ORDER)
-  async createSupplier(@CurrentUser() user: UserContext, @Body() dto: CreateSupplierDto) {
+  async createSupplier(
+    @CurrentUser() user: UserContext,
+    @Body() dto: CreateSupplierDto,
+  ) {
     return this.pharmacyService.createSupplier(this.getClinicId(user), dto);
   }
 
@@ -172,10 +192,15 @@ export class PharmacyController {
    * Requires `PHARMACY_DISPENSE` permission.
    */
   @Post('dispense')
-  @ApiOperation({ summary: 'Dispense medication with atomic FEFO stock deduction' })
+  @ApiOperation({
+    summary: 'Dispense medication with atomic FEFO stock deduction',
+  })
   @ApiResponse({ status: 201, description: 'Medication dispensed' })
   @RequirePermissions(Permission.PHARMACY_DISPENSE)
-  async dispense(@CurrentUser() user: UserContext, @Body() dto: CreateDispenseDto) {
+  async dispense(
+    @CurrentUser() user: UserContext,
+    @Body() dto: CreateDispenseDto,
+  ) {
     return this.pharmacyService.dispense(this.getClinicId(user), user.id, dto);
   }
 
@@ -192,7 +217,10 @@ export class PharmacyController {
   @ApiOperation({ summary: 'List past dispensations' })
   @ApiResponse({ status: 200, description: 'List of dispensations' })
   @RequirePermissions(Permission.PHARMACY_VIEW)
-  async getDispenses(@CurrentUser() user: UserContext, @Query('limit') limit?: string) {
+  async getDispenses(
+    @CurrentUser() user: UserContext,
+    @Query('limit') limit?: string,
+  ) {
     return this.pharmacyService.getDispenses(
       this.getClinicId(user),
       limit ? parseInt(limit, 10) : 50,

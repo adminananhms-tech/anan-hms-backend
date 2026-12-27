@@ -16,7 +16,12 @@
  * Nursing MAR, IPD Ward Orders, Patient Safety Dose Tracking
  */
 
-import { IsString, IsNotEmpty, IsOptional, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsDateString,
+} from 'class-validator';
 
 export class CreateMedicationScheduleDto {
   @IsString()
@@ -47,4 +52,3 @@ export class CreateMedicationScheduleDto {
   @IsOptional()
   remarks?: string;
 }
-

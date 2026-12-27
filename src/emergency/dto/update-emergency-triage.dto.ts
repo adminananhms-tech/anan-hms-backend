@@ -15,7 +15,14 @@
  * Continuous ER Vitals Monitoring, Resuscitation Escalation, Bed Allocation.
  */
 
-import { IsInt, IsObject, IsOptional, IsString, Max, Min } from 'class-validator';
+import {
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 
 export class UpdateEmergencyTriageDto {
   @IsInt()

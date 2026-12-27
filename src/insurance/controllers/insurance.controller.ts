@@ -62,7 +62,9 @@ export class InsuranceController {
    */
   private getClinicId(user: UserContext): string {
     if (!user.clinicId) {
-      throw new BadRequestException('Clinic context is required for insurance operations.');
+      throw new BadRequestException(
+        'Clinic context is required for insurance operations.',
+      );
     }
     return user.clinicId;
   }
@@ -79,7 +81,10 @@ export class InsuranceController {
   @Post('providers')
   @RequirePermissions(Permission.INSURANCE_CLAIM_MANAGE)
   @ApiOperation({ summary: 'Empanel new TPA or health insurance provider' })
-  @ApiResponse({ status: 201, description: 'Insurance provider empanelled successfully.' })
+  @ApiResponse({
+    status: 201,
+    description: 'Insurance provider empanelled successfully.',
+  })
   async createProvider(
     @CurrentUser() user: UserContext,
     @Body() dto: CreateInsuranceProviderDto,
@@ -98,7 +103,9 @@ export class InsuranceController {
    */
   @Get('providers')
   @RequirePermissions(Permission.INSURANCE_VIEW)
-  @ApiOperation({ summary: 'List empanelled insurance providers and claim volume' })
+  @ApiOperation({
+    summary: 'List empanelled insurance providers and claim volume',
+  })
   async getProviders(@CurrentUser() user: UserContext) {
     return this.insuranceService.getProviders(this.getClinicId(user));
   }
@@ -114,7 +121,9 @@ export class InsuranceController {
    */
   @Get('claims/summary')
   @RequirePermissions(Permission.INSURANCE_VIEW)
-  @ApiOperation({ summary: 'Get aggregate TPA and cashless claims summary statistics' })
+  @ApiOperation({
+    summary: 'Get aggregate TPA and cashless claims summary statistics',
+  })
   async getClaimsSummary(@CurrentUser() user: UserContext) {
     return this.insuranceService.getClaimsSummary(this.getClinicId(user));
   }
@@ -130,7 +139,9 @@ export class InsuranceController {
    */
   @Post('claims')
   @RequirePermissions(Permission.INSURANCE_CLAIM_MANAGE)
-  @ApiOperation({ summary: 'Submit cashless pre-authorization request for inpatient' })
+  @ApiOperation({
+    summary: 'Submit cashless pre-authorization request for inpatient',
+  })
   @ApiResponse({ status: 201, description: 'Insurance claim initiated.' })
   async createClaim(
     @CurrentUser() user: UserContext,
@@ -150,7 +161,9 @@ export class InsuranceController {
    */
   @Get('claims')
   @RequirePermissions(Permission.INSURANCE_VIEW)
-  @ApiOperation({ summary: 'List cashless claims with optional status or patient filters' })
+  @ApiOperation({
+    summary: 'List cashless claims with optional status or patient filters',
+  })
   async getClaims(
     @CurrentUser() user: UserContext,
     @Query('status') status?: string,
@@ -194,7 +207,9 @@ export class InsuranceController {
    */
   @Patch('claims/:id')
   @RequirePermissions(Permission.INSURANCE_CLAIM_MANAGE)
-  @ApiOperation({ summary: 'Update claim progress or intermediate pre-auth status' })
+  @ApiOperation({
+    summary: 'Update claim progress or intermediate pre-auth status',
+  })
   async updateClaim(
     @CurrentUser() user: UserContext,
     @Param('id') id: string,
@@ -217,7 +232,10 @@ export class InsuranceController {
    */
   @Post('claims/:id/settle')
   @RequirePermissions(Permission.INSURANCE_SETTLEMENT)
-  @ApiOperation({ summary: 'Finalize cashless claim settlement with co-pay split at discharge' })
+  @ApiOperation({
+    summary:
+      'Finalize cashless claim settlement with co-pay split at discharge',
+  })
   async settleClaim(
     @CurrentUser() user: UserContext,
     @Param('id') id: string,

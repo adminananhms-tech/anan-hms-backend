@@ -177,9 +177,9 @@ describe('AppointmentsService', () => {
         role: UserRole.DOCTOR,
       });
 
-      jest.spyOn(service, 'getAvailability').mockResolvedValue([
-        { time: '10:00', available: true },
-      ]);
+      jest
+        .spyOn(service, 'getAvailability')
+        .mockResolvedValue([{ time: '10:00', available: true }]);
 
       mockPrisma.appointment.create.mockImplementation(({ data }: any) =>
         Promise.resolve({ id: 'appt-new-1', ...data }),
@@ -203,9 +203,9 @@ describe('AppointmentsService', () => {
         role: UserRole.DOCTOR,
       });
 
-      jest.spyOn(service, 'getAvailability').mockResolvedValue([
-        { time: '10:00', available: true },
-      ]);
+      jest
+        .spyOn(service, 'getAvailability')
+        .mockResolvedValue([{ time: '10:00', available: true }]);
 
       // Consultation occurred 3 days ago
       const recentDate = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
@@ -240,9 +240,9 @@ describe('AppointmentsService', () => {
         role: UserRole.DOCTOR,
       });
 
-      jest.spyOn(service, 'getAvailability').mockResolvedValue([
-        { time: '10:00', available: true },
-      ]);
+      jest
+        .spyOn(service, 'getAvailability')
+        .mockResolvedValue([{ time: '10:00', available: true }]);
 
       mockPrisma.consultation.findFirst.mockResolvedValue(null);
 
@@ -339,7 +339,9 @@ describe('AppointmentsService', () => {
         role: UserRole.DOCTOR,
       });
       mockPrisma.appointment.count.mockResolvedValue(0);
-      mockPrisma.consultation.findFirst.mockResolvedValue({ id: 'cons-recent' });
+      mockPrisma.consultation.findFirst.mockResolvedValue({
+        id: 'cons-recent',
+      });
       mockPrisma.appointment.create.mockImplementation(({ data }: any) =>
         Promise.resolve({ id: 'appt-walkin-followup', ...data }),
       );
@@ -423,9 +425,9 @@ describe('AppointmentsService', () => {
     it('should throw NotFoundException if appointment does not exist', async () => {
       mockPrisma.appointment.findUnique.mockResolvedValue(null);
 
-      await expect(service.findOne('non-existent', mockUserContext)).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.findOne('non-existent', mockUserContext),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw ForbiddenException if user belongs to a different clinic and not SUPER_ADMIN', async () => {
@@ -434,9 +436,9 @@ describe('AppointmentsService', () => {
         clinicId: 'different-clinic',
       });
 
-      await expect(service.findOne('appt-diff', mockUserContext)).rejects.toThrow(
-        ForbiddenException,
-      );
+      await expect(
+        service.findOne('appt-diff', mockUserContext),
+      ).rejects.toThrow(ForbiddenException);
     });
 
     it('should return appointment for SUPER_ADMIN even with different clinic', async () => {
@@ -484,9 +486,9 @@ describe('AppointmentsService', () => {
     it('should throw ConflictException when rescheduling to an unavailable slot', async () => {
       mockPrisma.appointment.findUnique.mockResolvedValue(existingAppt);
 
-      jest.spyOn(service, 'getAvailability').mockResolvedValue([
-        { time: '11:00', available: false },
-      ]);
+      jest
+        .spyOn(service, 'getAvailability')
+        .mockResolvedValue([{ time: '11:00', available: false }]);
 
       await expect(
         service.update('appt-1', mockUserContext, {
@@ -498,9 +500,9 @@ describe('AppointmentsService', () => {
     it('should reschedule when the new slot is available', async () => {
       mockPrisma.appointment.findUnique.mockResolvedValue(existingAppt);
 
-      jest.spyOn(service, 'getAvailability').mockResolvedValue([
-        { time: '11:00', available: true },
-      ]);
+      jest
+        .spyOn(service, 'getAvailability')
+        .mockResolvedValue([{ time: '11:00', available: true }]);
 
       const newDate = '2026-11-02T11:00:00.000Z';
       mockPrisma.appointment.update.mockResolvedValue({
@@ -586,9 +588,13 @@ describe('AppointmentsService', () => {
         Promise.resolve({ id: 'appt-1', ...data }),
       );
 
-      const result = await service.updateQueueStatus('appt-1', mockUserContext, {
-        queueStatus: 'CALLED',
-      });
+      const result = await service.updateQueueStatus(
+        'appt-1',
+        mockUserContext,
+        {
+          queueStatus: 'CALLED',
+        },
+      );
 
       expect(result.queueStatus).toBe('CALLED');
       expect(result.calledTime).toBeDefined();
@@ -603,10 +609,14 @@ describe('AppointmentsService', () => {
         Promise.resolve({ id: 'appt-1', ...data }),
       );
 
-      const result = await service.updateQueueStatus('appt-1', mockUserContext, {
-        queueStatus: 'COMPLETED',
-        priority: 2,
-      });
+      const result = await service.updateQueueStatus(
+        'appt-1',
+        mockUserContext,
+        {
+          queueStatus: 'COMPLETED',
+          priority: 2,
+        },
+      );
 
       expect(result.queueStatus).toBe('COMPLETED');
       expect(result.status).toBe('COMPLETED');
@@ -620,11 +630,10 @@ describe('AppointmentsService', () => {
   describe('getAvailability', () => {
     it('should throw BadRequestException if clinic context is missing', async () => {
       await expect(
-        service.getAvailability(
-          mockDoctorId,
-          '2026-11-02',
-          { ...mockUserContext, clinicId: null } as any,
-        ),
+        service.getAvailability(mockDoctorId, '2026-11-02', {
+          ...mockUserContext,
+          clinicId: null,
+        } as any),
       ).rejects.toThrow(BadRequestException);
     });
 

@@ -20,7 +20,8 @@ import { IsNotEmpty, IsString, Length, Matches } from 'class-validator';
 
 export class VerifyOtpDto {
   @ApiProperty({
-    description: 'Transaction ID issued by ABDM gateway during enrollment initiation',
+    description:
+      'Transaction ID issued by ABDM gateway during enrollment initiation',
     example: 'abdm-txn-98214-4123a',
   })
   @IsString()
@@ -28,7 +29,8 @@ export class VerifyOtpDto {
   txnId: string;
 
   @ApiProperty({
-    description: '6-digit One-Time Password received on registered mobile/Aadhaar',
+    description:
+      '6-digit One-Time Password received on registered mobile/Aadhaar',
     example: '123456',
   })
   @IsString()
@@ -37,4 +39,3 @@ export class VerifyOtpDto {
   @Matches(/^\d{6}$/, { message: 'OTP must be exactly 6 digits' })
   otp: string;
 }
-

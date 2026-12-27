@@ -18,7 +18,6 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 describe('PharmacyService', () => {
   let service: PharmacyService;
-  let prisma: any;
 
   const mockClinicId = 'clinic-alpha-123';
   const mockUserId = 'user-dispenser-456';
@@ -66,7 +65,6 @@ describe('PharmacyService', () => {
     }).compile();
 
     service = module.get<PharmacyService>(PharmacyService);
-    prisma = module.get<PrismaService>(PrismaService);
   });
 
   describe('getItems', () => {
@@ -139,7 +137,9 @@ describe('PharmacyService', () => {
     });
 
     it('should throw BadRequestException if item with same name already exists in clinic', async () => {
-      mockPrismaService.pharmacyItem.findFirst.mockResolvedValue({ id: 'existing-id' });
+      mockPrismaService.pharmacyItem.findFirst.mockResolvedValue({
+        id: 'existing-id',
+      });
 
       await expect(
         service.createItem(mockClinicId, {
@@ -218,7 +218,9 @@ describe('PharmacyService', () => {
     });
 
     it('should create batch successfully when valid', async () => {
-      mockPrismaService.pharmacyItem.findFirst.mockResolvedValue({ id: 'item-1' });
+      mockPrismaService.pharmacyItem.findFirst.mockResolvedValue({
+        id: 'item-1',
+      });
       mockPrismaService.pharmacyBatch.findFirst.mockResolvedValue(null);
       mockPrismaService.pharmacyBatch.create.mockResolvedValue({
         id: 'batch-123',
@@ -264,9 +266,18 @@ describe('PharmacyService', () => {
 
       await expect(
         service.dispense(mockClinicId, mockUserId, {
-          items: [{ itemId: 'item-1', batchId: 'b-expired', quantity: 2, unitPrice: 10 }],
+          items: [
+            {
+              itemId: 'item-1',
+              batchId: 'b-expired',
+              quantity: 2,
+              unitPrice: 10,
+            },
+          ],
         }),
-      ).rejects.toThrow(/Safety Violation: Batch "OLD-01" for Expired Medicine expired/);
+      ).rejects.toThrow(
+        /Safety Violation: Batch "OLD-01" for Expired Medicine expired/,
+      );
     });
 
     it('should block dispensing if requested quantity exceeds current stock', async () => {
@@ -283,9 +294,18 @@ describe('PharmacyService', () => {
 
       await expect(
         service.dispense(mockClinicId, mockUserId, {
-          items: [{ itemId: 'item-1', batchId: 'b-short', quantity: 10, unitPrice: 25 }],
+          items: [
+            {
+              itemId: 'item-1',
+              batchId: 'b-short',
+              quantity: 10,
+              unitPrice: 25,
+            },
+          ],
         }),
-      ).rejects.toThrow(/Insufficient Stock: Batch "SHORT-01" for Antibiotic has only 3 units available/);
+      ).rejects.toThrow(
+        /Insufficient Stock: Batch "SHORT-01" for Antibiotic has only 3 units available/,
+      );
     });
 
     it('should atomically deduct stock and create dispense record when valid', async () => {
@@ -312,7 +332,9 @@ describe('PharmacyService', () => {
       });
 
       const result = await service.dispense(mockClinicId, mockUserId, {
-        items: [{ itemId: 'item-1', batchId: 'b-valid', quantity: 2, unitPrice: 20 }],
+        items: [
+          { itemId: 'item-1', batchId: 'b-valid', quantity: 2, unitPrice: 20 },
+        ],
       });
 
       expect(mockPrismaService.pharmacyBatch.update).toHaveBeenCalledWith({
@@ -341,7 +363,9 @@ describe('PharmacyService', () => {
     });
 
     it('should reject duplicate supplier name', async () => {
-      mockPrismaService.pharmacySupplier.findFirst.mockResolvedValue({ id: 'sup-existing' });
+      mockPrismaService.pharmacySupplier.findFirst.mockResolvedValue({
+        id: 'sup-existing',
+      });
 
       await expect(
         service.createSupplier(mockClinicId, {
@@ -352,4 +376,3 @@ describe('PharmacyService', () => {
     });
   });
 });
-

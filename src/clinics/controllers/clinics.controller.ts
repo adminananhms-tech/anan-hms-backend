@@ -44,7 +44,8 @@ export class ClinicsController {
 
   @Get()
   @ApiOperation({
-    summary: 'List clinics accessible to the current user (all clinics for Super Admin)',
+    summary:
+      'List clinics accessible to the current user (all clinics for Super Admin)',
   })
   @ApiResponse({
     status: 200,

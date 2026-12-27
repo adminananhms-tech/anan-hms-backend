@@ -16,7 +16,7 @@
  * Inpatient Discharge Billing, TPA Cashless Settlement, Split-Billing Ledger.
  */
 
-import { IsNotEmpty, IsNumber, IsOptional, IsString, Min } from 'class-validator';
+import { IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 export class SettleClaimDto {
   @IsNumber()

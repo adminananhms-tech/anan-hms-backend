@@ -70,7 +70,11 @@ export class NursingController {
     @Query('admissionId') admissionId?: string,
     @Query('status') status?: string,
   ) {
-    return this.nursingService.getMedicationSchedules(this.getClinicId(user), admissionId, status);
+    return this.nursingService.getMedicationSchedules(
+      this.getClinicId(user),
+      admissionId,
+      status,
+    );
   }
 
   /**
@@ -90,7 +94,10 @@ export class NursingController {
     @CurrentUser() user: UserContext,
     @Body() dto: CreateMedicationScheduleDto,
   ) {
-    return this.nursingService.createMedicationSchedule(this.getClinicId(user), dto);
+    return this.nursingService.createMedicationSchedule(
+      this.getClinicId(user),
+      dto,
+    );
   }
 
   /**
@@ -111,7 +118,12 @@ export class NursingController {
     @Param('id') id: string,
     @Body() dto: AdministerMedicationDto,
   ) {
-    return this.nursingService.administerDose(this.getClinicId(user), id, user.id, dto);
+    return this.nursingService.administerDose(
+      this.getClinicId(user),
+      id,
+      user.id,
+      dto,
+    );
   }
 
   /**
@@ -131,7 +143,10 @@ export class NursingController {
     @CurrentUser() user: UserContext,
     @Param('admissionId') admissionId: string,
   ) {
-    return this.nursingService.getTprVitalsHistory(this.getClinicId(user), admissionId);
+    return this.nursingService.getTprVitalsHistory(
+      this.getClinicId(user),
+      admissionId,
+    );
   }
 
   /**
@@ -151,7 +166,11 @@ export class NursingController {
     @CurrentUser() user: UserContext,
     @Body() dto: RecordTprVitalsDto,
   ) {
-    return this.nursingService.recordTprVitals(this.getClinicId(user), user.id, dto);
+    return this.nursingService.recordTprVitals(
+      this.getClinicId(user),
+      user.id,
+      dto,
+    );
   }
 
   /**
@@ -196,7 +215,11 @@ export class NursingController {
     @CurrentUser() user: UserContext,
     @Body() dto: CreateShiftHandoverDto,
   ) {
-    return this.nursingService.createShiftHandover(this.getClinicId(user), user.id, dto);
+    return this.nursingService.createShiftHandover(
+      this.getClinicId(user),
+      user.id,
+      dto,
+    );
   }
 
   /**
@@ -216,7 +239,10 @@ export class NursingController {
     @CurrentUser() user: UserContext,
     @Param('id') id: string,
   ) {
-    return this.nursingService.acknowledgeShiftHandover(this.getClinicId(user), id, user.id);
+    return this.nursingService.acknowledgeShiftHandover(
+      this.getClinicId(user),
+      id,
+      user.id,
+    );
   }
 }
-

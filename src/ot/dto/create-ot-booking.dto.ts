@@ -16,7 +16,14 @@
  * Inpatient (IPD) Admissions, Surgical Safety Checklist, Recovery Ward Roster.
  */
 
-import { IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsDateString,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+} from 'class-validator';
 
 export class CreateOtBookingDto {
   @IsString()

@@ -16,7 +16,14 @@
  * TPA Empanelled Directory, Cashless Pre-Auth Desk, Inpatient Claim Settlement.
  */
 
-import { IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString, IsUrl } from 'class-validator';
+import {
+  IsBoolean,
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+} from 'class-validator';
 
 export class CreateInsuranceProviderDto {
   @IsString()

@@ -16,7 +16,13 @@
  */
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+} from 'class-validator';
 
 export enum AbhaVerificationMethod {
   AADHAAR_OTP = 'AADHAAR_OTP',
@@ -26,7 +32,8 @@ export enum AbhaVerificationMethod {
 
 export class CreateAbhaDto {
   @ApiProperty({
-    description: 'Internal patient identifier to associate the ABHA profile with',
+    description:
+      'Internal patient identifier to associate the ABHA profile with',
     example: 'd9b2d63d-a233-4f27-94d7-0130f6b3e712',
   })
   @IsString()
@@ -34,13 +41,15 @@ export class CreateAbhaDto {
   patientId: string;
 
   @ApiPropertyOptional({
-    description: '12-digit Aadhaar number or 10-digit mobile number for OTP initiation',
+    description:
+      '12-digit Aadhaar number or 10-digit mobile number for OTP initiation',
     example: '9876543210',
   })
   @IsString()
   @IsOptional()
   @Matches(/^(\d{10}|\d{12})$/, {
-    message: 'Identifier must be either a 10-digit mobile number or 12-digit Aadhaar number',
+    message:
+      'Identifier must be either a 10-digit mobile number or 12-digit Aadhaar number',
   })
   identifier?: string;
 
@@ -59,6 +68,6 @@ export class CreateAbhaDto {
   })
   @IsEnum(AbhaVerificationMethod)
   @IsOptional()
-  verificationMethod?: AbhaVerificationMethod = AbhaVerificationMethod.AADHAAR_OTP;
+  verificationMethod?: AbhaVerificationMethod =
+    AbhaVerificationMethod.AADHAAR_OTP;
 }
-

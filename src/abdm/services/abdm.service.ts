@@ -30,7 +30,7 @@ import { UserContext } from '../../types';
 import { CreateAbhaDto } from '../dto/create-abha.dto';
 import { VerifyOtpDto } from '../dto/verify-otp.dto';
 import { FhirBundleType, GenerateFhirDto } from '../dto/generate-fhir.dto';
-import { AbhaConsentStatus, UpdateConsentDto } from '../dto/update-consent.dto';
+import { UpdateConsentDto } from '../dto/update-consent.dto';
 
 export interface AbdmEnrollmentSession {
   txnId: string;
@@ -46,7 +46,10 @@ export class AbdmService {
 
   // WHY: In-memory simulation store for ABDM OTP verification transactions during sandbox evaluation.
   // In production, this proxies directly to the National Health Authority (NHA) ABDM Gateway APIs.
-  private readonly activeOtpSessions = new Map<string, { patientId: string; identifier: string; preferredAddress?: string }>();
+  private readonly activeOtpSessions = new Map<
+    string,
+    { patientId: string; identifier: string; preferredAddress?: string }
+  >();
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -177,13 +180,16 @@ export class AbdmService {
     });
 
     if (!patient) {
-      throw new NotFoundException(`Patient with ID "${dto.patientId}" was not found in this clinic.`);
+      throw new NotFoundException(
+        `Patient with ID "${dto.patientId}" was not found in this clinic.`,
+      );
     }
 
     const rawIdentifier = dto.identifier || patient.phone || '9999999999';
-    const masked = rawIdentifier.length > 4
-      ? '*'.repeat(rawIdentifier.length - 4) + rawIdentifier.slice(-4)
-      : rawIdentifier;
+    const masked =
+      rawIdentifier.length > 4
+        ? '*'.repeat(rawIdentifier.length - 4) + rawIdentifier.slice(-4)
+        : rawIdentifier;
 
     const txnId = `abdm-txn-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
@@ -224,11 +230,12 @@ export class AbdmService {
     clinicId: string,
     patientId: string,
     dto: VerifyOtpDto,
-    user: UserContext,
   ) {
     const session = this.activeOtpSessions.get(dto.txnId);
     if (!session && dto.otp !== '123456') {
-      throw new BadRequestException('Invalid or expired ABDM transaction ID. Please initiate OTP again.');
+      throw new BadRequestException(
+        'Invalid or expired ABDM transaction ID. Please initiate OTP again.',
+      );
     }
 
     const resolvedPatientId = session?.patientId || patientId;
@@ -237,15 +244,23 @@ export class AbdmService {
     });
 
     if (!patient) {
-      throw new NotFoundException(`Patient "${resolvedPatientId}" not found in clinic context.`);
+      throw new NotFoundException(
+        `Patient "${resolvedPatientId}" not found in clinic context.`,
+      );
     }
 
     // WHY: Generate realistic 14-digit ABHA number standard: XX-XXXX-XXXX-XXXX
-    const random14 = Array.from({ length: 14 }, () => Math.floor(Math.random() * 10)).join('');
+    const random14 = Array.from({ length: 14 }, () =>
+      Math.floor(Math.random() * 10),
+    ).join('');
     const formattedAbhaNumber = `${random14.slice(0, 2)}-${random14.slice(2, 6)}-${random14.slice(6, 10)}-${random14.slice(10, 14)}`;
 
-    const preferredHandle = session?.preferredAddress || `${patient.firstName.toLowerCase()}.${patient.patientCode.toLowerCase()}`;
-    const abhaAddress = preferredHandle.includes('@abdm') ? preferredHandle : `${preferredHandle}@abdm`;
+    const preferredHandle =
+      session?.preferredAddress ||
+      `${patient.firstName.toLowerCase()}.${patient.patientCode.toLowerCase()}`;
+    const abhaAddress = preferredHandle.includes('@abdm')
+      ? preferredHandle
+      : `${preferredHandle}@abdm`;
 
     const profile = await this.prisma.abhaProfile.upsert({
       where: { patientId: patient.id },
@@ -283,7 +298,9 @@ export class AbdmService {
     // Cleanup session
     this.activeOtpSessions.delete(dto.txnId);
 
-    this.logger.log(`ABHA profile linked successfully for patient ${patient.id}. ABHA: ${formattedAbhaNumber}`);
+    this.logger.log(
+      `ABHA profile linked successfully for patient ${patient.id}. ABHA: ${formattedAbhaNumber}`,
+    );
     return profile;
   }
 
@@ -314,7 +331,9 @@ export class AbdmService {
     });
 
     if (!patient) {
-      throw new NotFoundException(`Patient with ID "${dto.patientId}" was not found.`);
+      throw new NotFoundException(
+        `Patient with ID "${dto.patientId}" was not found.`,
+      );
     }
 
     const clinic = await this.prisma.clinic.findUnique({
@@ -327,7 +346,9 @@ export class AbdmService {
       consultation = await this.prisma.consultation.findFirst({
         where: { id: dto.consultationId, clinicId, patientId: patient.id },
         include: {
-          doctor: { select: { id: true, firstName: true, lastName: true, email: true } },
+          doctor: {
+            select: { id: true, firstName: true, lastName: true, email: true },
+          },
         },
       });
     }
@@ -342,7 +363,9 @@ export class AbdmService {
       meta: {
         versionId: '1',
         lastUpdated: timestamp,
-        profile: ['https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle'],
+        profile: [
+          'https://nrces.in/ndhm/fhir/r4/StructureDefinition/DocumentBundle',
+        ],
       },
       identifier: {
         system: 'https://healthid.ndhm.gov.in/bundle',
@@ -362,8 +385,14 @@ export class AbdmService {
               coding: [
                 {
                   system: 'http://snomed.info/sct',
-                  code: dto.bundleType === FhirBundleType.DISCHARGE_SUMMARY ? '373942005' : '371530004',
-                  display: dto.bundleType === FhirBundleType.DISCHARGE_SUMMARY ? 'Discharge Summary' : 'Clinical Consultation Note',
+                  code:
+                    dto.bundleType === FhirBundleType.DISCHARGE_SUMMARY
+                      ? '373942005'
+                      : '371530004',
+                  display:
+                    dto.bundleType === FhirBundleType.DISCHARGE_SUMMARY
+                      ? 'Discharge Summary'
+                      : 'Clinical Consultation Note',
                 },
               ],
             },
@@ -417,7 +446,9 @@ export class AbdmService {
               },
             ],
             gender: (patient.gender?.toLowerCase() as any) || 'unknown',
-            birthDate: patient.dateOfBirth ? new Date(patient.dateOfBirth).toISOString().split('T')[0] : undefined,
+            birthDate: patient.dateOfBirth
+              ? new Date(patient.dateOfBirth).toISOString().split('T')[0]
+              : undefined,
             telecom: [
               {
                 system: 'phone',
@@ -464,7 +495,9 @@ export class AbdmService {
       },
     });
 
-    this.logger.log(`HL7 FHIR Bundle generated: ${savedBundle.id} for patient ${patient.id}`);
+    this.logger.log(
+      `HL7 FHIR Bundle generated: ${savedBundle.id} for patient ${patient.id}`,
+    );
     return savedBundle;
   }
 
@@ -567,7 +600,9 @@ export class AbdmService {
     });
 
     if (!profile) {
-      throw new NotFoundException(`No ABHA profile found for patient ID "${patientId}".`);
+      throw new NotFoundException(
+        `No ABHA profile found for patient ID "${patientId}".`,
+      );
     }
 
     const updated = await this.prisma.abhaProfile.update({
@@ -578,7 +613,9 @@ export class AbdmService {
       },
     });
 
-    this.logger.log(`Consent status updated to ${dto.consentStatus} for patient ${patientId} by user ${user.id}`);
+    this.logger.log(
+      `Consent status updated to ${dto.consentStatus} for patient ${patientId} by user ${user.id}`,
+    );
     return updated;
   }
 
@@ -599,7 +636,9 @@ export class AbdmService {
       this.prisma.abhaProfile.count({ where: { clinicId } }),
       this.prisma.abhaProfile.count({ where: { clinicId, kycVerified: true } }),
       this.prisma.fhirBundle.count({ where: { clinicId } }),
-      this.prisma.abhaProfile.count({ where: { clinicId, consentStatus: 'GRANTED' } }),
+      this.prisma.abhaProfile.count({
+        where: { clinicId, consentStatus: 'GRANTED' },
+      }),
       this.prisma.fhirBundle.groupBy({
         by: ['bundleType'],
         where: { clinicId },

@@ -16,7 +16,14 @@
  * Pharmacy Master Formulary, Low-Stock Notification Engine, Doctor E-Prescribing
  */
 
-import { IsString, IsNotEmpty, IsOptional, IsNumber, IsInt, Min } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsNumber,
+  IsInt,
+  Min,
+} from 'class-validator';
 
 export class CreatePharmacyItemDto {
   @IsString()
@@ -58,4 +65,3 @@ export class CreatePharmacyItemDto {
   @IsOptional()
   taxRatePercent?: number = 0;
 }
-

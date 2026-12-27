@@ -56,7 +56,9 @@ export class AbdmController {
    */
   private getClinicId(user: UserContext): string {
     if (!user.clinicId) {
-      throw new BadRequestException('Clinic context is required for ABDM operations.');
+      throw new BadRequestException(
+        'Clinic context is required for ABDM operations.',
+      );
     }
     return user.clinicId;
   }
@@ -70,7 +72,10 @@ export class AbdmController {
   @Get('summary')
   @RequirePermissions(Permission.ABDM_PROFILE_VIEW)
   @ApiOperation({ summary: 'Get ABDM & FHIR summary statistics' })
-  @ApiResponse({ status: 200, description: 'Summary counters retrieved successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Summary counters retrieved successfully',
+  })
   async getAbdmSummary(@CurrentUser() user: UserContext) {
     const clinicId = this.getClinicId(user);
     return this.abdmService.getAbdmSummary(clinicId);
@@ -84,7 +89,9 @@ export class AbdmController {
    */
   @Get('profiles')
   @RequirePermissions(Permission.ABDM_PROFILE_VIEW)
-  @ApiOperation({ summary: 'List all patient ABHA profiles with optional search' })
+  @ApiOperation({
+    summary: 'List all patient ABHA profiles with optional search',
+  })
   @ApiResponse({ status: 200, description: 'Profiles returned successfully' })
   async getAbhaProfiles(
     @CurrentUser() user: UserContext,
@@ -110,7 +117,10 @@ export class AbdmController {
   @Get('patient/:patientId')
   @RequirePermissions(Permission.ABDM_PROFILE_VIEW)
   @ApiOperation({ summary: 'Get ABHA profile for a specific patient ID' })
-  @ApiResponse({ status: 200, description: 'Profile returned or null if unlinked' })
+  @ApiResponse({
+    status: 200,
+    description: 'Profile returned or null if unlinked',
+  })
   async getAbhaByPatient(
     @CurrentUser() user: UserContext,
     @Param('patientId') patientId: string,
@@ -128,7 +138,10 @@ export class AbdmController {
   @Post('enrollment/initiate')
   @RequirePermissions(Permission.ABDM_LINK_MANAGE)
   @ApiOperation({ summary: 'Initiate citizen ABHA registration OTP challenge' })
-  @ApiResponse({ status: 201, description: 'OTP challenge initiated successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'OTP challenge initiated successfully',
+  })
   async initiateAbhaEnrollment(
     @CurrentUser() user: UserContext,
     @Body() dto: CreateAbhaDto,
@@ -146,14 +159,17 @@ export class AbdmController {
   @Post('enrollment/verify-otp/:patientId')
   @RequirePermissions(Permission.ABDM_LINK_MANAGE)
   @ApiOperation({ summary: 'Verify OTP and finalize ABHA linking' })
-  @ApiResponse({ status: 201, description: 'ABHA linked and verified successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'ABHA linked and verified successfully',
+  })
   async verifyOtpAndLinkAbha(
     @CurrentUser() user: UserContext,
     @Param('patientId') patientId: string,
     @Body() dto: VerifyOtpDto,
   ) {
     const clinicId = this.getClinicId(user);
-    return this.abdmService.verifyOtpAndLinkAbha(clinicId, patientId, dto, user);
+    return this.abdmService.verifyOtpAndLinkAbha(clinicId, patientId, dto);
   }
 
   /**
@@ -165,7 +181,10 @@ export class AbdmController {
   @Post('fhir/generate')
   @RequirePermissions(Permission.FHIR_BUNDLE_EXPORT)
   @ApiOperation({ summary: 'Generate and store an HL7 FHIR R4 EHR Bundle' })
-  @ApiResponse({ status: 201, description: 'FHIR Bundle generated successfully' })
+  @ApiResponse({
+    status: 201,
+    description: 'FHIR Bundle generated successfully',
+  })
   async generateFhirBundle(
     @CurrentUser() user: UserContext,
     @Body() dto: GenerateFhirDto,
@@ -210,7 +229,10 @@ export class AbdmController {
   @Get('fhir/bundles/:id')
   @RequirePermissions(Permission.ABDM_PROFILE_VIEW)
   @ApiOperation({ summary: 'Get single FHIR Bundle by ID' })
-  @ApiResponse({ status: 200, description: 'FHIR Bundle returned successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'FHIR Bundle returned successfully',
+  })
   async getFhirBundleById(
     @CurrentUser() user: UserContext,
     @Param('id') id: string,
@@ -228,7 +250,10 @@ export class AbdmController {
   @Patch('consent/:patientId')
   @RequirePermissions(Permission.ABDM_LINK_MANAGE)
   @ApiOperation({ summary: 'Update patient ABDM data sharing consent status' })
-  @ApiResponse({ status: 200, description: 'Consent status updated successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Consent status updated successfully',
+  })
   async updateConsentStatus(
     @CurrentUser() user: UserContext,
     @Param('patientId') patientId: string,
@@ -238,4 +263,3 @@ export class AbdmController {
     return this.abdmService.updateConsentStatus(clinicId, patientId, dto, user);
   }
 }
-

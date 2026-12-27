@@ -16,7 +16,16 @@
  * Pharmacy Counter Dispensing, Automated Stock Deduction, Patient Billing Ledger
  */
 
-import { IsString, IsNotEmpty, IsOptional, IsNumber, IsInt, IsArray, ValidateNested, Min } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsNumber,
+  IsInt,
+  IsArray,
+  ValidateNested,
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class DispenseItemDto {
@@ -69,4 +78,3 @@ export class CreateDispenseDto {
   @IsOptional()
   notes?: string;
 }
-

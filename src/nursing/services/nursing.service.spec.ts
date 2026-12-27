@@ -145,10 +145,16 @@ describe('NursingService', () => {
         administeredBy: mockNurseId,
       });
 
-      const result = await service.administerDose(mockClinicId, 'sched-1', mockNurseId, {
-        status: 'GIVEN',
-        remarks: 'Administered via peripheral IV cannula without adverse reactions',
-      });
+      const result = await service.administerDose(
+        mockClinicId,
+        'sched-1',
+        mockNurseId,
+        {
+          status: 'GIVEN',
+          remarks:
+            'Administered via peripheral IV cannula without adverse reactions',
+        },
+      );
 
       expect(result.status).toBe('GIVEN');
       expect(mockPrismaService.medicationSchedule.update).toHaveBeenCalledWith(
@@ -165,7 +171,9 @@ describe('NursingService', () => {
 
   describe('recordTprVitals & getTprVitalsHistory', () => {
     it('should record bedside vitals into daily logs', async () => {
-      mockPrismaService.admission.findFirst.mockResolvedValue({ id: 'adm-100' });
+      mockPrismaService.admission.findFirst.mockResolvedValue({
+        id: 'adm-100',
+      });
       mockPrismaService.ipdDailyLog.create.mockResolvedValue({
         id: 'log-vitals-1',
         logType: 'NURSING_NOTE',
@@ -203,7 +211,10 @@ describe('NursingService', () => {
         },
       ]);
 
-      const history = await service.getTprVitalsHistory(mockClinicId, 'adm-100');
+      const history = await service.getTprVitalsHistory(
+        mockClinicId,
+        'adm-100',
+      );
 
       expect(history).toHaveLength(1);
       expect(history[0].temperatureF).toBe(98.6);
@@ -221,12 +232,16 @@ describe('NursingService', () => {
         status: 'SUBMITTED',
       });
 
-      const created = await service.createShiftHandover(mockClinicId, mockNurseId, {
-        wardName: 'ICU',
-        shiftName: 'MORNING',
-        notes: 'Bed 3 extubated successfully. Bed 5 inotropes tapering.',
-        criticalAlerts: 'Bed 2 ABG pending at 14:00',
-      });
+      const created = await service.createShiftHandover(
+        mockClinicId,
+        mockNurseId,
+        {
+          wardName: 'ICU',
+          shiftName: 'MORNING',
+          notes: 'Bed 3 extubated successfully. Bed 5 inotropes tapering.',
+          criticalAlerts: 'Bed 2 ABG pending at 14:00',
+        },
+      );
 
       expect(created.id).toBe('handover-1');
 
@@ -250,4 +265,3 @@ describe('NursingService', () => {
     });
   });
 });
-

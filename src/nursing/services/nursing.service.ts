@@ -19,7 +19,11 @@
  * Inpatient (IPD) Beds, Pharmacy Dispensing, Clinical Charting, Daily Round Notes
  */
 
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import { CreateMedicationScheduleDto } from '../dto/create-medication-schedule.dto';
 import { AdministerMedicationDto } from '../dto/administer-medication.dto';
@@ -39,7 +43,11 @@ export class NursingService {
    * Business rule:
    * A dose is considered `isOverdue` if it remains in `PENDING` status >45 minutes past `scheduledTime`.
    */
-  async getMedicationSchedules(clinicId: string, admissionId?: string, status?: string) {
+  async getMedicationSchedules(
+    clinicId: string,
+    admissionId?: string,
+    status?: string,
+  ) {
     const where: any = { clinicId };
     if (admissionId) {
       where.admissionId = admissionId;
@@ -55,8 +63,22 @@ export class NursingService {
           select: {
             id: true,
             admissionNumber: true,
-            patient: { select: { id: true, patientCode: true, firstName: true, lastName: true, gender: true } },
-            bed: { select: { id: true, bedNumber: true, room: { select: { roomNumber: true, roomType: true } } } },
+            patient: {
+              select: {
+                id: true,
+                patientCode: true,
+                firstName: true,
+                lastName: true,
+                gender: true,
+              },
+            },
+            bed: {
+              select: {
+                id: true,
+                bedNumber: true,
+                room: { select: { roomNumber: true, roomType: true } },
+              },
+            },
           },
         },
         nurse: { select: { id: true, firstName: true, lastName: true } },
@@ -68,7 +90,8 @@ export class NursingService {
     const fortyFiveMinutesAgo = new Date(now.getTime() - 45 * 60 * 1000);
 
     return schedules.map((s) => {
-      const isOverdue = s.status === 'PENDING' && s.scheduledTime < fortyFiveMinutesAgo;
+      const isOverdue =
+        s.status === 'PENDING' && s.scheduledTime < fortyFiveMinutesAgo;
       return {
         ...s,
         isOverdue,
@@ -85,12 +108,17 @@ export class NursingService {
    * Business rule:
    * Can only schedule medications for active admissions (`status === 'ADMITTED'`).
    */
-  async createMedicationSchedule(clinicId: string, dto: CreateMedicationScheduleDto) {
+  async createMedicationSchedule(
+    clinicId: string,
+    dto: CreateMedicationScheduleDto,
+  ) {
     const admission = await this.prisma.admission.findFirst({
       where: { id: dto.admissionId, clinicId, status: 'ADMITTED' },
     });
     if (!admission) {
-      throw new NotFoundException('Active inpatient admission not found in this clinic.');
+      throw new NotFoundException(
+        'Active inpatient admission not found in this clinic.',
+      );
     }
 
     const scheduledDate = new Date(dto.scheduledTime);
@@ -167,7 +195,11 @@ export class NursingService {
    * Side effects / Dependencies:
    * Inserts an immutable row into `ipd_daily_logs`.
    */
-  async recordTprVitals(clinicId: string, nurseId: string, dto: RecordTprVitalsDto) {
+  async recordTprVitals(
+    clinicId: string,
+    nurseId: string,
+    dto: RecordTprVitalsDto,
+  ) {
     const admission = await this.prisma.admission.findFirst({
       where: { id: dto.admissionId, clinicId, status: 'ADMITTED' },
     });
@@ -189,7 +221,9 @@ export class NursingService {
         clinicId,
         admissionId: dto.admissionId,
         logType: 'NURSING_NOTE',
-        notes: dto.clinicalNotes ? dto.clinicalNotes.trim() : 'Bedside TPR Vitals Recorded',
+        notes: dto.clinicalNotes
+          ? dto.clinicalNotes.trim()
+          : 'Bedside TPR Vitals Recorded',
         vitals: vitalsJson,
         charges: 0,
         recordedAt: new Date(),
@@ -245,8 +279,12 @@ export class NursingService {
     return this.prisma.nurseShiftHandover.findMany({
       where,
       include: {
-        outgoingNurse: { select: { id: true, firstName: true, lastName: true } },
-        incomingNurse: { select: { id: true, firstName: true, lastName: true } },
+        outgoingNurse: {
+          select: { id: true, firstName: true, lastName: true },
+        },
+        incomingNurse: {
+          select: { id: true, firstName: true, lastName: true },
+        },
       },
       orderBy: { createdAt: 'desc' },
       take: limit,
@@ -259,7 +297,11 @@ export class NursingService {
    * Why:
    * Registers a new SBAR shift handover note by the outgoing nurse at shift change.
    */
-  async createShiftHandover(clinicId: string, outgoingNurseId: string, dto: CreateShiftHandoverDto) {
+  async createShiftHandover(
+    clinicId: string,
+    outgoingNurseId: string,
+    dto: CreateShiftHandoverDto,
+  ) {
     return this.prisma.nurseShiftHandover.create({
       data: {
         clinicId,
@@ -273,7 +315,9 @@ export class NursingService {
         status: 'SUBMITTED',
       },
       include: {
-        outgoingNurse: { select: { id: true, firstName: true, lastName: true } },
+        outgoingNurse: {
+          select: { id: true, firstName: true, lastName: true },
+        },
       },
     });
   }
@@ -284,7 +328,11 @@ export class NursingService {
    * Why:
    * Acknowledges receipt of a shift handover note by the incoming nurse on duty.
    */
-  async acknowledgeShiftHandover(clinicId: string, handoverId: string, incomingNurseId: string) {
+  async acknowledgeShiftHandover(
+    clinicId: string,
+    handoverId: string,
+    incomingNurseId: string,
+  ) {
     const handover = await this.prisma.nurseShiftHandover.findFirst({
       where: { id: handoverId, clinicId },
     });
@@ -300,8 +348,12 @@ export class NursingService {
         acknowledgedAt: new Date(),
       },
       include: {
-        outgoingNurse: { select: { id: true, firstName: true, lastName: true } },
-        incomingNurse: { select: { id: true, firstName: true, lastName: true } },
+        outgoingNurse: {
+          select: { id: true, firstName: true, lastName: true },
+        },
+        incomingNurse: {
+          select: { id: true, firstName: true, lastName: true },
+        },
       },
     });
   }

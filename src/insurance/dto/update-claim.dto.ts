@@ -20,7 +20,13 @@ import { IsIn, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 export class UpdateClaimDto {
   @IsString()
   @IsOptional()
-  @IsIn(['PRE_AUTH_PENDING', 'PRE_AUTH_APPROVED', 'PRE_AUTH_QUERY', 'ENHANCEMENT_REQUESTED', 'REJECTED'])
+  @IsIn([
+    'PRE_AUTH_PENDING',
+    'PRE_AUTH_APPROVED',
+    'PRE_AUTH_QUERY',
+    'ENHANCEMENT_REQUESTED',
+    'REJECTED',
+  ])
   status?: string;
 
   @IsNumber()

@@ -37,7 +37,8 @@ export interface UpdateDutyStatusDto {
 export interface EmergencyDispatchDto {
   encounterId?: string;
   bedNumber?: string;
-  emergencyCode: 'CODE_BLUE' | 'CODE_RED' | 'TRAUMA_CRASH' | 'RAPID_RESPONSE' | 'DISPATCH';
+  emergencyCode:
+    'CODE_BLUE' | 'CODE_RED' | 'TRAUMA_CRASH' | 'RAPID_RESPONSE' | 'DISPATCH';
   chiefComplaint?: string;
   doctorId?: string;
   nurseId?: string;
@@ -49,7 +50,12 @@ export interface EmergencyDispatchDto {
 export interface CreateStaffTaskDto {
   title: string;
   description?: string;
-  category: 'EMERGENCY_DISPATCH' | 'PATIENT_TRANSPORT' | 'BED_CLEANING' | 'LAB_SAMPLE_COLLECTION' | 'PHARMACY_DELIVERY';
+  category:
+    | 'EMERGENCY_DISPATCH'
+    | 'PATIENT_TRANSPORT'
+    | 'BED_CLEANING'
+    | 'LAB_SAMPLE_COLLECTION'
+    | 'PHARMACY_DELIVERY';
   priority?: 'CRITICAL' | 'URGENT' | 'ROUTINE';
   location?: string;
   assignedToId?: string;
@@ -156,13 +162,25 @@ export class StaffDutyService {
 
     // Apply in-memory filters
     return result.filter((item) => {
-      if (filters?.status && filters.status !== 'ALL' && item.status !== filters.status) {
+      if (
+        filters?.status &&
+        filters.status !== 'ALL' &&
+        item.status !== filters.status
+      ) {
         return false;
       }
-      if (filters?.department && filters.department !== 'ALL' && item.department !== filters.department) {
+      if (
+        filters?.department &&
+        filters.department !== 'ALL' &&
+        item.department !== filters.department
+      ) {
         return false;
       }
-      if (filters?.role && filters.role !== 'ALL' && item.role !== filters.role) {
+      if (
+        filters?.role &&
+        filters.role !== 'ALL' &&
+        item.role !== filters.role
+      ) {
         return false;
       }
       return true;
@@ -244,12 +262,18 @@ export class StaffDutyService {
 
     return {
       availableDoctors: all.filter(
-        (s) => (s.role === 'DOCTOR' || s.role === 'CLINIC_ADMIN') && (s.status === 'AVAILABLE' || s.status === 'ON_CALL'),
+        (s) =>
+          (s.role === 'DOCTOR' || s.role === 'CLINIC_ADMIN') &&
+          (s.status === 'AVAILABLE' || s.status === 'ON_CALL'),
       ),
       availableNursesAndStaff: all.filter(
-        (s) => s.role !== 'DOCTOR' && (s.status === 'AVAILABLE' || s.status === 'ON_CALL'),
+        (s) =>
+          s.role !== 'DOCTOR' &&
+          (s.status === 'AVAILABLE' || s.status === 'ON_CALL'),
       ),
-      totalAvailable: all.filter((s) => s.status === 'AVAILABLE' || s.status === 'ON_CALL').length,
+      totalAvailable: all.filter(
+        (s) => s.status === 'AVAILABLE' || s.status === 'ON_CALL',
+      ).length,
     };
   }
 
@@ -282,7 +306,9 @@ export class StaffDutyService {
         clinicId: targetClinicId,
         taskNumber,
         title: `EMERGENCY ALERT: ${dto.emergencyCode.replace(/_/g, ' ')}`,
-        description: dto.notes || `Emergency response triggered at ${dto.bedNumber || dto.location || 'Emergency Bay'}`,
+        description:
+          dto.notes ||
+          `Emergency response triggered at ${dto.bedNumber || dto.location || 'Emergency Bay'}`,
         category: 'EMERGENCY_DISPATCH',
         priority: 'CRITICAL',
         status: 'IN_PROGRESS',
@@ -377,9 +403,12 @@ export class StaffDutyService {
     }
 
     const where: any = { clinicId: targetClinicId };
-    if (filters?.status && filters.status !== 'ALL') where.status = filters.status;
-    if (filters?.category && filters.category !== 'ALL') where.category = filters.category;
-    if (filters?.priority && filters.priority !== 'ALL') where.priority = filters.priority;
+    if (filters?.status && filters.status !== 'ALL')
+      where.status = filters.status;
+    if (filters?.category && filters.category !== 'ALL')
+      where.category = filters.category;
+    if (filters?.priority && filters.priority !== 'ALL')
+      where.priority = filters.priority;
 
     return this.prisma.staffTask.findMany({
       where,

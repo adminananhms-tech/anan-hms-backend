@@ -715,14 +715,16 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     key: Permission.PHARMACY_DISPENSE,
     name: 'Dispense Medications',
     module: 'Pharmacy',
-    description: 'Dispense medicines against prescriptions with FEFO stock deduction',
+    description:
+      'Dispense medicines against prescriptions with FEFO stock deduction',
     type: 'ACTION',
   },
   {
     key: Permission.PHARMACY_PURCHASE_ORDER,
     name: 'Manage Pharmacy Suppliers & POs',
     module: 'Pharmacy',
-    description: 'Create purchase orders, manage vendors, and log inward stock (GRN)',
+    description:
+      'Create purchase orders, manage vendors, and log inward stock (GRN)',
     type: 'ACTION',
   },
 
@@ -731,21 +733,24 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     key: Permission.NURSE_MAR_VIEW,
     name: 'View Nursing MAR & Vitals',
     module: 'Nursing',
-    description: 'Access patient medication schedules, TPR vitals curves, and ward shift rosters',
+    description:
+      'Access patient medication schedules, TPR vitals curves, and ward shift rosters',
     type: 'MENU',
   },
   {
     key: Permission.NURSE_MAR_ADMINISTER,
     name: 'Administer Scheduled Medication',
     module: 'Nursing',
-    description: 'Sign off medication doses as administered, held, or refused with clinical remarks',
+    description:
+      'Sign off medication doses as administered, held, or refused with clinical remarks',
     type: 'ACTION',
   },
   {
     key: Permission.NURSE_HANDOVER,
     name: 'Nurse Shift Handover',
     module: 'Nursing',
-    description: 'Submit and acknowledge structured SBAR ward shift handover notes',
+    description:
+      'Submit and acknowledge structured SBAR ward shift handover notes',
     type: 'ACTION',
   },
 
@@ -754,21 +759,24 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     key: Permission.INSURANCE_VIEW,
     name: 'View TPA / Insurance Desk',
     module: 'Insurance',
-    description: 'Access empanelled TPA providers, cashless claims list, and pre-auth trackers',
+    description:
+      'Access empanelled TPA providers, cashless claims list, and pre-auth trackers',
     type: 'MENU',
   },
   {
     key: Permission.INSURANCE_CLAIM_MANAGE,
     name: 'Manage Insurance Claims & Pre-Auth',
     module: 'Insurance',
-    description: 'Submit pre-authorization requests, handle insurer queries, and attach documentation',
+    description:
+      'Submit pre-authorization requests, handle insurer queries, and attach documentation',
     type: 'ACTION',
   },
   {
     key: Permission.INSURANCE_SETTLEMENT,
     name: 'Settle Cashless Claims & Co-Pay',
     module: 'Insurance',
-    description: 'Authorize final approved amounts, log insurer deductions, and finalize patient co-pay split',
+    description:
+      'Authorize final approved amounts, log insurer deductions, and finalize patient co-pay split',
     type: 'ACTION',
   },
 
@@ -777,21 +785,24 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     key: Permission.OT_VIEW,
     name: 'View Operation Theatre (OT)',
     module: 'Operation Theatre',
-    description: 'Access OT calendar, operating room status, and surgery rosters',
+    description:
+      'Access OT calendar, operating room status, and surgery rosters',
     type: 'MENU',
   },
   {
     key: Permission.OT_SCHEDULE_MANAGE,
     name: 'Manage OT Schedules & Tables',
     module: 'Operation Theatre',
-    description: 'Book OT rooms, assign lead surgeons, anaesthetists, and schedule procedure slots',
+    description:
+      'Book OT rooms, assign lead surgeons, anaesthetists, and schedule procedure slots',
     type: 'ACTION',
   },
   {
     key: Permission.OT_SURGERY_RECORD,
     name: 'Document Surgery & WHO Checklist',
     module: 'Operation Theatre',
-    description: 'Complete WHO Surgical Safety Checklist (Sign-in, Time-out, Sign-out) and record intra-op notes',
+    description:
+      'Complete WHO Surgical Safety Checklist (Sign-in, Time-out, Sign-out) and record intra-op notes',
     type: 'ACTION',
   },
 
@@ -800,21 +811,24 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     key: Permission.EMERGENCY_VIEW,
     name: 'View Emergency & Trauma Hub',
     module: 'Emergency',
-    description: 'Access live emergency triage board, ESI queues, and MLC trauma roster',
+    description:
+      'Access live emergency triage board, ESI queues, and MLC trauma roster',
     type: 'MENU',
   },
   {
     key: Permission.EMERGENCY_TRIAGE_CREATE,
     name: 'Create Emergency Triage & Vitals',
     module: 'Emergency',
-    description: 'Perform rapid intake (<30s), assess ESI 1-5 triage severity, and log crash vitals',
+    description:
+      'Perform rapid intake (<30s), assess ESI 1-5 triage severity, and log crash vitals',
     type: 'ACTION',
   },
   {
     key: Permission.EMERGENCY_MLC_MANAGE,
     name: 'Manage Medico-Legal Cases (MLC)',
     module: 'Emergency',
-    description: 'Record police station intimation, constable badge, injury descriptions, and legal dispositions',
+    description:
+      'Record police station intimation, constable badge, injury descriptions, and legal dispositions',
     type: 'ACTION',
   },
 
@@ -823,21 +837,24 @@ export const MASTER_PERMISSION_CATALOG: PermissionDefinition[] = [
     key: Permission.ABDM_PROFILE_VIEW,
     name: 'View ABDM Profiles & Records',
     module: 'ABDM & FHIR Gateway',
-    description: 'Access patient ABHA health identifiers, KYC status, and linked records',
+    description:
+      'Access patient ABHA health identifiers, KYC status, and linked records',
     type: 'MENU',
   },
   {
     key: Permission.ABDM_LINK_MANAGE,
     name: 'Generate / Link ABHA & Consent',
     module: 'ABDM & FHIR Gateway',
-    description: 'Enroll citizens, generate 14-digit ABHA ID, verify OTP, and manage patient consent',
+    description:
+      'Enroll citizens, generate 14-digit ABHA ID, verify OTP, and manage patient consent',
     type: 'ACTION',
   },
   {
     key: Permission.FHIR_BUNDLE_EXPORT,
     name: 'Generate & Export HL7 FHIR Bundles',
     module: 'ABDM & FHIR Gateway',
-    description: 'Convert clinical consultations, prescriptions, and summaries into compliant HL7 FHIR R4 JSON bundles',
+    description:
+      'Convert clinical consultations, prescriptions, and summaries into compliant HL7 FHIR R4 JSON bundles',
     type: 'ACTION',
   },
 ];

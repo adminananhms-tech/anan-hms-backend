@@ -27,7 +27,8 @@ export enum FhirBundleType {
 
 export class GenerateFhirDto {
   @ApiProperty({
-    description: 'Internal patient identifier whose clinical data will populate the FHIR bundle',
+    description:
+      'Internal patient identifier whose clinical data will populate the FHIR bundle',
     example: 'd9b2d63d-a233-4f27-94d7-0130f6b3e712',
   })
   @IsString()
@@ -44,17 +45,18 @@ export class GenerateFhirDto {
   bundleType: FhirBundleType;
 
   @ApiPropertyOptional({
-    description: 'Optional consultation ID to extract diagnosis, notes, and medication from',
+    description:
+      'Optional consultation ID to extract diagnosis, notes, and medication from',
   })
   @IsString()
   @IsOptional()
   consultationId?: string;
 
   @ApiPropertyOptional({
-    description: 'Optional admission ID for inpatient discharge summary bundles',
+    description:
+      'Optional admission ID for inpatient discharge summary bundles',
   })
   @IsString()
   @IsOptional()
   admissionId?: string;
 }
-

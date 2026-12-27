@@ -40,4 +40,3 @@ export class CreateShiftHandoverDto {
   @IsNotEmpty()
   notes: string;
 }
-
