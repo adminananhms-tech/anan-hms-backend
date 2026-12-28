@@ -11,7 +11,9 @@ import {
 } from '@clinic-management/validation';
 import * as crypto from 'crypto';
 
-const WEBHOOK_SECRET = 'mock_secret_webhook_signature_key_902143';
+// WARNING: Never hardcode payment webhook secrets in source code.
+// Configure PAYMENT_WEBHOOK_SECRET in backend environment variables before enabling live gateways.
+const WEBHOOK_SECRET = process.env.PAYMENT_WEBHOOK_SECRET || '';
 
 @Injectable()
 export class PaymentsService {
@@ -97,6 +99,12 @@ export class PaymentsService {
   }
 
   async verifyWebhookPayment(dto: VerifyPaymentDto) {
+    if (!WEBHOOK_SECRET) {
+      throw new BadRequestException(
+        'Online payment webhook secret is not configured on the server.',
+      );
+    }
+
     // 1. Recalculate signature locally
     const payload = `${dto.orderId}|${dto.paymentSessionId}|${dto.status}|${dto.amount}`;
     const expectedSignature = crypto

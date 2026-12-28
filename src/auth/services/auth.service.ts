@@ -456,12 +456,28 @@ export class AuthService {
       },
     });
 
-    console.log(`[PASSWORD RESET MOCK EMAIL] Token for ${dto.email}: ${token}`);
+    // WARNING: Never return raw password reset tokens in production API responses (account takeover risk).
+    // Only expose tokens when ALLOW_DEV_RESET_TOKEN is explicitly enabled for isolated local testing.
+    const allowDevToken =
+      process.env.NODE_ENV !== 'production' &&
+      process.env.ALLOW_DEV_RESET_TOKEN === 'true';
+
+    if (allowDevToken) {
+      console.log(
+        `[PASSWORD RESET DEV TOKEN] Token generated for ${dto.email}`,
+      );
+      return {
+        success: true,
+        message:
+          'If this matches an active account, a password reset link has been sent.',
+        token,
+      };
+    }
 
     return {
       success: true,
-      message: 'Password reset token generated.',
-      token, // Return token directly for validation & testing ease
+      message:
+        'If this matches an active account, a password reset request has been recorded. Please contact your Clinic Admin if you do not receive an email.',
     };
   }
 

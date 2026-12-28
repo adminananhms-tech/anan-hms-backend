@@ -710,10 +710,9 @@ export class AppointmentsService {
 
     return {
       clinic: {
-        name: clinic?.name || 'Apex Care Medical Center',
+        name: clinic?.name || 'Anan HMS Clinic',
         announcements: [
-          'Welcome to Apex Care Clinic. Please keep your queue tokens ready.',
-          'Complimentary High-Speed WiFi: ApexCare_Guest',
+          `Welcome to ${clinic?.name || 'our clinic'}. Please keep your queue tokens ready.`,
           'Acute emergency and trauma cases please report directly to the Triage Counter.',
         ],
       },
