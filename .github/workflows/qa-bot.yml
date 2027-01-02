@@ -1,0 +1,35 @@
+name: Automated QA Tester Bot
+
+on:
+  # Runs once daily at 03:00 UTC (08:30 AM IST) and can be triggered manually anytime
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+jobs:
+  qa-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies (for Prisma cleanup)
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Run Multi-Role QA Bot
+        env:
+          QA_FRONTEND_URL: https://anan-hms-frontend.vercel.app
+          QA_API_URL: https://anan-hms-backend.vercel.app/api
+          QA_SUPER_ADMIN_EMAIL: ${{ secrets.QA_SUPER_ADMIN_EMAIL }}
+          QA_SUPER_ADMIN_PASSWORD: ${{ secrets.QA_SUPER_ADMIN_PASSWORD }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: node scripts/qa-bot.mjs

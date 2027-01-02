@@ -33,10 +33,17 @@ export class InvoicesService {
     const seq = (count + 1).toString().padStart(4, '0');
     const invoiceNumber = `INV-${dateStr}-${seq}`;
 
-    // Verify billing math on backend
+    // Verify billing math on backend (accepts either `price` or `unitPrice` to prevent silent ₹0 invoices)
     let calcSubtotal = 0;
     for (const item of dto.items) {
-      calcSubtotal += (Number(item.price) || 0) * (Number(item.quantity) || 1);
+      const unitRate = Number(item.price ?? item.unitPrice) || 0;
+      const qty = Number(item.quantity) || 1;
+      if (unitRate < 0 || qty <= 0) {
+        throw new BadRequestException(
+          'Invoice item price and quantity must be valid positive values.',
+        );
+      }
+      calcSubtotal += unitRate * qty;
     }
     const discount = Number(dto.discount) || 0;
     const tax = Number(dto.tax) || 0;
