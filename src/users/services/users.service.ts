@@ -1368,9 +1368,12 @@ export class UsersService {
       },
     });
 
-    console.log(
-      `[USER INVITATION MOCK EMAIL] Token for ${dto.email} (Role: ${dto.role}): ${token}`,
-    );
+    // WARNING: Never log raw invitation tokens (security leak in log aggregators).
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(
+        `[USER INVITATION] Invite created for ${dto.email} (Role: ${dto.role})`,
+      );
+    }
 
     return {
       success: true,

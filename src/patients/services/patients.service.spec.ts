@@ -199,4 +199,22 @@ describe('PatientsService', () => {
       expect(timeline[0].category).toBeDefined();
     });
   });
+
+  describe('addDocument', () => {
+    it('rejects empty document fileData instead of saving a mock placeholder URL', async () => {
+      mockPrisma.patient.findUnique.mockResolvedValue({
+        id: 'p-1',
+        clinicId: 'clinic-101',
+      });
+
+      await expect(
+        service.addDocument('p-1', mockUser as any, {
+          name: 'Empty Report.pdf',
+          mimeType: 'application/pdf',
+          fileSize: 0,
+          fileData: '   ',
+        }),
+      ).rejects.toThrow('Document file URL or content is required.');
+    });
+  });
 });

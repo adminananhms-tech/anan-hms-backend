@@ -278,13 +278,22 @@ export class PatientsService {
     try {
       const patient = await this.findOne(id, user);
 
+      if (!dto.fileData || !dto.fileData.trim()) {
+        // WHY: Never store fake placeholder URLs ('mock_file_url') for medical records.
+        throw new AppException(
+          ERROR_CODES.VALIDATION_FAILED,
+          'Document file URL or content is required.',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
       return await this.prisma.patientDocument.create({
         data: {
           clinicId: patient.clinicId,
           patientId: patient.id,
           name: dto.name,
           mimeType: dto.mimeType,
-          fileUrl: dto.fileData || 'mock_file_url',
+          fileUrl: dto.fileData.trim(),
           fileSize: dto.fileSize || 0,
           metadata: dto.metadata || {},
         },
